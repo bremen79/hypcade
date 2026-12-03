@@ -1,12 +1,5 @@
 {
-  "scope": "Production Android renderer and actual APK ROM capability predicate checked for every published profile using ready-input fixtures on tiny GLES2/software host targets. Component rendering checks only; no full-game, Android emulator or installed-APK play.",
-  "regression_reproduced_before_fix": {
-    "game": "ace91",
-    "visual": true,
-    "controls": 9,
-    "renderer": "opengles2",
-    "symptom": "Calculated move label absent despite a ready move"
-  },
+  "scope": "Production Android renderer and capability predicates: 20 calculated policy profiles and six read-only DL2 ROM overlays, plus native-prompt DL2/unknown exclusions, with ready-input fixtures on tiny GLES2/software host targets. No full-game, Android emulator or installed-APK rendering validation.",
   "checks": {
     "ace91_us_labels": true,
     "ace91_euro_labels": true,
@@ -18,7 +11,9 @@
     "all_published_profile_labels": true,
     "production_capability_catalog": true,
     "all_cardinal_and_button_labels": true,
-    "native_text_present_and_absent": true
+    "native_text_present_and_absent": true,
+    "rom_derived_dl2_labels": true,
+    "native_prompt_dl2_no_duplicate": true
   },
   "renderers": [
     "opengles2",
@@ -26,17 +21,18 @@
   ],
   "test": "android/tests/test_crt_shader.py --native",
   "sources": {
-    "src/video/video_android.cpp": "74522c71ab4d250ad400ac28c795a7adf3d41b119b5a8ca51b7b2602a12b872a",
+    "src/video/video_android.cpp": "be04ebb9d38425f37466999a52ab4b19d273a9d4995b3b13f73331b3ba1879be",
     "src/video/video_android.h": "ae677a585574c25cbdc884fa1c55eeba524aa09bb9ccd9dcc6d945defc3ae95a",
-    "android/tests/crt_frame_test.cpp": "1a387283ed0dfddc56bd8cb4e9772cc0af98837c094a172b537b8eaf8e60781d",
-    "android/tests/test_crt_shader.py": "a965076e068900d50b111c3bc8d3df93a42c96436f919570f33bf3af32671962",
+    "android/tests/crt_frame_test.cpp": "709b67e10b7445d381692247005452580cc53818258a929a8917f72daab915e7",
+    "android/tests/test_crt_shader.py": "7232f34a3f9f9ebd76b96bc90d9900f07d56591ea354dc3dca19b4150af87ed4",
     "android/moves/strategies/delivery.json": "6aba21b26f6cc61e532b806f1e4783e1e172eecf67b51519753a3c4a4ceb5a8e",
     "tools/offline-moves/rom_registry.py": "06d6b294a4f3caf4c21fed8b430203dab7424aca1036a6aa6248b4c64a9bc028",
-    "android/app/jni/arcade_guidance.cpp": "ab313c0351327a68ea37325606073ef4055e02a4ed564d3d4219081b3ce7f9c0",
+    "android/app/jni/arcade_guidance.cpp": "f72e8338e0bd041c8ea82d393f8468737410822dadfd4b9405859acff268ab1c",
     "android/app/jni/arcade_move_catalog.h": "ba50f77ea58cb79dc3e5973e7ba0230b0f68e1e5cdbb4fee77d0aa3f61123d41",
     "android/app/jni/arcade_moves.inc": "0de67884f130040f152224a1ce822f474de82e46901c0dc7df858da9a5a99d47",
     "android/app/jni/arcade_euro_moves.inc": "81a26736eb162cca432803ff682d79815c7117cb5054fe5eae9d3acdaa2ef80f",
-    "android/app/jni/arcade_i86_moves.inc": "b96fdd5b5be31b96b2de22e435bdedc0b38c23f94670bc53ca8845d28941b468"
+    "android/app/jni/arcade_i86_moves.inc": "b96fdd5b5be31b96b2de22e435bdedc0b38c23f94670bc53ca8845d28941b468",
+    "android/app/jni/arcade_guidance.h": "c9589d1b19e7567a9128e4aac0245ce5f74b118323f4fd51522b705b5be24819"
   },
   "media": {
     "scope": "ROM/media frame-layout requirement, independent of strategy calculation",
@@ -67,9 +63,17 @@
     "laireuro",
     "sae"
   ],
-  "affected_by_fixed_native_text_guard": [
-    "ace91",
-    "ace91_euro"
+  "rom_derived_dl2_overlays_checked": [
+    "lair2_211",
+    "lair2_300",
+    "lair2_314",
+    "lair2_315",
+    "lair2_316_euro",
+    "lair2_318"
   ],
-  "other_profiles_affected_by_that_guard": []
+  "native_prompt_dl2_checked": [
+    "lair2",
+    "lair2_319_euro",
+    "lair2_319_span"
+  ]
 }

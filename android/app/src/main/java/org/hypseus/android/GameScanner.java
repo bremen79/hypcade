@@ -107,6 +107,14 @@ final class GameScanner {
             case "dle21": title="Dragon's Lair (Enhanced 2.1)"; break;
             case "lair": title="Dragon's Lair"; break;
             case "lair2": title="Dragon's Lair II"; break;
+            case "lair2_211": title="Dragon's Lair II (US 2.11)"; break;
+            case "lair2_300": title="Dragon's Lair II (US 3.00)"; break;
+            case "lair2_314": title="Dragon's Lair II (US 3.14)"; break;
+            case "lair2_315": title="Dragon's Lair II (US 3.15)"; break;
+            case "lair2_316_euro": title="Dragon's Lair II (Europe 3.16)"; break;
+            case "lair2_318": title="Dragon's Lair II (US 3.18)"; break;
+            case "lair2_319_euro": title="Dragon's Lair II (Europe 3.19)"; break;
+            case "lair2_319_span": title="Dragon's Lair II (Spanish 3.19)"; break;
             case "ace": title="Space Ace"; break;
             default: title=game.equals("singe") && new File(path).getParentFile()!=null ? new File(path).getParentFile().getName() : game;
         }

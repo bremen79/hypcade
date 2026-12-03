@@ -3,8 +3,47 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Host regression checks for the production move-window decoder."""
 from pathlib import Path
+import argparse
+import json
+import re
+import hashlib
+import zipfile
+import zlib
 import subprocess
 import tempfile
+def audit_dl2_instructions(rom, version, source):
+    """Check live layout metadata against operands in the original move loader."""
+    profiles=re.findall(r'\{"(lair2[^"]*)",(\d+),(0x[0-9a-f]+)U,([^}]+)\}',source)
+    row=next(row for row in profiles if int(row[1])==version)
+    player,indices,table,frame,opens,closes,gate,count=[int(x,0) for x in row[3].split(',')]
+    # The two earliest compilers use BX instead of SI; both multiply by 14.
+    patterns=[
+        rb'\x8b\x1e(..)\xd1\xe3\x8b\xb7(..)\x8b\xc6\xd1\xe6\x03\xf0\xd1\xe6\x03\xf0\xd1\xe6',
+        rb'\x8b\x1e(..)\xd1\xe3\x8b\x9f(..)\x8b\xc3\xd1\xe3\x03\xd8\xd1\xe3\x03\xd8\xd1\xe3']
+    matches=[]
+    for index,pattern in enumerate(patterns):
+        register=b'\x84' if index==0 else b'\x87'
+        suffix=(b'\x8b'+register+b'(..)\xa3(..)')*5
+        matches.extend(re.finditer(pattern+suffix,rom,re.S))
+    assert matches, 'Expected original ROM move-window loaders'
+    assert all(m.groups()==matches[0].groups() for m in matches), 'Move loaders disagree on the live layout'
+    match=matches[0];fields=[int.from_bytes(x,'little') for x in match.groups()]
+    assert fields[:2]==[player,indices]
+    assert fields[2::2]==[table+2,table+4,table+6,table+8,table+10]
+    assert fields[7]==opens and fields[11]==closes
+    # The accepted-window comparisons use this same live frame counter.
+    assert b'\x39\x06'+frame.to_bytes(2,'little') in rom or b'\xa1'+frame.to_bytes(2,'little')+b'\x39\x06'+opens.to_bytes(2,'little') in rom
+    counts=[(m.start(),int.from_bytes(m.group(1),'little')) for m in re.finditer(rb'\x3b\x3e(..)\x73',rom,re.S)
+            if int.from_bytes(rom[int.from_bytes(m.group(1),'little'):int.from_bytes(m.group(1),'little')+2],'little')==count]
+    assert len(counts)>=1, 'Original record-count guards must match the inventory'
+    return dict(loader_pcs=[m.start() for m in matches],record_count=count,
+                count_guard_pc=counts[0][0],frame=frame,opens=opens,closes=closes,
+                original_loader_operands_verified=True)
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--dl2-roms',type=Path,help='Optional private ZIP directory: verify all nine supported DL2 ROMs')
+parser.add_argument('--report',type=Path,help='Save optional ROM-check evidence')
+args=parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
     binary = Path(tmp) / "guidance-test"
@@ -13,3 +52,29 @@ with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
                     str(root / "android/tests/arcade_guidance_test.cpp"),
                     str(root / "android/app/jni/arcade_guidance.cpp"), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
+
+    if args.dl2_roms:
+        expected={0xe9453a1b:6,0xcc23ad9f:8,0x4b9a811d:9,0x9f2660a3:1,0xdec4f2e3:2,0xaf92b612:3,0x13ec0600:0,0xd68f1b13:7,0x64706492:5};found={}
+        for path in sorted(args.dl2_roms.glob('*.zip')):
+            with zipfile.ZipFile(path) as archive:
+                for member in archive.infolist():
+                    if member.file_size!=65536:continue
+                    rom=archive.read(member);crc=zlib.crc32(rom)
+                    if crc not in expected:continue
+                    version=expected[crc]
+                    if version in found:continue
+                    raw=Path(tmp)/('dl2-%d.bin'%version);raw.write_bytes(rom)
+                    checked=subprocess.run([str(binary),str(raw),str(version)],check=True,text=True,capture_output=True)
+                    print(checked.stdout,end="")
+                    audit=audit_dl2_instructions(rom,version,(root/'android/app/jni/arcade_guidance.cpp').read_text())
+                    audit['actionable_records']=int(re.search(r': (\d+) actionable records',checked.stdout).group(1))
+                    found[version]=dict(version=version,crc32='%08x'%crc,rom_sha256=hashlib.sha256(rom).hexdigest(),passed=True,rom_instructions=audit)
+        if len(found)!=9:raise ValueError('Supply all nine upstream-supported DL2 ZIPs')
+        if args.report:
+            sources=['android/tests/arcade_guidance_test.cpp','android/tests/test_arcade_guidance.py',
+                     'android/app/jni/arcade_guidance.cpp','android/app/jni/arcade_guidance.h']
+            report=dict(scope='Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches and Philips text parsing; no Android runtime execution',
+                        all_passed=True,cases=[found[k] for k in sorted(found)],
+                        sources={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources})
+            args.report.parent.mkdir(parents=True,exist_ok=True)
+            args.report.write_text(json.dumps(report,indent=2)+'\n')

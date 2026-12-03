@@ -58,10 +58,13 @@ def main():
             sys.path.insert(0,str(root/'tools/offline-moves'))
             from rom_registry import PROFILES
             profiles=json.loads((root/'android/moves/strategies/delivery.json').read_text())['profiles']
-            fixture=['struct MoveRenderProfile {const char *game;bool calculated,diagonals;};',
+            fixture=['struct MoveRenderProfile {const char *game;bool calculated,overlay,diagonals;};',
                      'static const MoveRenderProfile moveRenderProfiles[]={']
-            fixture += ['{'+json.dumps(game)+',true,'+str(PROFILES[game]['requires_diagonals']).lower()+'},' for game in profiles]
-            fixture += ['{"lair2",false,false},{"unknown",false,false}};']
+            fixture += ['{'+json.dumps(game)+',true,true,'+str(PROFILES[game]['requires_diagonals']).lower()+'},' for game in profiles]
+            fixture += ['{'+json.dumps(game)+',false,true,false},' for game in
+                        ('lair2_211','lair2_300','lair2_314','lair2_315','lair2_316_euro','lair2_318')]
+            fixture += ['{"lair2",false,false,false},{"lair2_319_euro",false,false,false},'
+                        '{"lair2_319_span",false,false,false},{"unknown",false,false,false}};']
             (Path(folder)/'move_render_profiles.inc').write_text('\n'.join(fixture)+'\n')
             subprocess.run([os.environ.get('CXX','c++'),'-std=c++11','-O2','-Wall','-Wextra','-Werror',
                 '-I'+folder,

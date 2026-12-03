@@ -46,9 +46,11 @@ jobs:
         run: python3 android/tests/test_video_indexes.py
       - name: Check coin feedback and licensed audio asset
         run: python3 android/tests/test_coin_feedback.py
+      - name: Check CI dependency retry handling
+        run: python3 android/tests/test_ci_gradle.py
       - name: Build and lint both ARM architectures
         working-directory: android
-        run: ./gradlew --no-daemon :app:assembleDebug :app:lintDebug
+        run: bash ci-gradle.sh :app:assembleDebug :app:lintDebug
       - name: Check arcade and phone APK policies
         run: >-
           python3 android/tests/test_apk_flavors.py
@@ -76,4 +78,11 @@ jobs:
         with:
           name: android-lint
           path: android/app/build/reports/lint-results-*.*
+          if-no-files-found: ignore
+      - name: Upload Gradle attempt logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-gradle-logs
+          path: android/artifacts/ci-gradle-logs/*.log
           if-no-files-found: ignore

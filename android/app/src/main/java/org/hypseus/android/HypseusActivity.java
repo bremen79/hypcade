@@ -105,7 +105,7 @@ public final class HypseusActivity extends SDLActivity {
         nativeEnableGuidance(GuidanceSupport.forArguments(
                 arguments).visual
                 ? MoveMode.selected(arguments[0], getIntent().getIntExtra("move_mode", MoveMode.OFF)) : MoveMode.OFF, useTimingCue(),
-                getIntent().getBooleanExtra(EXTRA_WATCH, false));
+                watchMode);
         if (arguments == null) return new String[]{"--android-smoke-test"};
         if (!BuildConfig.ARCADE) return arguments;
         android.graphics.Point size = new android.graphics.Point();
@@ -132,7 +132,8 @@ public final class HypseusActivity extends SDLActivity {
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
-        watchMode = getIntent().getBooleanExtra(EXTRA_WATCH, false);
+        watchMode = getIntent().getBooleanExtra(EXTRA_WATCH, false)
+                && GuidanceSupport.forArguments(getIntent().getStringArrayExtra(EXTRA_ARGUMENTS)).watch;
         super.onCreate(savedInstanceState);
         if (mBrokenLibraries) return;
         arcadeInput = new ArcadeInput(ControlMap.decode(getIntent().getStringExtra(EXTRA_CONTROLS)));

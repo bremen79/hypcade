@@ -4,7 +4,7 @@
 """Run the production Java Watch Mode controller and DL2 ROM without video.
 
 The test remaps only Android scheduling imports to a deterministic clock. The
-controller body, JNI guidance, i86 CPU, driver ports, EEPROM and Sony protocol
+controller body, JNI guidance, i86 CPU, driver ports, EEPROM and Sony/Philips protocols
 are the production sources. No recorded inputs or hand-written moves are used.
 """
 import argparse
@@ -42,6 +42,12 @@ def prepare(folder):
     end=source.index('            break;',start)
     patch=source[start:end].replace('m_cpumem','ram')
     (folder/'dl2_driver.inc').write_text('// Generated from src/game/lair2.cpp; original source and notices remain in the repository.\n'+methods+'\nvoid patch_driver() {\n'+patch+'\n}\n')
+    protocol=(REPO/'src/ldp-in/vp932.cpp').read_text()
+    for header in ('../game/game.h','vp932.h','../io/conout.h','../ldp-out/ldp.h','../video/video.h'):
+        protocol=protocol.replace('#include "'+header+'"','')
+    protocol=protocol.replace('"../../android/app/jni/arcade_guidance.h"','"arcade_guidance.h"')
+    protocol=protocol.replace('    command[command_pointer] = 0;', '    command[command_pointer] = 0; if(getenv("HYPCADE_WATCH_TRACE"))fprintf(stderr,"PHILIPS %s\\n",command);')
+    (folder/'dl2_vp932.inc').write_text(protocol)
     (folder/'config.h').write_text('#define USE_I86 1\n')
     java=folder/'java';java.mkdir(exist_ok=True)
     for package in ('os','util'):
@@ -78,7 +84,7 @@ public final class WatchRomRunner {
   System.load(args[0]);Handler.reset();
   if(!NativeRomMachine.init(args[1],Integer.parseInt(args[2]),Integer.parseInt(args[3]),Integer.parseInt(args[4]),Integer.parseInt(args[5])))throw new IllegalArgumentException("Invalid ROM/configuration");
   WatchModeController controller=new WatchModeController();controller.start();
-  for(long now=0;now<=3600000 && NativeRomMachine.status()==0;now+=8) {
+  for(long now=0;now<=Long.parseLong(args[6]) && NativeRomMachine.status()==0;now+=8) {
    NativeRomMachine.advanceTo(now);Handler.advanceTo(now);
    if(now%30000==0)System.out.println(NativeRomMachine.summary());
   }
@@ -104,7 +110,7 @@ def build(folder,jdk,android=False):
         includes+=['-I'+str(jdk/'include'),'-I'+str(jdk/'include/linux')]
     binary=folder/'libdl2-watch.so'
     subprocess.run([compiler,'-O3','-std=c++17','-shared','-fPIC',*includes,
-        str(ROOT/'dl2_watch_machine.cpp'),str(REPO/'android/app/jni/arcade_guidance.cpp'),
+        '-I'+str(REPO/'android/app/jni'),str(ROOT/'dl2_watch_machine.cpp'),str(REPO/'android/app/jni/arcade_guidance.cpp'),
         str(REPO/'src/io/numstr.cpp'),'-lz','-o',str(binary)],check=True)
     return binary,classes
 
@@ -114,22 +120,31 @@ def main():
     p.add_argument('--rom',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--jdk',type=Path,default=Path(os.environ['JAVA_HOME']) if os.environ.get('JAVA_HOME') else None)
     p.add_argument('--android',metavar='SERIAL',help='Run the same Java/JNI test on an Android emulator')
+    p.add_argument('--max-game-ms',type=int,default=3600000,help='Maximum emulated duration per case')
     p.add_argument('--level',type=int,action='append',choices=range(5))
     p.add_argument('--seek-ms',type=int,action='append');p.add_argument('--input-phase',type=int,action='append',choices=range(17))
     p.add_argument('--omit-move',choices=('none','first','final'),default='none',help='Negative control: withhold one input and require a detected death')
-    p.add_argument('--check-prompts',action='store_true',help='Require one native text cue per move, inside its input window, at every selected difficulty')
+    p.add_argument('--check-prompts',action='store_true',help='Require one native/ROM-derived ready cue per move inside its live input window')
     a=p.parse_args()
     if a.jdk is None:
         javac=shutil.which('javac')
         if not javac:p.error('Set JAVA_HOME or pass --jdk for the existing JDK 17 installation')
         a.jdk=Path(javac).resolve().parents[1]
     a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
+    profiles={0xe9453a1b:'lair2',0xcc23ad9f:'lair2_319_euro',0x4b9a811d:'lair2_319_span',
+              0x9f2660a3:'lair2_211',0xdec4f2e3:'lair2_300',0xaf92b612:'lair2_314',
+              0x13ec0600:'lair2_315',0xd68f1b13:'lair2_316_euro',0x64706492:'lair2_318'}
     with zipfile.ZipFile(a.rom) as archive:
-        names=[n for n in archive.namelist() if n.lower()=='dl2_319.bin']
-        if len(names)!=1:raise ValueError('Supply DL2 US 3.19')
-        rom=archive.read(names[0])
-    if len(rom)!=65536 or zlib.crc32(rom)!=0xe9453a1b:raise ValueError('Unsupported ROM revision')
-    raw=a.output/'dl2_319.bin';raw.write_bytes(rom)
+        matches=[]
+        for member in archive.infolist():
+            if member.file_size!=65536:continue
+            candidate=archive.read(member)
+            if zlib.crc32(candidate) in profiles:matches.append(candidate)
+        if len(matches)!=1:raise ValueError('Supply one upstream-supported DL2 program ROM')
+        rom=matches[0]
+    game=profiles[zlib.crc32(rom)]
+    if a.max_game_ms<=0:p.error('--max-game-ms must be positive')
+    raw=a.output/(game+'.bin');raw.write_bytes(rom)
     binary,classes=build(a.output/'build',a.jdk,bool(a.android))
     remote='/data/local/tmp/hypcade-dl2-moves'
     if a.android:
@@ -150,16 +165,17 @@ def main():
              REPO/'android/app/src/main/java/org/hypseus/android/WatchModeController.java',
              REPO/'android/app/jni/arcade_guidance.cpp',REPO/'android/app/jni/arcade_guidance.h',
              REPO/'android/app/jni/arcade_moves.inc',REPO/'src/game/lair2.cpp',
-             REPO/'src/ldp-in/ldp1000.cpp',REPO/'src/io/numstr.cpp']
+             REPO/'src/ldp-in/ldp1000.cpp',REPO/'src/ldp-in/vp932.cpp',REPO/'src/io/numstr.cpp']
     sources+=list((REPO/'src/cpu/x86').rglob('*'))
     sources+=list((REPO/'android/tests/watch-stubs').rglob('*.java'))
     identity={str(path.relative_to(REPO)):hashlib.sha256(path.read_bytes()).hexdigest()
               for path in sorted(sources) if path.is_file()}
-    levels=a.level or range(5);seeks=a.seek_ms or (0,17,55);phases=a.input_phase or (0,8,16)
+    default_levels=(0,) if game in ('lair2_211','lair2_300') else range(1,5) if game in ('lair2_314','lair2_315','lair2_316_euro') else range(5)
+    levels=a.level or default_levels;seeks=a.seek_ms or (0,17,55);phases=a.input_phase or (0,8,16)
     if any(seek<0 for seek in seeks):p.error('--seek-ms must be nonnegative')
     planned=len(levels)*len(seeks)*len(phases)
     omit=('none','first','final').index(a.omit_move)
-    report=dict(check_prompts=a.check_prompts,game='lair2',backend='android-x86' if a.android else 'host',omit_move=a.omit_move,rom_sha256=hashlib.sha256(rom).hexdigest(),
+    report=dict(max_game_ms=a.max_game_ms,check_prompts=a.check_prompts,game=game,backend='android-x86' if a.android else 'host',omit_move=a.omit_move,rom_sha256=hashlib.sha256(rom).hexdigest(),
                 sources=identity,planned=planned,completed=0,results=[],all_passed=False)
     (a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     for level in levels:
@@ -167,10 +183,10 @@ def main():
        for phase in phases:
         log=a.output/('level%d-seek%d-phase%d.log'%(level,seek,phase));began=time.monotonic()
         with log.open('w') as out:
-            command=[str(a.jdk/'bin/java'),'-cp',str(classes),'org.hypseus.android.WatchRomRunner',str(binary),str(raw),str(level),str(seek),str(phase),str(omit)]
+            command=[str(a.jdk/'bin/java'),'-cp',str(classes),'org.hypseus.android.WatchRomRunner',str(binary),str(raw),str(level),str(seek),str(phase),str(omit),str(a.max_game_ms)]
             if a.android:
                 command=adb+['shell','env','CLASSPATH='+remote+'/classes.dex','app_process','/',
-                    'org.hypseus.android.WatchRomRunner',remote+'/'+binary.name,remote+'/'+raw.name,str(level),str(seek),str(phase),str(omit)]
+                    'org.hypseus.android.WatchRomRunner',remote+'/'+binary.name,remote+'/'+raw.name,str(level),str(seek),str(phase),str(omit),str(a.max_game_ms)]
             result=subprocess.run(command,stdout=out,stderr=subprocess.STDOUT,timeout=180)
         events=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
         final=events[-1] if events else {}

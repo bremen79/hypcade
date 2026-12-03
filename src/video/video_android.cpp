@@ -17,7 +17,7 @@ enum class ScoreLayout { Native, Left, Right, Top };
 ScoreLayout score_layout = ScoreLayout::Native;
 bool mobile = false;
 SDL_Texture *g_ldp1450_font = nullptr;
-bool calculated_moves_enabled = false;
+bool moves_overlay_enabled = false;
 Ldp1450Text g_ldp1450_lines[3];
 bool rom_text_active = false;
 std::recursive_mutex yuv_mutex;
@@ -123,7 +123,7 @@ void draw_hud(SDL_Renderer *renderer, int height, double maximum)
 
 static void draw_recorded_move(SDL_Renderer *renderer, const SDL_FRect &picture)
 {
-    if (!calculated_moves_enabled || !g_ldp1450_font) return;
+    if (!moves_overlay_enabled || !g_ldp1450_font) return;
     const unsigned controls = arcade_visual_controls();
     if (!controls) return;
     static unsigned previous = 0;
@@ -151,7 +151,7 @@ void release_retired_textures() {
 }
 void release_renderer(SDL_Renderer *renderer) {
     SDL_DestroyTexture(g_ldp1450_font); g_ldp1450_font = nullptr;
-    calculated_moves_enabled = false;
+    moves_overlay_enabled = false;
     for (auto &line : g_ldp1450_lines) line.dirty = true;
     SDL_DestroyTexture(crt_texture); crt_texture = nullptr;
     crt_width = crt_height = failed_width = failed_height = 0;
@@ -219,9 +219,10 @@ void present_game(SDL_Renderer *renderer, SDL_Texture *target) {
 bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
                const char *game, bool has_native_text) {
     // Native ROM text needs the font independently of calculated guidance.
-    // Ace91 has native score text and calculated moves; DL2 has native moves.
-    calculated_moves_enabled = arcade_has_calculated_moves(game);
-    if (!has_native_text && !(arcade_visual_moves_enabled() && calculated_moves_enabled)) return true;
+    // Ace91 has native score text and calculated moves; older DL2 ROMs
+    // share this font for labels decoded directly from their live move records.
+    moves_overlay_enabled = arcade_has_move_overlay(game);
+    if (!has_native_text && !(arcade_visual_moves_enabled() && moves_overlay_enabled)) return true;
     g_ldp1450_font = SDL_CreateTextureFromSurface(renderer, font);
     if (!g_ldp1450_font) {
         LOGE << "Cannot create LDP1450 font: " << SDL_GetError();

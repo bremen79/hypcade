@@ -701,7 +701,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private void startGame(boolean watchMode) {
         GuidanceSupport support = GuidanceSupport.forGame(gameId.getText().toString(), safeOptions());
         if (!setupComplete() || (!watchMode && !setup.canPlay()) ||
-                (watchMode && !support.visual) || work.busy || emulatorOpen) return;
+                (watchMode && !support.watch) || work.busy || emulatorOpen) return;
         rememberCurrent();
         saveDraft();
         hideKeyboard();
@@ -813,7 +813,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         boolean canLaunch = complete && !changed.busy && !scanning && !currentId.isEmpty() && !emulatorOpen;
         playButton.setEnabled(canLaunch && setup.canPlay());
         GuidanceSupport support = GuidanceSupport.forGame(gameId.getText().toString(), safeOptions());
-        setGameOption(watchButton, support.visual, canLaunch);
+        setGameOption(watchButton, support.watch, canLaunch);
         dataPath.setText("Game folder\n" + (changed.home != null ? changed.home.getPath()
                 : setup.directory().isEmpty() ? "No storage selected" : setup.directory()));
         if (resumed && !changed.busy) {
@@ -1167,7 +1167,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         if (levels.length > 1) difficultyButton.setText(levels[difficulty]);
         setGameOption(skillButton, GameDifficulty.spaceAce(game), available);
         skillButton.setText(GameDifficulty.SKILLS[skill]);
-        setGameOption(watchButton, support.visual, available);
+        setGameOption(watchButton, support.watch, available);
         boolean scoreSupported = LaunchConfig.supportsScore(game, safeOptions());
         boolean scorePlacement = LaunchConfig.supportsScorePlacement(game);
         if (scoreLayout >= LaunchConfig.scoreLayouts(game).length)

@@ -179,21 +179,35 @@ changing CPU registers, memory, emulated cycles or IRQ delivery. ROM CRCs guard
 the observation addresses. The European skill menu can acknowledge Watch Start
 and confirm the ROM's current menu choice.
 
-Dragon's Lair II US 3.19 uses its own ROM prompts, controlled by the launcher
+Dragon's Lair II US, European and Spanish 3.19 use their own ROM prompts, controlled by the launcher
 Off/On setting. Its Watch Mode guidance does not draw a second calculated
 label over the native prompt. It has no extra timing-cue option because the video already supplies
 cues. Singe games retain their original Lua options menus rather than receiving
 a duplicate move system from Hypcade.
 Space Ace ’91's native score text and calculated move labels share the font
 cache. Having native text does not suppress calculated guidance; DL2 remains
-a native-prompt game.
+a ROM-derived guidance family.
 Calculated DL1 and Space Ace text appears on the same native ready event as
 the optional audio cue, without an early visual preview. Android audio and
 screen output retain their own physical latency. DL2 prompt configuration
 bypasses both ROM assistance gates so Show moves works at all five difficulties.
+Each revision is CRC-checked before patching its four prompt-branch bytes.
+European 3.19 Philips `D/W` move text is forwarded to the shared native font;
+its clear commands clear the prompt. Other games retain their existing Philips
+text behavior. The launcher exposes the two regional ROM aliases. Show moves
+and Watch availability are separate: Spanish native prompts are enabled, while
+Spanish Watch is disabled. The [Android guide](README.md#video-sound-and-moves)
+lists the supported selections.
+The six older upstream-supported DL2 ROMs have CRC-pinned read-only layouts.
+Their move labels are decoded from current player records and RAM input
+windows, and drawn by the existing shared font renderer. They have no generated
+strategy arrays and no ROM patches. Their game aliases are exposed in discovery;
+Show moves and Watch retain independent capability gates.
 The DL2 decoder uses the ROM's earliest accepted phase and exclusive closing
 frame, including its special and exit input records. It does not wait for the
 later cue threshold, which can leave too little time for Android input delivery.
+European Watch waits until native prompt transmission completes so a short
+press cannot expire while the ROM is blocked sending Philips text.
 
 Space Ace Enhancement 1.0 has its own CRC-pinned table extraction, complete
 policies and host replay evidence for all three skills and both operator

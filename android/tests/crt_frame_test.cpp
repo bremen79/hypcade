@@ -123,6 +123,7 @@ static void checkMoveSources(SDL_Renderer *r) {
     for(const auto &profile : moveRenderProfiles) {
         const char *game=profile.game;
         assert(arcade_has_calculated_moves(game)==profile.calculated);
+        assert(arcade_has_move_overlay(game)==profile.overlay);
         // Check native text independently: no calculated profile may become
         // invisible when it gains an original-ROM text layer.
         for(bool nativeText : {false,true})for(bool visual : {false,true}) {
@@ -139,7 +140,7 @@ static void checkMoveSources(SDL_Renderer *r) {
                 testControls=controls;
                 assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
                 const bool changed=capture(r)!=reference;
-                if(changed!=(profile.calculated && visual)) {
+                if(changed!=(profile.overlay && visual)) {
                     std::fprintf(stderr,"Move text mismatch: game=%s visual=%d native=%d controls=%u renderer=%s\n",game,int(visual),int(nativeText),controls,SDL_GetRendererName(r));
                     std::abort();
                 }
@@ -147,7 +148,7 @@ static void checkMoveSources(SDL_Renderer *r) {
         }
     }
     testVisual=true;testControls=0;queue_text(2,"",20,22);release_renderer(r);SDL_DestroySurface(bitmap);
-    std::printf("Move-source rendering passed on %s: %zu published profiles; cardinal/button labels, required diagonals, guidance Off, native text coexistence, DL2/unknown exclusion.\n",SDL_GetRendererName(r),sizeof(moveRenderProfiles)/sizeof(*moveRenderProfiles)-2);
+    std::printf("Move-source rendering passed on %s: %zu published profiles; cardinal/button labels, required diagonals, guidance Off, native text coexistence, native-prompt DL2/unknown exclusion.\n",SDL_GetRendererName(r),sizeof(moveRenderProfiles)/sizeof(*moveRenderProfiles)-4);
 }
 
 static void checkBackend(SDL_Renderer *r) {

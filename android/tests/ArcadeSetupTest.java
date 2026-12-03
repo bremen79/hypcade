@@ -15,8 +15,33 @@ public final class ArcadeSetupTest {
         for (String game : new String[]{"ace", "dle21", "sae", "lair2", "lair_a", "lair_b", "lair_c", "lair_d", "lair_e", "lair_f", "lair_ita", "laireuro", "lair", "lair_n1", "lair_x", "lair_d2", "ace_a", "ace_a2", "aceeuro", "ace91", "ace91_euro"}) {
             GuidanceSupport support = GuidanceSupport.forArguments(new String[]{game, "vldp"});
             check(support.visual && support.cue == !game.equals("lair2"), "Supported ROM guidance");
-            check(!GuidanceSupport.forArguments(new String[]{game,"-VERSION",game.equals("lair_ita") ? "3" : "2"}).visual, "Unsupported revision");
+            check(!GuidanceSupport.forArguments(new String[]{game,"-VERSION",game.equals("lair2") ? "4" : game.equals("lair_ita") ? "3" : "2"}).visual, "Unsupported revision");
             check(!GuidanceSupport.forArguments(new String[]{game,"-version"}).visual, "Missing revision");
+        }
+        for (String game : new String[]{"lair2", "lair2_319_euro", "lair2_319_span"}) {
+            for (String version : new String[]{"6", "8", "9"}) {
+                GuidanceSupport support=GuidanceSupport.forArguments(new String[]{game,"-version",version});
+                check(support.visual && !support.cue, "All native DL2 3.19 prompts");
+                check(support.watch == !version.equals("9"), "Watch requires verified completion");
+                check(MoveMode.labels(game).length==2, "Native prompts use Off/On");
+            }
+            check(GuidanceSupport.forArguments(new String[]{game}).visual,"Native DL2 alias default");
+            check(!GuidanceSupport.forArguments(new String[]{game,"-version","8","-version","9"}).visual,"Ambiguous DL2 revision");
+            for (String version : new String[]{"4","10","-1"})
+                check(!GuidanceSupport.forArguments(new String[]{game,"-version",version}).visual,"DL2 without native prompts");
+        }
+        for (String game : new String[]{"lair2_319_euro", "lair2_319_span"})
+            check(LaunchConfig.inferGame(game+".daphne/video.txt").equals(game),"Native DL2 alias discovery");
+        for (String[] revision : new String[][]{{"lair2_211","1"},{"lair2_300","2"},
+                {"lair2_314","3"},{"lair2_315","0"},{"lair2_316_euro","7"},{"lair2_318","5"}}) {
+            for (String game : new String[]{"lair2",revision[0]}) {
+                GuidanceSupport support=GuidanceSupport.forArguments(new String[]{game,"-version",revision[1]});
+                check(support.visual && !support.cue,"Older DL2 uses live ROM-derived guidance");
+                check(!support.watch,"Older DL2 Watch has no verified completion");
+                check(MoveMode.labels(game).length==2,"Older DL2 guidance has Off/On labels");
+            }
+            check(GuidanceSupport.forArguments(new String[]{revision[0]}).visual,"Older DL2 default revision");
+            check(LaunchConfig.inferGame(revision[0]+".daphne/video.txt").equals(revision[0]),"Older DL2 discovery");
         }
         check(!GuidanceSupport.forArguments(new String[]{"ace","-version","1","-version","2"}).cue, "Repeated revision cannot bypass guard");
         for(String[] revision:new String[][]{{"lair_n1","5"},{"lair_x","6"},{"lair_d2","3"},{"ace91","0"},{"ace91_euro","1"}})

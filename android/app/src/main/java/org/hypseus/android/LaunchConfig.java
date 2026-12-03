@@ -17,7 +17,8 @@ import java.util.Set;
 
 /** The launcher model and argument validation; deliberately independent of Android UI classes. */
 public final class LaunchConfig {
-    static final String[] GAME_IDS = {"lair", "ace", "singe", "lair2", "lair_f", "lair_e",
+    static final String[] GAME_IDS = {"lair", "ace", "singe", "lair2", "lair2_319_euro", "lair2_319_span",
+            "lair2_211", "lair2_300", "lair2_314", "lair2_315", "lair2_316_euro", "lair2_318", "lair_f", "lair_e",
             "lair_d", "lair_c", "lair_b", "lair_a", "laireuro", "lair_ita", "dle11", "dle21",
             "lair_n1", "lair_x", "lair_d2", "ace91_euro", "ace_a", "ace_a2", "ace91", "aceeuro", "sae", "astron", "astronp", "badlands",
             "badlandp", "bega", "begar1", "blazer", "cliff", "cliffalt", "cliffalt2", "cobra",

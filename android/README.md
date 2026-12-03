@@ -159,7 +159,27 @@ existing `-spaceace91` option maps original Space Ace ROM requests to a ’91
 video; it does not map the ’91 ROM onto the original video. See the
 [upstream frame mapping](https://github.com/DirtBagXon/hypseus-singe/blob/a16e2521ee3233ef20c44e562008c47f4b4293df/src/ldp-out/framemod.cpp).
 
-Dragon's Lair II 3.19 (`lair2`, default version 6) uses its original ROM prompts.
+Dragon's Lair II has an **Off/On** move selector for all nine revisions
+supported by the upstream emulator. The three 3.19 revisions display their
+original prompts. Older revisions display labels read directly from the running
+ROM's move records and accepted windows, through the shared bitmap font. They
+need no offline policy tables and their ROM bytes are left unchanged.
+
+| ROM | Game ID | `-version` | Move display | Watch |
+| --- | --- | --- | --- | --- |
+| US 2.11 | `lair2_211` | 1 | ROM-derived labels | Disabled |
+| US 3.00 | `lair2_300` | 2 | ROM-derived labels | Disabled |
+| US 3.14 | `lair2_314` | 3 | ROM-derived labels | Disabled |
+| US 3.15 | `lair2_315` | 0 | ROM-derived labels | Disabled |
+| European 3.16 | `lair2_316_euro` | 7 | ROM-derived labels | Disabled |
+| US 3.18 | `lair2_318` | 5 | ROM-derived labels | Disabled |
+| US 3.19 | `lair2` | 6 (default) | Native Sony prompts | Enabled |
+| European 3.19 | `lair2_319_euro` | 8 | Native Philips prompts | Enabled |
+| Spanish 3.19 | `lair2_319_span` | 9 | Native Sony prompts | Disabled |
+
+The base `lair2` game also accepts any listed `-version`. Version 4 is an
+unimplemented upstream selection. The unsupported 2.00 prototype, European
+3.12/3.17 and Spanish 3.15 are excluded.
 Its extra timing-cue switch is disabled because the video already contains cues.
 Singe games use their own Lua options menus: assign **Game options / Service**
 or press **Options** on mobile. Unsupported ROM revisions have disabled move
@@ -188,13 +208,16 @@ misses test behavior without proving every retry context. See the
 For DL1 and Space Ace, calculated move text becomes visible when the move is
 ready to perform, rather than showing an early preview. **Play move audio cue**
 uses that same native event. Screen presentation and Android audio output still
-have their own device-dependent latency. DL2 keeps its original ROM text timing;
-Show moves enables its prompts at all five operator difficulties.
+have their own device-dependent latency. DL2 3.19 keeps its original ROM text timing; Show moves bypasses both assistance
+gates at every operator difficulty. Older DL2 labels follow live ROM windows,
+including changes to those windows during play.
 
-DL2 Watch Mode reads the earliest acceptance phase in the US 3.19 ROM, including
-special and exit move records. Its native on-screen prompts keep their original
-presentation. The acceptance decoder does not change the emulated CPU or driver
-timing.
+DL2 Watch Mode supports US and European 3.19, including special and exit move
+records. The European controller waits for the ROM to finish sending its native
+prompt before pressing, because Philips text transmission blocks input polling.
+Spanish 3.19 and the six older revisions support Show moves with Watch disabled.
+They have no verified complete-game Watch run. Native text timing
+and ROM acceptance windows are preserved. See [validation](VALIDATION.md).
 
 Device media volume controls overall loudness. Command files can also set
 `-volume_vldp` (video audio) and `-volume_nonvldp` (other game audio), from 0 to 64.
@@ -401,6 +424,11 @@ python3 tests/test_android_clock.py
 python3 tests/test_launcher_logic.py
 ./gradlew :app:lintDebug
 ```
+
+GitHub Actions builds through `ci-gradle.sh`. Maven HTTP 429 failures get up to
+four attempts, with 15, 30 and 60 seconds between attempts. Other errors fail
+immediately. Full plain-text stack traces from every attempt are retained in
+the `android-gradle-logs` workflow artifact, including on failed builds.
 
 See the [offline move tool](../tools/offline-moves/README.md) for generating ROM guidance
 without video or real-time waits, and its

@@ -1,6 +1,6 @@
 # ROM policy results
 
-Readable summary of the canonical [one-life results](verification/one-life-ranges.json) ([CSV](verification/one-life-ranges.csv)). All 20 calculated ROM profiles and 218 setting/objective combinations share one [source bundle](strategies/). DL2 uses its native ROM prompts.
+Readable summary of the canonical [one-life results](verification/one-life-ranges.json) ([CSV](verification/one-life-ranges.csv)). All 20 calculated ROM profiles and 218 setting/objective combinations share one [source bundle](strategies/). DL2 uses [native prompts or live ROM-derived labels](../README.md#video-sound-and-moves), separately from these calculated policies.
 
 ## Calculated and packaged guidance
 

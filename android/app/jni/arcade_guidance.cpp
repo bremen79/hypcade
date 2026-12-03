@@ -54,19 +54,55 @@ ArcadeMove arcade_decode_euro(const uint8_t *memory, size_t size, const char *ga
     return result;
 }
 
-ArcadeMove arcade_decode_dl2(const uint8_t *memory, size_t size) {
+// Upstream-supported DL2 revisions. A zero gate means ROM-derived overlay
+// text, because that revision has no native gameplay prompt routine. Addresses
+// come from each ROM's move loader and prompt branch, not translated US RAM.
+struct Dl2PromptProfile {
+    const char *game;
+    int version;
+    uint32_t crc;
+    unsigned player, records, table, frame, opens, closes, gate, count;
+};
+static const Dl2PromptProfile dl2_prompts[] = {
+    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192},
+    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194},
+    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200},
+    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200},
+    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200},
+    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200},
+    {"lair2",6,0xe9453a1bU,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,0x27f9,1200},
+    {"lair2_319_euro",8,0xcc23ad9fU,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,0x24f1,1200},
+    {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200},
+};
+static const Dl2PromptProfile *verified_dl2 = nullptr;
+static bool dl2_philips_prompt_ready = false;
+static const Dl2PromptProfile *dl2_profile(int version) {
+    for (const auto &profile : dl2_prompts) if (profile.version == version) return &profile;
+    return nullptr;
+}
+
+bool arcade_has_move_overlay(const char *game) {
+    if (arcade_has_calculated_moves(game)) return true;
+    if (game) for (const auto &profile : dl2_prompts)
+        if (!profile.gate && !std::strcmp(game,profile.game)) return true;
+    return false;
+}
+
+ArcadeMove arcade_decode_dl2(const uint8_t *memory, size_t size, int version) {
     ArcadeMove result;
-    if (size < 0x20000) return result;
+    const auto *profile = dl2_profile(version);
+    if (!memory || size < 0x20000 || !profile) return result;
     auto word = [memory](unsigned offset) { return unsigned(memory[0x10000 + offset]) |
         (unsigned(memory[0x10000 + offset + 1]) << 8); };
     // US 3.19 ROM 2780/2790 enters two accepting phases: A160 starts the
     // first; A15C starts the later cue phase. ROM 287c closes at A15A
     // (exclusive). Waiting for A15C can leave only one video frame.
-    unsigned frame = word(0xa158), opens = word(0xa160), closes = word(0xa15a);
+    unsigned frame = word(profile->frame), opens = word(profile->opens), closes = word(profile->closes);
     if (!opens || closes <= opens || frame >= closes || frame + 12 < opens) return result;
-    unsigned scene = word(0x56aa) & 63;
-    unsigned record = word(0x5694 + 2 * scene);
-    unsigned address = 0x5a24 + 14 * record;
+    unsigned player = word(profile->player) & 63;
+    unsigned record = word(profile->records + 2 * player);
+    if (record >= profile->count) return result;
+    unsigned address = profile->table + 14 * record;
     if (address + 14 > 0x10000) return result;
     const uint8_t *rec = memory + 0x10000 + address;
     // US 3.19 dispatches input records 0/1 and 4/5 through the same move
@@ -245,9 +281,29 @@ void arcade_guidance_cine(const uint8_t *memory, size_t size, const char *game, 
     publish(playing ? decode_cine_profile(memory,size,arcade_cine_profile(arcade_cine_profiles,
         ARCADE_COUNT(arcade_cine_profiles),game)) : ArcadeMove{});
 }
-void arcade_guidance_dl2(const uint8_t *memory, size_t size, bool supported, bool playing) {
+void arcade_guidance_dl2(const uint8_t *memory, size_t size, bool supported, bool playing,
+                         int version, bool coin_pending) {
     if (!enabled.load(std::memory_order_relaxed)) return;
-    publish(playing && supported ? arcade_decode_dl2(memory, size) : ArcadeMove{});
+    const auto *profile = dl2_profile(version);
+    supported = supported && profile && profile == verified_dl2 && memory && size >= 0x20000;
+    if (arcade_watch_mode_enabled()) {
+        auto word = [memory](unsigned at) { return unsigned(memory[0x10000+at]) |
+            (unsigned(memory[0x10001+at]) << 8); };
+        const unsigned credits = supported ? word(profile->frame-2) : 100;
+        const unsigned lives0 = supported ? word(profile->player+2) : 0;
+        const unsigned lives1 = supported ? word(profile->player+4) : 0;
+        arcade_watch_publish_credits(credits <= 99 ? int(credits) : -1);
+        arcade_watch_publish_coin_pending(coin_pending);
+        // Older ROMs initialize the lives counters to three during attract.
+        // Their first input record confirms Start; initialized lives alone do not.
+        const unsigned player = supported ? word(profile->player) : 2;
+        const bool active = supported && (profile->gate || (player < 2 &&
+            word(profile->records+2*player) > 0));
+        arcade_watch_publish_game_started(active && playing &&
+            ((lives0 > 0 && lives0 <= 9) || (lives1 > 0 && lives1 <= 9)));
+    }
+    publish(playing && supported && (version != 8 || dl2_philips_prompt_ready)
+        ? arcade_decode_dl2(memory, size, version) : ArcadeMove{});
 }
 void arcade_guidance_euro(const uint8_t *memory, size_t size, const char *game, bool playing, unsigned frame) {
     if(game && !strcmp(game,"aceeuro")) {
@@ -285,7 +341,7 @@ void arcade_configure_guidance(int mode, bool cue, bool watch) {
     enabled.store(visual || cue || watch, std::memory_order_relaxed);
 }
 bool arcade_hide_dl2_move_text(const char *game, unsigned x, unsigned y, unsigned line) {
-    return game && std::strcmp(game,"lair2")==0 && x==32 && y==47 && line==2 &&
+    return game && (!std::strcmp(game,"lair2") || !std::strcmp(game,"lair2_319_span")) && x==32 && y==47 && line==2 &&
         arcade_watch_mode_enabled() && !arcade_visual_moves_enabled();
 }
 uint64_t arcade_guidance_snapshot() {
@@ -351,13 +407,47 @@ Java_org_hypseus_android_HypseusActivity_nativeTakeWatchMove(JNIEnv *, jclass) {
 }
 #endif
 
-void arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual) {
-    if (!memory || size <= 0xf2805) return;
-    // US 3.19 has two independent prompt gates: operator difficulty and
-    // per-scene assistance. Bypass both when enabled; restore the difficulty
-    // branch and skip text entirely when disabled. Gameplay timing is unchanged.
-    memory[0xf27f9] = visual ? 0x90 : 0x7d;
-    memory[0xf27fa] = visual ? 0x90 : 0x55;
-    memory[0xf2804] = visual ? 0x90 : 0xeb;
-    memory[0xf2805] = visual ? 0x90 : 0x4a;
+bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
+                                const char *game, int version) {
+    verified_dl2 = nullptr;
+    dl2_philips_prompt_ready = false;
+    const auto *profile = dl2_profile(version);
+    if (!memory || size < 0x100000 || !game || !profile ||
+        (std::strcmp(game,"lair2") && std::strcmp(game,profile->game)) ||
+        rom_crc(memory+0xf0000,65536) != profile->crc) return false;
+    verified_dl2 = profile;
+    if (!profile->gate) return true; // Older ROMs are read-only guidance sources.
+    // Each 3.19 ROM has the same two branches at revision-specific addresses.
+    // Bypass difficulty/assistance for On; skip text entirely for Off.
+    const unsigned gate = 0xf0000 + profile->gate;
+    memory[gate] = visual ? 0x90 : 0x7d;
+    memory[gate+1] = visual ? 0x90 : 0x55;
+    memory[gate+11] = visual ? 0x90 : 0xeb;
+    memory[gate+12] = visual ? 0x90 : 0x4a;
+    return true;
+}
+
+bool arcade_decode_dl2_philips_text(const uint8_t *command, size_t size, char (&text)[32]) {
+    // Euro 3.19 ROM 049e emits D/W{row:02}{column:02}@text@.
+    // Gameplay changes the text origin to row 08; its third line is row 11.
+    if (!verified_dl2 || verified_dl2->version != 8 || !command) return false;
+    if (size == 5 && !std::memcmp(command,"D/HCL",5)) {
+        dl2_philips_prompt_ready = false;text[0]=0;return true;
+    }
+    if (size < 9 || size > 40 || std::memcmp(command,"D/W1107@",8) || command[size-1] != '@') return false;
+    const size_t length = size-9;
+    if (length >= sizeof(text)) return false;
+    for (size_t i=0; i<length; ++i) if (command[8+i]<32 || command[8+i]>126) return false;
+    std::memcpy(text,command+8,length);text[length]=0;
+    size_t trimmed=length;while (trimmed && text[trimmed-1]==' ') --trimmed;
+    const bool move = (trimmed==4 && (!std::memcmp(text,"LEFT",4) || !std::memcmp(text,"DOWN",4))) ||
+        (trimmed==5 && (!std::memcmp(text,"RIGHT",5) || !std::memcmp(text,"SWORD",5))) ||
+        (trimmed==2 && !std::memcmp(text,"UP",2));
+    if (!move && trimmed) return false; // Credits share this native text row.
+    // Philips text transmission blocks the ROM's polling loop. Release Watch's
+    // event after the actual prompt is sent, so a short press cannot expire
+    // while the ROM is still transmitting text. Acceptance times stay intact.
+    dl2_philips_prompt_ready = move;
+    if (!arcade_visual_moves_enabled()) text[0]=0;
+    return true;
 }

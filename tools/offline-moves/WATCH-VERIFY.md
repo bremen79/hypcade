@@ -148,7 +148,7 @@ The commands below use `emulator-5556` as an example serial; substitute the
 serial reported by `adb devices` for your emulator.
 
 `verify_dl2_watch.py` uses the production Java `WatchModeController` and JNI
-guidance with the original Hypseus i86 CPU and Sony protocol. It extracts the
+guidance with the original Hypseus i86 CPU and Sony/Philips protocols. It extracts the
 driver's port, IRQ, EEPROM and input methods from `src/game/lair2.cpp` for each
 build. Test clock classes replace Android scheduling imports; the controller
 body is unchanged. Video and sound are omitted and virtual time runs as fast
@@ -163,8 +163,9 @@ JAVA_HOME=/path/to/jdk17 python3 tools/offline-moves/verify_dl2_watch.py \
   --android emulator-5556 --check-prompts
 ```
 
-Each command covers all five difficulties, three seek delays and three input
-queue phases: 45 complete games. `--level`, `--seek-ms` and `--input-phase`
+For US 3.19, each command covers all five difficulties, three seek delays and
+three input queue phases: 45 complete games. Older revisions select their own
+operator settings; 2.11/3.00 use the ROM defaults. `--level`, `--seek-ms` and `--input-phase`
 select narrower checks. Reports fingerprint the ROM and source inputs and only
 declare success after every planned case has finished.
 
@@ -182,7 +183,7 @@ This checks ROM text generation; it does not measure physical screen latency.
 
 ### Acceptance timing
 
-For this CRC-checked ROM revision, the fields in RAM segment `1000` are:
+For CRC-checked US 3.19, the fields in RAM segment `1000` are:
 
 | Offset | Meaning |
 | --- | --- |

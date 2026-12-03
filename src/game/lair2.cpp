@@ -529,6 +529,11 @@ void lair2::patch_roms()
     if (m_difficulty_requested)
         m_difficulty_rom_verified = g_dl2_ver == 6 && strcmp(m_shortgamename, "lair2") == 0 &&
             crc32(crc32(0L, Z_NULL, 0), m_cpumem + 0xf0000, 0x10000) == 0xe9453a1b;
+#ifdef __ANDROID__
+    // Validate the unmodified ROM before serial fixes or cheats change bytes.
+    arcade_configure_dl2_moves(m_cpumem, sizeof(m_cpumem),
+        arcade_visual_moves_enabled() || arcade_watch_mode_enabled(), m_shortgamename, g_dl2_ver);
+#endif
     if (strcasecmp(m_shortgamename, "lair2") == 0)
     {
         switch (g_dl2_ver) {
@@ -597,17 +602,12 @@ void lair2::patch_roms()
             // m_cpumem[0x140f6] = 0xc3;
             // m_cpumem[0x140b0] = 0xc3;
 
-            // enable moves for all levels cheat
+#ifndef __ANDROID__
+            // Desktop retains upstream's independent cheat switch.
             if (m_cheat_requested) {
                 m_cpumem[0xF2804] = 0x90;
                 m_cpumem[0xF2805] = 0x90;
             }
-#ifdef __ANDROID__
-            // The launcher owns visual moves on Android, independently of audio
-            // cues and -cheat. NOP enables the LDP1450 text prompts at every level;
-            // JMP skips the prompt branch entirely when visuals are disabled.
-            arcade_configure_dl2_moves(m_cpumem, sizeof(m_cpumem),
-                arcade_visual_moves_enabled() || arcade_watch_mode_enabled());
 #endif
 
             // FIX compiler bugs that make laserdisc access problematic
@@ -716,22 +716,8 @@ void lair2::do_irq(unsigned int which_irq)
 #ifdef __ANDROID__
     if (arcade_i86_observer)arcade_guidance_i86(g_ldp->get_status()==LDP_PLAYING,m_uCoinCount[0]>0);
     if (which_irq == 0 && !arcade_i86_observer && arcade_guidance_enabled()) {
-        if (arcade_watch_mode_enabled()) {
-            const unsigned credits = unsigned(m_cpumem[0x1a156]) |
-                (unsigned(m_cpumem[0x1a157]) << 8);
-            const unsigned lives0 = unsigned(m_cpumem[0x156ac]) |
-                (unsigned(m_cpumem[0x156ad]) << 8);
-            const unsigned lives1 = unsigned(m_cpumem[0x156ae]) |
-                (unsigned(m_cpumem[0x156af]) << 8);
-            arcade_watch_publish_credits(credits <= 99 ? int(credits) : -1);
-            arcade_watch_publish_coin_pending(m_uCoinCount[0] > 0);
-            arcade_watch_publish_game_started(
-                (lives0 > 0 && lives0 <= 9 || lives1 > 0 && lives1 <= 9) &&
-                g_ldp->get_status() == LDP_PLAYING);
-        }
-        arcade_guidance_dl2(m_cpumem, sizeof(m_cpumem),
-            g_dl2_ver == 6 && strcmp(m_shortgamename, "lair2") == 0,
-            g_ldp->get_status() == LDP_PLAYING);
+        arcade_guidance_dl2(m_cpumem, sizeof(m_cpumem), true,
+            g_ldp->get_status() == LDP_PLAYING, g_dl2_ver, m_uCoinCount[0] > 0);
     }
 #endif
     if (m_bSerialHack) {

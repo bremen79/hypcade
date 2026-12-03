@@ -2,8 +2,8 @@
   "schema": 1,
   "upstream": "https://github.com/DirtBagXon/hypseus-singe",
   "revision": "a16e2521ee3233ef20c44e562008c47f4b4293df",
-  "notice_date": "2026-11-17",
-  "scope": "Public source compared with pinned Hypseus Singe; Android launcher and common cost-plus-future ROM policies, including relocated European Space Ace and i86 Space Ace 91 runtime adapters with read-only observations. Complete inventories, ranked alternatives and engine-specific proofs are retained. Current publication, size and validation scope are in android/moves/README.md and android/VALIDATION.md. Build outputs and private files are excluded.",
+  "notice_date": "2026-12-03",
+  "scope": "Public source compared with pinned Hypseus Singe; Android launcher and common cost-plus-future ROM policies, including relocated European Space Ace and i86 Space Ace 91 runtime adapters with read-only observations. Complete inventories, ranked alternatives and engine-specific proofs are retained. CRC-guarded DL2 runtime guidance covers all nine upstream-supported revisions: native 3.19 Sony/Philips prompts and read-only overlays for the six older ROMs. Current publication, size and validation scope are in android/moves/README.md and android/VALIDATION.md. Build outputs and private files are excluded.",
   "modified": [
     {
       "path": ".gitignore",
@@ -228,6 +228,10 @@
     {
       "path": "win32/README.md",
       "upstream_sha256": "29610a02603f434e17da82efaa33bc9cd13bc17480a8f1f1fd83505c0bb14b61"
+    },
+    {
+      "path": "src/ldp-in/vp932.cpp",
+      "upstream_sha256": "926ac930b663df4b8b7866db362403e1615f88a53d4fa655b08c6fca4aa11433"
     }
   ],
   "added": [
@@ -679,7 +683,16 @@
     "tools/offline-moves/verify_sae_rules.py",
     "tools/offline-moves/verify_sae_timing.py",
     "tools/offline-moves/verify_watch_moves.py",
-    "tools/offline-moves/watch_moves.c"
+    "tools/offline-moves/watch_moves.c",
+    "android/moves/verification/dl2/native-euro-host.json",
+    "android/moves/verification/dl2/native-prompt-guards.json",
+    "android/moves/verification/dl2/native-spanish-host.json",
+    "android/moves/verification/dl2/native-us-host.json",
+    "android/moves/verification/dl2/native-euro-negative-final-host.json",
+    "android/moves/verification/dl2/native-euro-negative-first-host.json",
+    "android/moves/verification/dl2/rom-derived-watch-host.json",
+    "android/ci-gradle.sh",
+    "android/tests/test_ci_gradle.py"
   ],
   "removed": [
     "roms/cputest/branchtest.asm",

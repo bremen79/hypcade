@@ -8,7 +8,99 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
-int main() {
+#include <cstdlib>
+#include <cstring>
+int main(int argc, char **argv) {
+    if (argc == 3) {
+        const int version=std::atoi(argv[2]);
+        std::vector<uint8_t> original(0x100000,0);
+        FILE *file=std::fopen(argv[1],"rb");assert(file);
+        assert(std::fread(original.data()+0xf0000,1,65536,file)==65536);std::fclose(file);
+        struct Layout {int version;unsigned player,indices,table,frame,opens,closes,count,gate;const char *game;};
+        const Layout layouts[]={
+            {1,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,1192,0,"lair2_211"},
+            {2,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,1194,0,"lair2_300"},
+            {3,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_314"},
+            {0,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_315"},
+            {7,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,1200,0,"lair2_316_euro"},
+            {5,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,1200,0,"lair2_318"},
+            {6,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,1200,0x27f9,"lair2"},
+            {8,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,1200,0x24f1,"lair2_319_euro"},
+            {9,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,1200,0x27ab,"lair2_319_span"}};
+        const Layout *layout=nullptr;
+        for (const auto &candidate:layouts) if (candidate.version==version) layout=&candidate;
+        assert(layout);
+        const unsigned gate=0xf0000+layout->gate;
+        if (layout->gate) {
+            assert(original[gate]==0x7d && original[gate+1]==0x55);
+            assert(original[gate+11]==0x75 && original[gate+12]==0x4a);
+        }
+        for (bool on : {false,true}) {
+            auto memory=original;
+            assert(arcade_configure_dl2_moves(memory.data(),memory.size(),on,"lair2",version));
+            for (unsigned i=0;i<memory.size();++i) {
+                uint8_t expected=original[i];
+                if (layout->gate && (i==gate || i==gate+1)) expected=on ? 0x90 : (i==gate ? 0x7d : 0x55);
+                if (layout->gate && (i==gate+11 || i==gate+12)) expected=on ? 0x90 : (i==gate+11 ? 0xeb : 0x4a);
+                assert(memory[i]==expected);
+            }
+            arcade_configure_guidance(on ? 1 : 0,false,true);
+            if (version==8) {
+                char text[32];
+                const uint8_t prompt[]="D/W1107@SWORD   @", clear[]="D/HCL", blank[]="D/W1107@          @";
+                const uint8_t credit[]="D/W1107@CREDIT   1@", wrong[]="D/W0907@SWORD   @";
+                assert(arcade_decode_dl2_philips_text(prompt,sizeof(prompt)-1,text));
+                assert(std::strcmp(text,on ? "SWORD   " : "")==0);
+                assert(!arcade_decode_dl2_philips_text(credit,sizeof(credit)-1,text));
+                assert(!arcade_decode_dl2_philips_text(wrong,sizeof(wrong)-1,text));
+                assert(!arcade_decode_dl2_philips_text(prompt,5,text));
+                assert(!arcade_decode_dl2_philips_text(prompt,sizeof(prompt)-2,text));
+                assert(arcade_decode_dl2_philips_text(blank,sizeof(blank)-1,text));
+                assert(arcade_decode_dl2_philips_text(clear,sizeof(clear)-1,text) && !text[0]);
+            }
+        }
+        // Complete inventories, not sampled routes: every actionable ROM record
+        // is decoded from copied ROM bytes with its live accepted window.
+        auto live=original;
+        std::copy(original.begin()+0xf0000,original.end(),live.begin()+0x10000);
+        assert(arcade_configure_dl2_moves(live.data(),live.size(),true,layout->game,version));
+        auto word=[&](unsigned at,unsigned value){live[0x10000+at]=value&255;live[0x10001+at]=value>>8;};
+        unsigned checked=0;
+        for (unsigned record=0;record<layout->count;++record) {
+            const auto *rec=original.data()+0xf0000+layout->table+14*record;
+            const unsigned type=rec[0],begin=rec[2]|(rec[3]<<8),opens=rec[6]|(rec[7]<<8),closes=rec[10]|(rec[11]<<8);
+            const unsigned frame=std::max(begin,opens);
+            unsigned controls=rec[1]==1 ? 1 : rec[1]==3 ? 8 : rec[1]==5 ? 2 : rec[1]==7 ? 4 : rec[1]==10 ? 16 : 0;
+            const bool actionable=(type==0 || type==1 || type==4 || type==5) && controls && opens && frame<closes;
+            word(layout->player,0);word(layout->indices,record);
+            word(layout->frame,frame);word(layout->opens,opens);word(layout->closes,closes);
+            auto move=arcade_decode_dl2(live.data(),live.size(),version);
+            assert(move.ready==actionable);
+            if (!actionable) continue;
+            ++checked;assert(move.controls==controls);
+            word(layout->frame,closes);assert(!arcade_decode_dl2(live.data(),live.size(),version).controls);
+            // Difficulty-adjusted RAM windows must override the stored ROM end.
+            word(layout->closes,closes+3);assert(arcade_decode_dl2(live.data(),live.size(),version).ready);
+        }
+        assert(checked>250);
+        word(layout->indices,layout->count);assert(!arcade_decode_dl2(live.data(),live.size(),version).controls);
+        assert(arcade_has_move_overlay(layout->game)==!layout->gate);
+        assert(!arcade_has_calculated_moves(layout->game));
+        std::printf("DL2 version %d: %u actionable records verified from complete %u-record ROM inventory\n",version,checked,layout->count);
+        auto memory=original;memory[0xf0100]^=1;auto corrupted=memory;
+        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",version));
+        assert(memory==corrupted);
+        memory=original;
+        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"ace91",version));
+        assert(memory==original);
+        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",4));
+        assert(memory==original);
+        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",version==6 ? 8 : 6));
+        assert(memory==original);
+        puts("Pinned DL2 ROM: read-only older guidance or exact native prompt gates; text, inventory, CRC and revision guards passed");
+        return 0;
+    }
+
     {
         // Inclusive i86 windows, diagonal controls, live difficulty and score phase.
         uint8_t ram[65536]={};
@@ -120,20 +212,21 @@ int main() {
     assert(!arcade_hide_dl2_move_text("lair2",32,47,1));
     assert(!arcade_hide_dl2_move_text("lair2",0,47,2));
     assert(!arcade_hide_dl2_move_text("dle21",32,47,2));
+    assert(arcade_hide_dl2_move_text("lair2_319_span",32,47,2));
     arcade_configure_guidance(2, false, true);
     assert(arcade_visual_moves_enabled() && !arcade_hide_dl2_move_text("lair2",32,47,2));
     arcade_configure_guidance(0, false, false);
     assert(!arcade_guidance_enabled() && !arcade_watch_mode_enabled());
 
     std::vector<uint8_t> memory(0x100000, 0);
-    arcade_configure_dl2_moves(memory.data(), memory.size(), true);
-    assert(memory[0xf27f9] == 0x90 && memory[0xf27fa] == 0x90);
-    assert(memory[0xf2804] == 0x90 && memory[0xf2805] == 0x90);
-    arcade_configure_dl2_moves(memory.data(), memory.size(), false);
-    assert(memory[0xf27f9] == 0x7d && memory[0xf27fa] == 0x55);
-    assert(memory[0xf2804] == 0xeb && memory[0xf2805] == 0x4a);
-    arcade_configure_dl2_moves(memory.data(), 1, true);
-    assert(memory[0xf2804] == 0xeb && memory[0xf2805] == 0x4a);
+    // Unknown ROM bytes must never be patched, even under a supported name.
+    assert(!arcade_configure_dl2_moves(memory.data(), memory.size(), true));
+    assert(!arcade_configure_dl2_moves(memory.data(), memory.size(), false));
+    assert(!arcade_configure_dl2_moves(memory.data(), 1, true));
+    assert(memory[0xf27f9] == 0 && memory[0xf2804] == 0);
+    char native_text[32];
+    const uint8_t philips[]="D/W0807@LEFT    @";
+    assert(!arcade_decode_dl2_philips_text(philips,sizeof(philips)-1,native_text));
     auto word = [&](unsigned at, unsigned value) { memory[0x10000+at]=value & 255; memory[0x10000+at+1]=value>>8; };
     assert(!arcade_decode_dl2(memory.data(), memory.size()).controls);
     assert(!arcade_decode_dl2(memory.data(), 1).controls);
@@ -164,6 +257,25 @@ int main() {
     word(0xa158,141); assert(!arcade_decode_dl2(memory.data(),memory.size()).controls);
     word(0xa158,130); rec[0]=2; assert(!arcade_decode_dl2(memory.data(),memory.size()).controls);
     rec[0]=0; word(0x5698,65535); assert(!arcade_decode_dl2(memory.data(),memory.size()).controls);
+    for (auto layout : std::vector<std::vector<unsigned>>{
+            {8,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a},
+            {9,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a}}) {
+        std::fill(memory.begin(),memory.end(),0);
+        word(layout[1],1);word(layout[2]+2,3);
+        auto descriptor=memory.data()+0x10000+layout[3]+42;
+        descriptor[0]=5;descriptor[1]=7;descriptor[2]=90;
+        word(layout[4],119);word(layout[5],120);word(layout[6],140);
+        auto preview=arcade_decode_dl2(memory.data(),memory.size(),layout[0]);
+        assert(preview.controls==4 && !preview.ready);
+        word(layout[4],120);
+        assert(arcade_decode_dl2(memory.data(),memory.size(),layout[0]).ready);
+        word(layout[4],140);
+        assert(!arcade_decode_dl2(memory.data(),memory.size(),layout[0]).controls);
+        word(layout[4],120);descriptor[0]=2;
+        assert(!arcade_decode_dl2(memory.data(),memory.size(),layout[0]).controls);
+        assert(!arcade_decode_dl2(memory.data(),memory.size(),4).controls);
+    }
+    std::fill(memory.begin(),memory.end(),0);
     assert(!arcade_decode_cine(memory.data(),memory.size(),true,0).controls);
     memory[0xa0e0]=0x81; memory[0xa0e1]=1; memory[0xa0ed]=10;
     assert(!arcade_decode_cine(memory.data(),memory.size(),true,0).controls);

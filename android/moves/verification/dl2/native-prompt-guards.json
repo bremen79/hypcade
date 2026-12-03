@@ -1,0 +1,181 @@
+{
+  "scope": "Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches and Philips text parsing; no Android runtime execution",
+  "all_passed": true,
+  "cases": [
+    {
+      "version": 0,
+      "crc32": "13ec0600",
+      "rom_sha256": "99c7efc5ea2237c3a82afd344dab29b4d6847ae67cc7f421ee3ffe91a417432a",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9585,
+          6789
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7281,
+        "frame": 39492,
+        "opens": 39500,
+        "closes": 39494,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 1,
+      "crc32": "9f2660a3",
+      "rom_sha256": "191651e780430e52a2cc8f430f67bf3c1e30baafc6674af0d217453c89756462",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9241
+        ],
+        "record_count": 1192,
+        "count_guard_pc": 9729,
+        "frame": 38244,
+        "opens": 38252,
+        "closes": 38246,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 2,
+      "crc32": "dec4f2e3",
+      "rom_sha256": "08193057286143a38f0a9aea80adf39846984d34c6791d7d9bf77e49f768cd45",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          6711
+        ],
+        "record_count": 1194,
+        "count_guard_pc": 7203,
+        "frame": 37940,
+        "opens": 37948,
+        "closes": 37942,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 3,
+      "crc32": "af92b612",
+      "rom_sha256": "ee1cd35229f38dc7694c738517641fdaf6b83553f2d41978f194843fbbe5f7fc",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9585,
+          6789
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7281,
+        "frame": 39492,
+        "opens": 39500,
+        "closes": 39494,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 5,
+      "crc32": "64706492",
+      "rom_sha256": "ce3bd99b27bee199c968641d3ae90969019dcaf80a8e9f582f25cb8f6c17909c",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9601,
+          6849
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7341,
+        "frame": 40696,
+        "opens": 40704,
+        "closes": 40698,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 6,
+      "crc32": "e9453a1b",
+      "rom_sha256": "f537d7c29569e885816a083cd2dc57eed150232645d4cc5373acb5a64f466d8c",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9948,
+          6895
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7467,
+        "frame": 41304,
+        "opens": 41312,
+        "closes": 41306,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 7,
+      "crc32": "d68f1b13",
+      "rom_sha256": "3f38bf005b74dcaec7b02f0a7a96564b5d929288f77a1a9f68e45cf64862c0e4",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          8809,
+          6057
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 6549,
+        "frame": 39478,
+        "opens": 39486,
+        "closes": 39480,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 8,
+      "crc32": "cc23ad9f",
+      "rom_sha256": "912046d0e5dd5765200278ce0d932438623ac85b78eb6034c1ec5710f6387b07",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9180,
+          6127
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 6699,
+        "frame": 40520,
+        "opens": 40528,
+        "closes": 40522,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 9,
+      "crc32": "4b9a811d",
+      "rom_sha256": "ba130ecf15e8ee270bf34144264fc90cec7bd157386521f2bccafbb428c080b6",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9870,
+          6897
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7389,
+        "frame": 41320,
+        "opens": 41328,
+        "closes": 41322,
+        "original_loader_operands_verified": true,
+        "actionable_records": 550
+      }
+    }
+  ],
+  "sources": {
+    "android/tests/arcade_guidance_test.cpp": "16dee9dc15232996f9fb731c1dffc77ae01a1c4b6eb2946e4f4524c051139233",
+    "android/tests/test_arcade_guidance.py": "ad7f3f0e3e0317be22c20fd5bcd69f089b84abcaa0ceae4304bb5f84e6ce0bd2",
+    "android/app/jni/arcade_guidance.cpp": "f72e8338e0bd041c8ea82d393f8468737410822dadfd4b9405859acff268ab1c",
+    "android/app/jni/arcade_guidance.h": "c9589d1b19e7567a9128e4aac0245ce5f74b118323f4fd51522b705b5be24819"
+  }
+}

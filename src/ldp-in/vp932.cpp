@@ -27,6 +27,10 @@
 // 22vp932 and 22vp380 as used in Euro Dragon's Lair and Euro Dragon's Lair 2
 // respectively
 
+#ifdef __ANDROID__
+#include "../../android/app/jni/arcade_guidance.h"
+#endif
+
 #include <stdio.h>
 #include <stdlib.h> // for atoi
 #include <string.h> // memset, strcpy
@@ -64,7 +68,7 @@ void write(Uint8 data)
     else {
         // filter out leading zeros
         if (!((data >= '0' && data <= '9') && command_pointer == 0)) {
-            command[command_pointer++] = data;
+            if (command_pointer < MAX_COMMAND_SIZE) command[command_pointer++] = data;
         }
     }
 }
@@ -248,7 +252,13 @@ void process_command()
         } else if (command[1] == '1') {
             LOGD << "Picture Number/time code display on (ignored)";
         } else if (command[1] == '/') {
+#ifdef __ANDROID__
+            char text[32];
+            if (arcade_decode_dl2_philips_text(command, command_pointer, text))
+                video::queue_ldp1450_line(2, text, 94, 189);
+#else
             LOGD << "Text on screen (ignored)";
+#endif
         } else {
             LOGE << fmt("Error in 'D' command %s", (const char *)command);
         }

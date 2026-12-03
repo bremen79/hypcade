@@ -90,11 +90,51 @@ level-zero bypass and Italian per-player cutoff. The European inventory retains
 its invalid no-input link from record 648 to 8043; safe guidance uses the valid
 UP transition to 649. Invalid destinations are not silently repaired.
 
-DL2 is excluded from this optimization and uses its own ROM prompts. US 3.19
-acceptance starts at segment `1000`, offset `A160`; `A15C` is a later cue threshold
-and `A15A` is the exclusive closing boundary. Record types 0, 1, 4 and 5 are
-supported. Its retained [validation reports](moves/verification/dl2/) have not
-been rerun for the current integration and do not certify the current APK.
+DL2 is excluded from calculated optimization. US, European and Spanish 3.19
+use native ROM prompts. CRC-pinned host checks cover all nine upstream-supported
+layouts, the original
+ROM loader/count-guard operands and every move record (550 actionable records
+per ROM). They verify live-window decoding, including adjusted end frames,
+wrong-revision refusal and Philips text parsing. Older ROMs are checked for
+unchanged bytes under both Off and On; 3.19 permits only its four prompt-branch
+bytes to change. The evidence is [ROM guidance guards](moves/verification/dl2/native-prompt-guards.json).
+Launcher tests cover all nine aliases and revision selections, Off/On labels,
+unsupported revisions and separate Show moves/Watch availability.
+
+The production Java controller, original i86 CPU, driver and Sony/Philips player
+protocol completed one death-free game at each operator difficulty 0–4 for
+[US 3.19](moves/verification/dl2/native-us-host.json) and
+[European 3.19](moves/verification/dl2/native-euro-host.json). Each game used
+302 inputs and generated 302 native prompts, all within their accepted windows.
+These runs use a 17 ms seek delay and input phase 8; they are not a full latency
+matrix. Withholding the
+[first](moves/verification/dl2/native-euro-negative-first-host.json) or
+[final](moves/verification/dl2/native-euro-negative-final-host.json) European input
+caused the expected life loss. European Watch waits until native text
+transmission finishes before
+pressing because Philips transmission blocks the ROM's input polling.
+
+[Spanish 3.19](moves/verification/dl2/native-spanish-host.json) produced matching
+input/prompt counts at all five difficulties, with no observed prompt outside
+its acceptance window or life loss, but repeated earlier scenes without
+finishing within one emulated hour. This does not establish complete-game Watch
+support or identify the cause of the repetition. Show moves is enabled; Spanish
+Watch is disabled. That retained non-completion report has not been rerun for
+the read-only guidance extension.
+
+The six older revisions display move labels directly from live ROM records.
+Their [Watch diagnostics](moves/verification/dl2/rom-derived-watch-host.json)
+do not establish complete-game support: US 2.11/3.00/3.14/3.15 produced no gameplay
+moves during 90-second startup probes; European 3.16 and US 3.18 produced 433
+and 431 inputs/labels respectively without observed life loss or out-of-window
+labels, but repeated scenes without finishing within 15 emulated minutes.
+Their Watch controls remain disabled. Inventory and rendering checks establish
+the displays separately; full-game and Android validation for these six ROMs
+remain unverified.
+
+These are lightweight host checks. Android emulator/installed-APK validation
+and APK builds have not been run for this change. Other reports in the DL2
+verification directory do not certify this integration's Android behavior.
 
 ## Watch Mode matrices
 
@@ -206,6 +246,7 @@ scenario.
 
 | Area | Checks and scope |
 | --- | --- |
+| CI dependency downloads | `tests/test_ci_gradle.py`: recovery after HTTP 429, bounded backoff, retained logs, preserved arguments/exit codes and immediate failure for other errors; uses fake Gradle and no real waits |
 | Move decoder and publication | `tests/test_arcade_guidance.py`: acceptance boundaries, supported ROM layouts and guidance state |
 | Watch and move audio | `tests/test_watch_mode.py`: startup delay, credit/Start acknowledgment, stale events, held-input release and ready-event cue behavior |
 | Launcher and controls | `tests/test_launcher_logic.py`: launch arguments, controller mappings and flavor policies |
@@ -220,14 +261,12 @@ device-dependent. DL2 displays native ROM text and bypasses both prompt gates
 when moves are enabled, without a duplicate calculated prompt.
 
 The [move-text regression](moves/verification/ace91-text.json) exercises all
-published profiles through the production APK capability predicate and renderer
-on GLES2 and software, using injected ready-input fixtures. Every calculated
-profile displays cardinal/action labels with guidance On; both Space Ace ’91
-revisions also display diagonal labels. Off hides the calculated labels, and
-native ROM text can coexist with them. DL2 retains native prompts without a
-duplicate label. The fixed native-text exclusion affected only the two ’91
-profiles; the other calculated profiles did not use that exclusion path. The
-missing-label failure was reproduced before the fix. These are small host
+20 calculated profiles and six live-ROM DL2 overlays through the production
+capability predicates and renderer on GLES2 and software, using ready-input
+fixtures. Every overlay displays cardinal/action labels with guidance On;
+both Space Ace ’91 revisions also display diagonal labels. Off hides the
+labels, native ROM text can coexist with them, and the three DL2 3.19 revisions
+retain their native prompts without duplicate labels. These are small host
 pixel checks, not full-game or Android emulator runs.
 Media-layout requirements are documented in the [setup guide](README.md#video-sound-and-moves).
 

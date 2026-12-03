@@ -4,8 +4,8 @@ All calculated ROM profiles share one revision-pinned [registry](rom_registry.py
 [source bundle](../../android/moves/strategies/) and generation/proof pipeline.
 Engine families select the appropriate decoder; revisions are not divided into
 separate old/new collections. The [ROM results](../../android/moves/README.md)
-list every profile, retained policy and input/score range. DL2 uses its own
-ROM prompts. Commercial ROMs and media are not included.
+list every profile, retained policy and input/score range. DL2 reads its own
+ROM moves at runtime. Commercial ROMs and media are not included.
 
 ```bash
 python3 tools/offline-moves/cost_runtime.py \
@@ -42,6 +42,32 @@ them. The source bundle contains complete calculated policies for every profile;
 [delivery.json](../../android/moves/strategies/delivery.json) separately selects
 which profiles enter the APK. This selection does not change calculation or
 verification. See [COST-FUTURE.md](COST-FUTURE.md) for publication details.
+
+## DL2 runtime moves
+
+DL2 has no generated policy tables. Display selections and Watch
+availability are listed in the [Android guide](../../android/README.md#video-sound-and-moves).
+The video-less runner accepts any of the nine upstream-supported ZIPs by CRC,
+regardless of the archive's chip filename:
+
+```bash
+python3 tools/offline-moves/verify_dl2_watch.py \
+  --rom /path/to/roms/lair2_319_euro.zip --output local-tools/dl2-native \
+  --level 0 --seek-ms 17 --input-phase 8 --check-prompts
+python3 android/tests/test_arcade_guidance.py --dl2-roms /path/to/roms
+```
+
+The first command executes the original CPU, driver and Sony/Philips protocol
+with the production Java controller. `--max-game-ms` bounds simulated time;
+operator settings are revision-specific. It can investigate revisions whose
+Watch capability remains disabled. `--check-prompts` observes native player text
+for 3.19 or the production renderer's ready controls for older revisions.
+
+The second command checks all nine ROM identities, original loader/count-guard
+instruction operands, complete move inventories, live-window decoding and
+unknown-ROM refusal. It verifies exact four-byte Off/On patches for 3.19 and
+read-only guidance for older ROMs. No DL2 strategy tables enter the APK. Commercial ROMs remain private.
+Current results and limitations are in [VALIDATION.md](../../android/VALIDATION.md).
 
 ## Criteria and proof scope
 
