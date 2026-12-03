@@ -47,12 +47,28 @@ def main():
             collection.write_text('#include <SDL3/SDL.h>\n#define __ANDROID__\n'
                 '#pragma GCC diagnostic ignored "-Wunused-parameter"\n'
                 '#include "'+str(root/'src/scoreboard/scoreboard_collection.cpp')+'"\n')
+            # Drive visual readiness locally, but resolve ROM capabilities through
+            # the actual APK catalog/predicate rather than a hand-written list.
+            guidance=Path(folder)/'guidance-catalog.cpp'
+            guidance.write_text('#define HYPSEUS_GUIDANCE_HOST_TEST\n'
+                '#define arcade_visual_moves_enabled catalog_visual_moves_enabled\n'
+                '#define arcade_visual_controls catalog_visual_controls\n'
+                '#include "'+str(root/'android/app/jni/arcade_guidance.cpp')+'"\n')
+            import sys
+            sys.path.insert(0,str(root/'tools/offline-moves'))
+            from rom_registry import PROFILES
+            profiles=json.loads((root/'android/moves/strategies/delivery.json').read_text())['profiles']
+            fixture=['struct MoveRenderProfile {const char *game;bool calculated,diagonals;};',
+                     'static const MoveRenderProfile moveRenderProfiles[]={']
+            fixture += ['{'+json.dumps(game)+',true,'+str(PROFILES[game]['requires_diagonals']).lower()+'},' for game in profiles]
+            fixture += ['{"lair2",false,false},{"unknown",false,false}};']
+            (Path(folder)/'move_render_profiles.inc').write_text('\n'.join(fixture)+'\n')
             subprocess.run([os.environ.get('CXX','c++'),'-std=c++11','-O2','-Wall','-Wextra','-Werror',
                 '-I'+folder,
                 '-I'+str(root/'android/third_party/SDL_ttf/include'),
                 '-I'+str(root/'android/third_party/SDL/include'),'-I'+str(root/'src/3rdparty/plog/include'),
                 '-I'+str(root/'android/app/jni'),'-I'+str(root/'src/video'),str(root/'android/tests/crt_frame_test.cpp'),
-                str(root/'src/video/video_android.cpp'),str(collection),
+                str(root/'src/video/video_android.cpp'),str(collection),str(guidance),
                 str(root/'src/scoreboard/scoreboard_interface.cpp'),
                 str(root/'android/app/jni/android_crt.cpp'),'-l:'+library,'-lGLESv2','-o',str(binary)],check=True)
             subprocess.run([str(binary)],env={**os.environ,'EGL_PLATFORM':'surfaceless'},cwd=root,check=True)

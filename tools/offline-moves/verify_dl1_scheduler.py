@@ -73,7 +73,7 @@ def selector_kernel(rom, game, kernel):
     table = []
     cases = 0
     extra_pointer = 0x38af
-    has_extra = game in ('lair_a', 'lair_b', 'lair_c', 'lair_d')
+    has_extra = rom_tables.LAYOUTS[game]['optional_rooms']
     for enabled in (False, True):
         for used in range(32 if has_extra else 1):
             for mask in range(7):
@@ -117,12 +117,12 @@ def progress_audit(kernel, game, rom):
     if entry < 0:
         raise ValueError('Unknown progress routine')
     cases = 0
-    for threshold in (5, 9):
+    for bank, threshold in zip((0,16), (5,rom_tables.LAYOUTS[game]['normal_groups'][3]+1)):
         for count in range(256):
             for hard in (0, 16):
                 for high in (0, 128):
                     ram = bytearray(1024)
-                    ram[0x11] = 16 if threshold == 9 else 0
+                    ram[0x11] = bank
                     ram[0x35], ram[0x37], ram[0x12] = hard, count, high
                     out, _ = kernel.call(ram, entry)
                     after = count if hard or not high else (count + 1) & 255
@@ -130,7 +130,7 @@ def progress_audit(kernel, game, rom):
                     if out[0x37] != after or out[0x35] != expected_flag:
                         raise ValueError('Progress counter model differs from ROM: %s %s %s %s -> %s %s wanted %s %s' % (game, threshold, count, hard, out[0x37], out[0x35], after, expected_flag))
                     cases += 1
-    return dict(cases=cases, thresholds=[5, 9], normal_first_lap_groups=[0, 0, 4, 8],
+    return dict(cases=cases, thresholds=[5,rom_tables.LAYOUTS[game]['normal_groups'][3]+1], normal_first_lap_groups=list(rom_tables.LAYOUTS[game]['normal_groups']),
                 invariant='Harder-version flag is monotone during surviving play; start counter is 1, so thresholds affect selection after 4/8 completions')
 
 
@@ -143,6 +143,8 @@ def reward_audit(kernel, game, rom):
     store = rom.find(bytes.fromhex('2213a0'), load, load + 32)
     if store < 0:
         raise ValueError('Missing score-load destination')
+    unguarded=rom.rfind(bytes.fromhex('3a13a0cd23282c2c8677'))
+    if unguarded>=0:transfer=unguarded
     cases = 0
     for rank in range(16):
         award = rom_tables.word(rom, rom_tables.LAYOUTS[game]['score'] + 2 * rank)
@@ -158,8 +160,8 @@ def reward_audit(kernel, game, rom):
                 ram[0xA] = gate
                 ram[0x13:0x15] = award.to_bytes(2, 'little')
                 ram[0x32:0x35] = baseline.to_bytes(3, 'little')
-                actual, _ = kernel.call(ram, transfer, stop=transfer + 24 if award & 255 else 0xdead)
-                expected = baseline + award if award & 255 else baseline
+                actual, _ = kernel.call(ram, transfer, stop=transfer+21 if unguarded>=0 else transfer+24 if award&255 else 0xdead)
+                expected = baseline+award if unguarded>=0 or award&255 else baseline
                 if int.from_bytes(actual[0x32:0x35], 'little') != expected:
                     raise ValueError('DL1 fixed score transfer mismatch')
                 cases += 1
@@ -223,9 +225,9 @@ def main():
             for raw in rom[0x22f4:rom.index(255, 0x22f4)]:
                 playable.update((raw & 127, (raw & 127) + 1))
         else:
-            offset = 40 if game in ('lair_a', 'lair_b', 'lair_c', 'lair_d') else 42
+            offset = model.spec['harder_offset']
             playable.update(s + offset for s in list(playable) if s + offset < model.spec['count'])
-            if offset == 40:
+            if model.spec['optional_rooms']:
                 playable.update(range(80, 85))
         effects, mixed = room_effects(model, graph, playable)
         row = dict(game=game, rom_sha256=hashlib.sha256(rom).hexdigest(), descriptors=desc,

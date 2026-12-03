@@ -207,10 +207,10 @@ def audit_scheduler(rom, entry, result, normal_groups, kernel):
             ram[0x52:0x55]=bytes((desc['flags'],desc['mask'],group))
             hard=lap>0 or group>normal_groups
             ram[0x35]=16 if hard else 0
-            ram[0x10]=(2 if entry['game'] in ('lair_e','lair_f') else 0) | (4 if normal_groups==0 else 0)
+            ram[0x10]=(2 if not rom_tables.LAYOUTS[entry['game']]['optional_rooms'] else 0) | (4 if normal_groups==0 else 0)
             ram[0x11]=8
             if group==13:
-                wanted=desc['scenes'][2-lap]+(42 if entry['game'] in ('lair_e','lair_f') else 40)
+                wanted=desc['scenes'][2-lap]+(rom_tables.LAYOUTS[entry['game']]['harder_offset'])
                 expected_mask=(4,6,7)[lap]
             else:
                 row=result['groups'][group-1]
@@ -228,7 +228,7 @@ def audit_scheduler(rom, entry, result, normal_groups, kernel):
             transcript.append(dict(lap=lap,group=group,root=wanted,seed=seed,
                 observed_refresh=info['observations'],mask=expected_mask))
             ram=out
-    actual_used=sum(bool(ram[0x70+i])<<i for i in range(5)) if entry['game'] not in ('lair_e','lair_f') else 0
+    actual_used=sum(bool(ram[0x70+i])<<i for i in range(5)) if rom_tables.LAYOUTS[entry['game']]['optional_rooms'] else 0
     if actual_used!=result['final_used']:
         raise ValueError('Full selector optional-room flags differ from allocation')
     return dict(entry_pc=pc,cases=len(transcript),transcript=transcript,
@@ -247,7 +247,7 @@ def analyze(roms, scheduler_path, output, first_choice=None, reuse_selectors=Non
     reports=[]
     for entry in scheduler['cases']:
         game = entry['game']
-        if game not in ('lair_a','lair_b','lair_c','lair_d','lair_e','lair_f'):
+        if rom_tables.LAYOUTS[game]['engine']!='dl1' or game=='dle21':
             continue
         rom=rom_tables.load(roms/(game+'.zip'),game)
         if hashlib.sha256(rom).hexdigest()!=entry['rom_sha256']:
@@ -255,9 +255,9 @@ def analyze(roms, scheduler_path, output, first_choice=None, reuse_selectors=Non
         model=cine_room_optimality.Model(rom,game)
         graph=model.graph();values=rom_proof.solve(graph)
         groups=[entry['descriptors'][str(i)]['scenes'] for i in range(1,13)]
-        extra=game not in ('lair_e','lair_f')
+        extra=rom_tables.LAYOUTS[game]['optional_rooms']
         boundaries=range(32) if extra else (0,)
-        offset=40 if extra else 42
+        offset=rom_tables.LAYOUTS[game]['harder_offset']
         if extra and list(rom[0x38af:0x38b4])!=list(range(208,213)):
             raise ValueError('Unrecognized optional-room identities')
         rows=[]
@@ -275,7 +275,7 @@ def analyze(roms, scheduler_path, output, first_choice=None, reuse_selectors=Non
                 audits.append(audit)
         for objective in ('shortest','highest-score'):
             room_costs=costs(model,graph,values,objective)
-            for difficulty,normal_groups in enumerate((0,0,4,8)):
+            for difficulty,normal_groups in enumerate(rom_tables.LAYOUTS[game]['normal_groups']):
                 raw=normal_groups==0
                 first_tables=[tables[raw,g>=normal_groups] for g in range(12)]
                 later=tables[raw,True]

@@ -11,18 +11,19 @@ import rom_proof
 class AceModel:
     game = 'ace'
 
-    def __init__(self, rom, skill, chance_endpoint=None):
+    def __init__(self, rom, skill, chance_endpoint=None, tables=None):
         self.rom, self.skill = rom, skill
+        self.tables = tables or {}
         self.chance_endpoint = chance_endpoint
         self.skill_number = ('cadet', 'captain', 'ace').index(skill)
-        pointer = rom_tables.word(rom, 0x21C5 + 2 * self.skill_number)
+        pointer = rom_tables.word(rom, self.tables.get('queues', 0x21C5) + 2 * self.skill_number)
         self.queue = []
         while rom[pointer] != 255:
             self.queue.append(rom[pointer] & 127)
             pointer += 1
         if len(set(self.queue)) != len(self.queue):
             raise ValueError('Episode history cannot be dropped: repeated queue entry')
-        self.inventory = rom_tables.inventory(rom, 'ace')
+        self.inventory = rom_tables.inventory(rom, self.tables.get('game', 'ace'))
         for record in self.inventory['records']:
             outcomes = [record['trailer'][1]] + [w['outcome'] for i in record['inputs'] for w in i['windows']]
             if record['trailer'][4] & 2 and 0x8C in outcomes:
@@ -30,14 +31,14 @@ class AceModel:
 
     @lru_cache(None)
     def record(self, scene, step):
-        table = rom_tables.word(self.rom, 0x2183 + 2 * scene)
-        return rom_tables.decode_record(self.rom, rom_tables.word(self.rom, table + 2 * step), 'ace')
+        table = rom_tables.word(self.rom, self.tables.get('roots', 0x2183) + 2 * scene)
+        return rom_tables.decode_record(self.rom, rom_tables.word(self.rom, table + 2 * step), self.tables.get('game', 'ace'))
 
     def record_for(self, state):
         return self.record(state[1], state[2])
 
     def select(self, episode, cursor, replayed=0):
-        at = 0x20A8 + 4 * episode
+        at = self.tables.get('descriptors', 0x20A8) + 4 * episode
         pointer = rom_tables.word(self.rom, at)
         flags = self.rom[at + 2]
         count = 2 if flags & 7 and not flags & 8 else 1

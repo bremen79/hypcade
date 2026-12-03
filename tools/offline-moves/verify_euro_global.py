@@ -25,7 +25,7 @@ def run(args):
     binary=euro_moves.build(args.output/'build').resolve()
     comparison=json.loads((args.policies/'report.json').read_text())
     results=[]
-    for game in ('laireuro','lair_ita'):
+    for game in euro_tables.LAYOUTS:
         rom=euro_tables.load(args.roms/(game+'.zip'),game)
         model=euro_optimality.Model(rom,game);model.verify_room_boundaries();graph=model.graph();values=rom_proof.solve(graph)
         index={s:i for i,s in enumerate(graph['states'])}
@@ -56,7 +56,7 @@ def run(args):
                     expected=None;matches=None
                     if not miss:
                         if queue is None:raise ValueError('Missing actual ROM queue')
-                        active=queue[:12] if game=='lair_ita' else queue
+                        active=queue[:12] if euro_tables.LAYOUTS[game]['per_player_difficulty'] else queue
                         roots=[model.data['roots'][0],*active,model.data['roots'][1]]
                         totals={k:sum(v[index[r]] for r in roots) for k,v in values.items()}
                         expected=[totals['fewest'],totals['score_at_fewest']] if objective=='shortest' else [totals['fewest_at_score'],totals['highest_score']]

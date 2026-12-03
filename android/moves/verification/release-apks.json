@@ -1,157 +1,339 @@
 {
+  "scope": "Current signed ARM release APKs, all calculated ROM policies published. Host-only adapter/replay checks; new installed-APK and Android-emulator checks have not been run.",
+  "profiles": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle21",
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
   "cases": [
     {
       "flavor": "arcade",
       "abi": "armeabi-v7a",
       "filename": "hypcade-arcade-armeabi-v7a-release.apk",
-      "apk_bytes": 5993385,
-      "sha256": "cc3df77542854e9a6d4e6560896c0d9bf2c07c02dbb45f14064db546f9c24b54",
+      "apk_bytes": 6016805,
+      "sha256": "65ee70a6141a28be53adccf0817bcd4dd553aa689a0b958fca2bf64d1013e3fc",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
-      "libmain_bytes": 2664768,
-      "uncompressed_native_bytes": 4834908,
-      "uncompressed_support_bytes": 4293786,
-      "apk_reduction_bytes": 56,
-      "native_reduction_bytes": 6032,
-      "discarded_strategy_arrays_absent": [
+      "baseline_apk_bytes": 5993385,
+      "baseline_apk_sha256": "cc3df77542854e9a6d4e6560896c0d9bf2c07c02dbb45f14064db546f9c24b54",
+      "apk_increase_bytes": 23420,
+      "apk_increase_percent": 0.3907641508096009,
+      "libmain_bytes": 2780224,
+      "baseline_libmain_bytes": 2664768,
+      "libmain_compressed_bytes": 1496236,
+      "baseline_libmain_compressed_bytes": 1472997,
+      "profiles": [
+        "ace",
+        "ace91",
+        "ace91_euro",
+        "ace_a",
+        "ace_a2",
+        "aceeuro",
+        "dle21",
+        "lair",
+        "lair_a",
+        "lair_b",
+        "lair_c",
+        "lair_d",
+        "lair_d2",
+        "lair_e",
         "lair_f",
         "lair_ita",
-        "lair_d",
-        "lair_b",
-        "lair_a",
-        "lair_c",
-        "lair_e",
-        "laireuro"
+        "lair_n1",
+        "lair_x",
+        "laireuro",
+        "sae"
       ],
-      "version_name": "v0.2.1",
+      "all_policy_arrays_verified": true,
+      "package_version": "v0.2.1",
       "version_code": 42,
-      "min_sdk": 25,
-      "target_sdk": 36
+      "min_api": 25,
+      "target_api": 36
     },
     {
       "flavor": "mobile",
       "abi": "arm64-v8a",
       "filename": "hypcade-mobile-arm64-v8a-release.apk",
-      "apk_bytes": 6308471,
-      "sha256": "77ad71e559e1dd6876a5905f920087f89c31666bb8a443d3f59e34392ef4edc3",
+      "apk_bytes": 6332055,
+      "sha256": "6a439cd9afe2a486038c6b75df74636018e673aeb377cb30041e089449563b53",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
-      "libmain_bytes": 3806120,
-      "uncompressed_native_bytes": 6924800,
-      "uncompressed_support_bytes": 4293786,
-      "apk_reduction_bytes": 164,
-      "native_reduction_bytes": 6016,
-      "discarded_strategy_arrays_absent": [
+      "baseline_apk_bytes": 6308471,
+      "baseline_apk_sha256": "77ad71e559e1dd6876a5905f920087f89c31666bb8a443d3f59e34392ef4edc3",
+      "apk_increase_bytes": 23584,
+      "apk_increase_percent": 0.3738465311166525,
+      "libmain_bytes": 3926312,
+      "baseline_libmain_bytes": 3806120,
+      "libmain_compressed_bytes": 1674203,
+      "baseline_libmain_compressed_bytes": 1650818,
+      "profiles": [
+        "ace",
+        "ace91",
+        "ace91_euro",
+        "ace_a",
+        "ace_a2",
+        "aceeuro",
+        "dle21",
+        "lair",
+        "lair_a",
+        "lair_b",
+        "lair_c",
+        "lair_d",
+        "lair_d2",
+        "lair_e",
         "lair_f",
         "lair_ita",
-        "lair_d",
-        "lair_b",
-        "lair_a",
-        "lair_c",
-        "lair_e",
-        "laireuro"
+        "lair_n1",
+        "lair_x",
+        "laireuro",
+        "sae"
       ],
-      "version_name": "v0.2.1",
+      "all_policy_arrays_verified": true,
+      "package_version": "v0.2.1",
       "version_code": 42,
-      "min_sdk": 25,
-      "target_sdk": 36
-    },
-    {
-      "flavor": "arcadeEmulator",
-      "abi": "x86",
-      "filename": "hypcade-arcade-x86-release.apk",
-      "apk_bytes": 6749201,
-      "sha256": "b7ac3d5cabf11e874fd0221d3968e8b6288adad0ad05a3a6589fa41d16131a39",
-      "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
-      "libmain_bytes": 4278424,
-      "uncompressed_native_bytes": 7631572,
-      "uncompressed_support_bytes": 4293786,
-      "apk_reduction_bytes": -84,
-      "native_reduction_bytes": 6032,
-      "discarded_strategy_arrays_absent": [
-        "lair_f",
-        "lair_ita",
-        "lair_d",
-        "lair_b",
-        "lair_a",
-        "lair_c",
-        "lair_e",
-        "laireuro"
-      ],
-      "version_name": "v0.2.1",
-      "version_code": 42,
-      "min_sdk": 25,
-      "target_sdk": 36
-    },
-    {
-      "flavor": "mobileEmulator",
-      "abi": "x86_64",
-      "filename": "hypcade-mobile-x86_64-release.apk",
-      "apk_bytes": 6761162,
-      "sha256": "fe22a0f43a863093d7420021822899d0a5f7331f81af773463d7c58458a89d22",
-      "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
-      "libmain_bytes": 4402048,
-      "uncompressed_native_bytes": 7856720,
-      "uncompressed_support_bytes": 4293786,
-      "apk_reduction_bytes": 120,
-      "native_reduction_bytes": 6064,
-      "discarded_strategy_arrays_absent": [
-        "lair_f",
-        "lair_ita",
-        "lair_d",
-        "lair_b",
-        "lair_a",
-        "lair_c",
-        "lair_e",
-        "laireuro"
-      ],
-      "version_name": "v0.2.1",
-      "version_code": 42,
-      "min_sdk": 25,
-      "target_sdk": 36
+      "min_api": 25,
+      "target_api": 36
     }
   ],
-  "baseline_scope": "Signed APKs before the post-calculation one-input retention change.",
-  "all_passed": true,
-  "version_name": "v0.2.1",
-  "version_code": 42,
-  "min_sdk": 25,
-  "target_sdk": 36,
-  "build": "All four signed release variants assembled sequentially with one Gradle worker; arcade and mobile release lint passed.",
-  "checks": [
-    "Current retained native rule/index arrays present in all four APKs; eight omitted Fewest arrays absent.",
-    "Existing release certificate, SDK/version and single ABI verified for every flavor.",
-    "ARM flavor orientation, controls and R8 mapping verified."
-  ],
-  "warnings": "Existing native compiler and Gradle deprecation warnings remain.",
-  "lint": {
-    "arcade": {
-      "errors": 0,
-      "warnings": 42,
-      "issue_ids": [
-        "AndroidGradlePluginVersion",
-        "DataExtractionRules",
-        "DiscouragedApi",
-        "NonResizeableActivity",
-        "ObsoleteSdkInt",
-        "ScopedStorage",
-        "SetTextI18n",
-        "StaticFieldLeak",
-        "UnusedAttribute"
+  "raw_rule_index_payload": {
+    "baseline_bytes": 100462,
+    "current_bytes": 212030,
+    "increase_bytes": 111568,
+    "scope": "Unique generated immutable arrays after alias sharing; C structure padding included, catalogs and executable adapters excluded"
+  },
+  "checks": {
+    "release_build": true,
+    "release_certificate_preserved": true,
+    "unit_tests_passed": 232,
+    "native_guidance": true,
+    "launcher": true,
+    "watch_controller": true,
+    "apk_flavors": true,
+    "all_packaged_policy_arrays": true,
+    "rom_reconstruction": true,
+    "calculated_move_rendering_gles2_and_software": true,
+    "all_published_profiles_rendered_gles2_and_software": true
+  },
+  "production_adapter_replays": [
+    {
+      "game": "ace91",
+      "level": 1,
+      "mode": 2,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 13468500029426957392,
+          "replay": false,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 13468500029426957392,
+          "replay": true,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        }
       ]
     },
-    "mobile": {
-      "errors": 0,
-      "warnings": 37,
-      "issue_ids": [
-        "AndroidGradlePluginVersion",
-        "DataExtractionRules",
-        "DiscouragedApi",
-        "ObsoleteSdkInt",
-        "ScopedStorage",
-        "SetTextI18n",
-        "StaticFieldLeak",
-        "UnusedAttribute",
-        "ViewConstructor"
+    {
+      "game": "ace91",
+      "level": 1,
+      "mode": 1,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 1000,
+          "accepted_commands": 386,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 2720588619765892292,
+          "replay": false,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 1000,
+          "accepted_commands": 386,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 2720588619765892292,
+          "replay": true,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "ace91_euro",
+      "level": 1,
+      "mode": 2,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 16324188621861705286,
+          "replay": false,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 16324188621861705286,
+          "replay": true,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "ace91_euro",
+      "level": 1,
+      "mode": 1,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 1000,
+          "accepted_commands": 386,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 15485357597836144421,
+          "replay": false,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 1000,
+          "accepted_commands": 386,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 15485357597836144421,
+          "replay": true,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "level": 0,
+      "mode": 1,
+      "bound": 257784,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 257784,
+          "accepted_commands": 134,
+          "lives": 3,
+          "initial_lives": 3,
+          "frame": 34597,
+          "final_hash": "4efaef7626fda903",
+          "replay": false,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 257784,
+          "accepted_commands": 134,
+          "lives": 3,
+          "initial_lives": 3,
+          "frame": 34597,
+          "final_hash": "4efaef7626fda903",
+          "replay": true,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "level": 0,
+      "mode": 2,
+      "bound": 85,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 185686,
+          "accepted_commands": 85,
+          "lives": 3,
+          "initial_lives": 3,
+          "frame": 34597,
+          "final_hash": "8c18555fa6a21a0c",
+          "replay": false,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 185686,
+          "accepted_commands": 85,
+          "lives": 3,
+          "initial_lives": 3,
+          "frame": 34597,
+          "final_hash": "8c18555fa6a21a0c",
+          "replay": true,
+          "returncode": 0
+        }
       ]
     }
-  }
+  ],
+  "sources": {
+    "android/app/jni/arcade_guidance.cpp": "ab313c0351327a68ea37325606073ef4055e02a4ed564d3d4219081b3ce7f9c0",
+    "android/app/jni/arcade_guidance.h": "6f647d733b6962d2cf42c889d15e80e679dea091aff88c1ffc85b72e1e3e3235",
+    "android/app/jni/arcade_i86_policy.h": "14cada7d28a9996c75b8e581c5282f34374d7af0fe6b43df3e4c70be66dafa32",
+    "android/app/jni/arcade_i86_moves.inc": "b96fdd5b5be31b96b2de22e435bdedc0b38c23f94670bc53ca8845d28941b468",
+    "android/app/jni/arcade_moves.inc": "0de67884f130040f152224a1ce822f474de82e46901c0dc7df858da9a5a99d47",
+    "android/app/jni/arcade_euro_moves.inc": "81a26736eb162cca432803ff682d79815c7117cb5054fe5eae9d3acdaa2ef80f",
+    "src/cpu/x86/i86.cpp": "5ba097f3a4d9e668c0a40e9fcbcf0c4253da52c9b404b04c6dd46c959938411e",
+    "src/cpu/m80.cpp": "d33003bba60195b3cacbbb55b6b74491e4ef6ec95b890615456dc7430f464d80",
+    "src/game/lair2.cpp": "aa1922ccb2e5c325b6244199f1fd0dbab309c743e6dad1912a03d5d98f37e43d",
+    "src/game/laireuro.cpp": "dcae756a6808254ce8791892dc76d0cd0d318f831867e640d6b7cece17f4f60b",
+    "android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java": "31a7e17e3a6d28b011abc85ead4457e3d6c706781a1993f7e9603543e440d51e",
+    "android/app/src/main/java/org/hypseus/android/GuidanceSupport.java": "f8faab9a0c6b94809b2e2f335fe2be11e38dc77feac23c5b03bd4874d708256b",
+    "android/app/src/main/java/org/hypseus/android/LaunchConfig.java": "bcc279bcdfa0984ef67671ff5161a8050ed1d6a0483805a6eab52a7262afc41a",
+    "src/video/video_android.cpp": "74522c71ab4d250ad400ac28c795a7adf3d41b119b5a8ca51b7b2602a12b872a",
+    "src/video/video_android.h": "ae677a585574c25cbdc884fa1c55eeba524aa09bb9ccd9dcc6d945defc3ae95a",
+    "android/tests/crt_frame_test.cpp": "1a387283ed0dfddc56bd8cb4e9772cc0af98837c094a172b537b8eaf8e60781d",
+    "android/tests/test_crt_shader.py": "a965076e068900d50b111c3bc8d3df93a42c96436f919570f33bf3af32671962"
+  },
+  "bundle_manifest_sha256": "e5762276c521f077544eb1b2366d1b87abc88299d05590e652f840e9cc6246da",
+  "move_text_check": "ace91-text.json"
 }

@@ -1,0 +1,60 @@
+{
+  "certificates": {
+    "lair": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "lair_n1": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "lair_x": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "ace_a": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "ace_a2": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "aceeuro": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Local scene cost plus chosen exit continuation, independently checked with complete DAG and original-ROM scheduler/reward/progression audits, then physical endpoint attainment"
+    },
+    "lair_d2": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": true,
+      "method": "Independent room DAGs, common queue suffix, original-Z80 queue/load/reward audits and physical attainment"
+    },
+    "ace91": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": false,
+      "method": "Exact reverse input-cost potentials plus bounded score/restart rule, full mirror-support range calculation and original i86/driver/player games with physical replays at all three EEPROM difficulty settings",
+      "max_score_uses_life_preserving_restarts": true
+    },
+    "ace91_euro": {
+      "whole_initial_game_optimality_certified": true,
+      "no_diagonals": false,
+      "method": "Exact reverse input-cost potentials plus bounded score/restart rule, full mirror-support range calculation and original i86/driver/player games with physical replays at all three EEPROM difficulty settings",
+      "max_score_uses_life_preserving_restarts": true
+    }
+  },
+  "audits": {
+    "dl1": "rom-policy-dl1.json",
+    "early_ace": "rom-policy-early_ace.json",
+    "european_ace": "rom-policy-european_ace.json",
+    "european_dl": "rom-policy-european_dl.json",
+    "ace91_cardinal": "rom-policy-ace91_cardinal.json"
+  },
+  "physical_results": "rom-policy-plays.json",
+  "all_primary_endpoints_attained": true
+}

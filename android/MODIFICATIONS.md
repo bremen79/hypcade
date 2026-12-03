@@ -126,8 +126,8 @@ II it also shows the driver's nominal 18.2 fps limit.
 
 ## Game assistance and scoreboards
 
-Dragon's Lair Enhanced 2.1 and Space Ace A3 have optional calculated moves and
-audio cues. The offline tool decodes revision-pinned ROM scene/step tables,
+The calculated ROM profiles listed in [the policy results](moves/README.md)
+have optional moves and audio cues. The offline tool decodes revision-pinned ROM scene/step tables,
 input windows, transitions, score awards and death/scene-exit flags. It derives
 separate candidate routes for Max score and Fewest moves, executes the ROM at
 maximum speed without media, and independently replays successful full games.
@@ -152,28 +152,41 @@ timers for its current skill, operator setting and in-game difficulty progressio
 no separate expanded timing table is loaded for a difficulty level.
 
 After calculating both objectives, the generator applies the one-input
-retention rule using ROM room costs and scheduler contracts. It packages only
-Max score for US DL A–F and European/Italian DL; DLE21, A3 and SAE retain both.
+retention rule using ROM room costs and scheduler contracts. It selects
+one or both policies according to the certified room-allocation input gap.
 The complete calculated rankings and certificates remain in the source audit.
 The [ROM policy summary](moves/README.md) lists the packaged sets and calculated
 input/score ranges for every supported profile.
 The generated Java catalog and native profiles describe the same retained sets;
 the build gate rejects a mismatch. Single-policy games show Off / On, while
-DLE21, A3 and SAE offer Off, Max score and Fewest moves. Watch Mode follows the
+profiles retaining both objectives offer Off, Max score and Fewest moves. Watch Mode follows the
 chosen set, defaulting to Max score when the display is Off. Rankings use inputs
 and rewards inside the current scene plus the chosen exit's continuation cost.
 Independent ROM decision-DAG and scheduler proofs establish the requested
 one-life primary objectives: an attainable smallest input count or highest
-score, without probability estimates. Only cardinal directions and the action
-button are candidates. Complete rule inventories supply runtime coverage;
+score, without probability estimates. Cardinal directions and the action
+button are candidates; Space Ace ’91 also requires diagonal directions. Complete rule inventories supply runtime coverage;
 successful plays provide separate physical attainment and delivery evidence.
 Optimality after arbitrary mistakes/deaths is outside the current proof scope.
+
+European Space Ace uses a relocated scratch/player view and the loaded skill,
+score gate and replay context. Space Ace ’91 uses its own indirect-record
+selector, current difficulty and bounded score phase. Its Max score policy can
+repeat a life-preserving ROM restart before finishing at the score cap. Its
+Fewest inputs policy finishes directly. Both adapters read live windows;
+Android-only instruction observations track loading and acceptance without
+changing CPU registers, memory, emulated cycles or IRQ delivery. ROM CRCs guard
+the observation addresses. The European skill menu can acknowledge Watch Start
+and confirm the ROM's current menu choice.
 
 Dragon's Lair II US 3.19 uses its own ROM prompts, controlled by the launcher
 Off/On setting. Its Watch Mode guidance does not draw a second calculated
 label over the native prompt. It has no extra timing-cue option because the video already supplies
 cues. Singe games retain their original Lua options menus rather than receiving
 a duplicate move system from Hypcade.
+Space Ace ’91's native score text and calculated move labels share the font
+cache. Having native text does not suppress calculated guidance; DL2 remains
+a native-prompt game.
 Calculated DL1 and Space Ace text appears on the same native ready event as
 the optional audio cue, without an early visual preview. Android audio and
 screen output retain their own physical latency. DL2 prompt configuration

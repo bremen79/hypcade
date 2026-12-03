@@ -217,11 +217,11 @@ void present_game(SDL_Renderer *renderer, SDL_Texture *target) {
 }
 
 bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
-               const char *game, bool native_prompts) {
-    // DL2 guidance also drives Watch Mode, but its ROM already draws the
-    // prompt. Only games with calculated text get an additional move label.
-    calculated_moves_enabled = !native_prompts && arcade_has_calculated_moves(game);
-    if (!native_prompts && !(arcade_visual_moves_enabled() && calculated_moves_enabled)) return true;
+               const char *game, bool has_native_text) {
+    // Native ROM text needs the font independently of calculated guidance.
+    // Ace91 has native score text and calculated moves; DL2 has native moves.
+    calculated_moves_enabled = arcade_has_calculated_moves(game);
+    if (!has_native_text && !(arcade_visual_moves_enabled() && calculated_moves_enabled)) return true;
     g_ldp1450_font = SDL_CreateTextureFromSurface(renderer, font);
     if (!g_ldp1450_font) {
         LOGE << "Cannot create LDP1450 font: " << SDL_GetError();

@@ -11,7 +11,7 @@ from pathlib import Path
 import rom_proof
 import rom_tables
 
-GAMES = ('dle21', 'lair_a', 'lair_b', 'lair_c', 'lair_d', 'lair_e', 'lair_f')
+GAMES = tuple(game for game,spec in rom_tables.LAYOUTS.items() if spec['engine']=='dl1')
 
 
 class Model:
@@ -20,9 +20,9 @@ class Model:
         self.spec = rom_tables.LAYOUTS[game]
         self.inventory = rom_tables.inventory(rom, game)
         self.cache = {}
-        final_step = 15 if game == 'dle21' else 13
+        final_step = self.spec['win_step']
         winner = self.record(36, final_step)
-        harder_offset = 51 if game == 'dle21' else 42 if game in ('lair_e', 'lair_f') else 40
+        harder_offset = self.spec['harder_offset']
         harder_winner = self.record(36 + harder_offset, final_step)
         winning_frames = {tuple(winner['trailer'][5:7]), tuple(harder_winner['trailer'][5:7])}
         self.winning_addresses = {r['address'] for r in self.inventory['records']
@@ -30,7 +30,7 @@ class Model:
                tuple(r['trailer'][5:7]) in winning_frames}
         # Original main loop deliberately bypasses the generic end flag on
         # these intermission records. Other end records are game-over paths.
-        self.end_bypass = (40, 91) if game == 'dle21' else (20, 62) if game in ('lair_e', 'lair_f') else (20, 60)
+        self.end_bypass = tuple(self.spec['end_bypass'])
         self.return_labels = {}
 
     def record(self, scene, step):
@@ -122,7 +122,7 @@ def certify(rom, game):
             minimum_commands=sum(roots[s]['minimum_commands'] for s in compulsory),
             maximum_score=sum(roots[s]['maximum_score'] for s in compulsory))
         proof['scheduler_reduction'] = 'Two complete three-variant chapters followed by any permutation of the same final nine rooms; intermissions have zero objective value'
-    elif game in ('lair_e', 'lair_f'):
+    elif not model.spec['optional_rooms']:
         signature = bytes.fromhex('3a 54 a0 cb 27 cb 27')
         at = rom.find(signature)
         if at < 3 or rom[at - 3] != 0x21:
@@ -138,21 +138,21 @@ def certify(rom, game):
         compulsory = [s for group in groups for s in group]
         proof['groups'] = groups
         proof['compulsory_scene_multiset'] = compulsory
-        hard_moves = sum(roots[s + 42]['minimum_commands'] for s in compulsory)
-        hard_score = sum(roots[s + 42]['maximum_score'] for s in compulsory)
+        hard_moves = sum(roots[s + model.spec['harder_offset']]['minimum_commands'] for s in compulsory)
+        hard_score = sum(roots[s + model.spec['harder_offset']]['maximum_score'] for s in compulsory)
         difficulty_values = []
-        for difficulty, normal_groups in enumerate((0, 0, 4, 8)):
+        for difficulty, normal_groups in enumerate(model.spec['normal_groups']):
             move_choices, score_choices = [], []
             for group in groups[:normal_groups]:
-                move_choices.append([roots[s]['minimum_commands'] - roots[s + 42]['minimum_commands'] for s in group])
-                score_choices.append([roots[s]['maximum_score'] - roots[s + 42]['maximum_score'] for s in group])
+                move_choices.append([roots[s]['minimum_commands'] - roots[s + model.spec['harder_offset']]['minimum_commands'] for s in group])
+                score_choices.append([roots[s]['maximum_score'] - roots[s + model.spec['harder_offset']]['maximum_score'] for s in group])
             difficulty_values.append(dict(difficulty=difficulty,
                 normal_groups=normal_groups,
                 minimum_commands_range=[hard_moves + sum(min(v) for v in move_choices), hard_moves + sum(max(v) for v in move_choices)],
                 maximum_score_range=[hard_score + sum(min(v) for v in score_choices), hard_score + sum(max(v) for v in score_choices)],
                 per_group_command_adjustments=move_choices, per_group_score_adjustments=score_choices))
         proof['difficulty_values'] = difficulty_values
-        proof['scheduler_reduction'] = 'All three variants of each group occur; the first 0/0/4/8 groups may use a normal version once before progress selects harder versions. Preserve those version costs rather than treating the two sets as mirrors. Supported bank settings disable the optional-room injector.'
+        proof['scheduler_reduction'] = 'All three variants of each group occur; the ROM-defined first-lap groups may use a normal version once before progress selects harder versions. Preserve those version costs rather than treating the two sets as mirrors. Supported bank settings disable the optional-room injector.'
     else:
         proof['scheduler_reduction'] = 'Optional-room injector enabled; exact room multiset depends on ROM refresh choices. Requires separate injector proof before claiming whole-game optimum.'
     return proof

@@ -151,7 +151,7 @@ def certify(rom, game):
     proof = dict(game=game, rom_sha256=hashlib.sha256(rom).hexdigest(),
         graph=graph, potential=values, room_values=rows,
         policy_property='Every surviving room exit has the same future queue; rankings are optimal for any remaining queue, including after accidental death.')
-    if game == 'laireuro':
+    if not euro_tables.LAYOUTS[game]['per_player_difficulty']:
         proof['whole_game'] = model.totals(graph, values, model.data['roots'][3:])
         proof['scheduler'] = '36-room multiset, reordered by swaps; drawbridge and dragon separate'
     else:

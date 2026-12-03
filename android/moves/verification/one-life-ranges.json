@@ -1,5 +1,5 @@
 {
-  "scope": "Previously established one-life cost-plus-future policy ranges, retained independently of the retired local-search comparison. Cardinal/button only; no intentional deaths, probability estimates or arbitrary-deviation optimality claim.",
+  "scope": "One-life cost-plus-future policy ranges for every calculated ROM profile. Cardinal/button controls except Space Ace 91, which requires diagonals. No intentional deaths, probability estimates or arbitrary-deviation optimality claim.",
   "cases": [
     {
       "game": "ace",
@@ -410,6 +410,2442 @@
       "range_scope": "ROM decision-DAG policy support; primary endpoint physically attained"
     },
     {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91",
+      "skill": "arcade",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 386,
+          "max": 386
+        },
+        "score": {
+          "min": 1000,
+          "max": 1000
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace91_euro",
+      "skill": "arcade",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": false,
+      "ranges": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 116,
+          "max": 116
+        },
+        "score": {
+          "min": 298,
+          "max": 298
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 217,
+          "max": 217
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 136,
+          "max": 136
+        },
+        "score": {
+          "min": 213092,
+          "max": 213092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 166,
+          "max": 166
+        },
+        "score": {
+          "min": 289102,
+          "max": 289102
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "ace_a2",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 109,
+          "max": 109
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 220,
+          "max": 220
+        },
+        "score": {
+          "min": 374338,
+          "max": 374338
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 140,
+          "max": 140
+        },
+        "score": {
+          "min": 215092,
+          "max": 215092
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 134,
+          "max": 134
+        },
+        "score": {
+          "min": 257784,
+          "max": 257784
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "cadet",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 85,
+          "max": 85
+        },
+        "score": {
+          "min": 185686,
+          "max": 185686
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 167,
+          "max": 167
+        },
+        "score": {
+          "min": 288502,
+          "max": 288502
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "aceeuro",
+      "skill": "captain",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 111,
+          "max": 111
+        },
+        "score": {
+          "min": 213098,
+          "max": 213098
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
       "game": "dle21",
       "skill": "ace",
       "difficulty": 0,
@@ -442,6 +2878,238 @@
         }
       },
       "range_scope": "ROM decision-DAG policy support; primary endpoint physically attained"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 326248,
+          "max": 326248
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 326248,
+          "max": 326248
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 197,
+          "max": 197
+        },
+        "score": {
+          "min": 325753,
+          "max": 325753
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 197,
+          "max": 197
+        },
+        "score": {
+          "min": 325753,
+          "max": 325753
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 326248,
+          "max": 326248
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 326248,
+          "max": 326248
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 197,
+          "max": 197
+        },
+        "score": {
+          "min": 325753,
+          "max": 325753
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 197,
+          "max": 197
+        },
+        "score": {
+          "min": 325753,
+          "max": 325753
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 199
+        },
+        "score": {
+          "min": 326248,
+          "max": 326619
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": null,
+          "max": 199
+        },
+        "score": {
+          "min": null,
+          "max": 326619
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 197,
+          "max": 198
+        },
+        "score": {
+          "min": 325753,
+          "max": 326124
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 197,
+          "max": 198
+        },
+        "score": {
+          "min": 325753,
+          "max": 326124
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 199
+        },
+        "score": {
+          "min": 325869,
+          "max": 326619
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": null,
+          "max": null
+        },
+        "score": {
+          "min": null,
+          "max": 326619
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 191,
+          "max": 198
+        },
+        "score": {
+          "min": 325374,
+          "max": 326124
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 191,
+          "max": 198
+        },
+        "score": {
+          "min": 325374,
+          "max": 326124
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
     },
     {
       "game": "lair_a",
@@ -988,6 +3656,238 @@
       "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
     },
     {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_d2",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 207,
+          "max": 207
+        },
+        "score": {
+          "min": 202599,
+          "max": 202599
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
       "game": "lair_e",
       "skill": "ace",
       "difficulty": 0,
@@ -1570,6 +4470,470 @@
         }
       },
       "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 192
+        },
+        "score": {
+          "min": 319918,
+          "max": 319918
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
+    },
+    {
+      "game": "lair_x",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": 193
+        },
+        "score": {
+          "min": 319918,
+          "max": 320289
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "rom-policy-plays.json"
     },
     {
       "game": "laireuro",

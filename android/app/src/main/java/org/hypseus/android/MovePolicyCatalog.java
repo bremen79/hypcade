@@ -5,7 +5,10 @@ package org.hypseus.android;
 
 final class MovePolicyCatalog {
     private MovePolicyCatalog() { }
+    static boolean hasCalculated(String game) {
+        return "ace".equals(game) || "ace91".equals(game) || "ace91_euro".equals(game) || "ace_a".equals(game) || "ace_a2".equals(game) || "aceeuro".equals(game) || "dle21".equals(game) || "lair".equals(game) || "lair_a".equals(game) || "lair_b".equals(game) || "lair_c".equals(game) || "lair_d".equals(game) || "lair_d2".equals(game) || "lair_e".equals(game) || "lair_f".equals(game) || "lair_ita".equals(game) || "lair_n1".equals(game) || "lair_x".equals(game) || "laireuro".equals(game) || "sae".equals(game);
+    }
     static boolean hasFewest(String game) {
-        return "ace".equals(game) || "dle21".equals(game) || "sae".equals(game);
+        return "ace".equals(game) || "ace91".equals(game) || "ace91_euro".equals(game) || "ace_a".equals(game) || "ace_a2".equals(game) || "aceeuro".equals(game) || "dle21".equals(game) || "sae".equals(game);
     }
 }

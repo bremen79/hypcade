@@ -3,6 +3,8 @@
 #include "android_crt.h"
 #include "android_ldp1450_text.h"
 #include "video_android.h"
+#include "arcade_guidance.h"
+#include "move_render_profiles.inc"
 #include "../../src/scoreboard/scoreboard_collection.h"
 #include <GLES2/gl2.h>
 #include <algorithm>
@@ -11,11 +13,9 @@
 #include <vector>
 
 static unsigned testControls = 0;
-bool arcade_visual_moves_enabled() { return true; }
-unsigned arcade_visual_controls() { return testControls; }
-bool arcade_has_calculated_moves(const char *game) {
-    return game && (!strcmp(game,"dle21") || !strcmp(game,"ace") || !strcmp(game,"sae") || !strcmp(game,"lair_ita") || !strcmp(game,"laireuro"));
-}
+static bool testVisual = true;
+bool arcade_visual_moves_enabled() { return testVisual; }
+unsigned arcade_visual_controls() { return testVisual ? testControls : 0; }
 
 constexpr int W = 128, H = 96;
 using Pixels = std::vector<unsigned char>;
@@ -120,19 +120,34 @@ static void checkMoveSources(SDL_Renderer *r) {
     using namespace video::android_video;
     SDL_Surface *bitmap=SDL_LoadBMP("pics/ldp1450font.bmp");
     assert(bitmap && SDL_SetSurfaceColorKey(bitmap,true,SDL_MapSurfaceRGB(bitmap,0,0,0)));
-    for(const char *game : {"lair2","ace91","dle21","ace","sae","lair_ita","laireuro"}) {
-        bool native=std::strcmp(game,"lair2")==0 || std::strcmp(game,"ace91")==0;
-        release_renderer(r);assert(init_text(r,bitmap,false,game,native));
-        queue_text(2,native ? "SWORD" : "",20,22);
-        testControls=0;
-        assert(SDL_SetRenderDrawColor(r,126,126,126,255) && SDL_RenderClear(r));
-        draw_game_text(r,{0,0,320,240},{0,0,W,H});Pixels reference=capture(r);
-        testControls=16;
-        assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
-        assert((capture(r)==reference)==native);
+    for(const auto &profile : moveRenderProfiles) {
+        const char *game=profile.game;
+        assert(arcade_has_calculated_moves(game)==profile.calculated);
+        // Check native text independently: no calculated profile may become
+        // invisible when it gains an original-ROM text layer.
+        for(bool nativeText : {false,true})for(bool visual : {false,true}) {
+            testVisual=visual;
+            release_renderer(r);assert(init_text(r,bitmap,false,game,nativeText));
+            queue_text(2,nativeText ? "SCORE" : "",20,22);
+            testControls=0;
+            assert(SDL_SetRenderDrawColor(r,126,126,126,255) && SDL_RenderClear(r));
+            Pixels blank=capture(r);
+            draw_game_text(r,{0,0,320,240},{0,0,W,H});Pixels reference=capture(r);
+            assert((reference!=blank)==nativeText);
+            for(unsigned controls : {1u,2u,4u,8u,16u,5u,6u,9u,10u}) {
+                if((controls==5 || controls==6 || controls==9 || controls==10) && !profile.diagonals)continue;
+                testControls=controls;
+                assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
+                const bool changed=capture(r)!=reference;
+                if(changed!=(profile.calculated && visual)) {
+                    std::fprintf(stderr,"Move text mismatch: game=%s visual=%d native=%d controls=%u renderer=%s\n",game,int(visual),int(nativeText),controls,SDL_GetRendererName(r));
+                    std::abort();
+                }
+            }
+        }
     }
-    testControls=0;queue_text(2,"",20,22);release_renderer(r);SDL_DestroySurface(bitmap);
-    std::printf("Move-source rendering passed on %s: native-only DL2/Ace91, calculated DLE21/Ace.\n",SDL_GetRendererName(r));
+    testVisual=true;testControls=0;queue_text(2,"",20,22);release_renderer(r);SDL_DestroySurface(bitmap);
+    std::printf("Move-source rendering passed on %s: %zu published profiles; cardinal/button labels, required diagonals, guidance Off, native text coexistence, DL2/unknown exclusion.\n",SDL_GetRendererName(r),sizeof(moveRenderProfiles)/sizeof(*moveRenderProfiles)-2);
 }
 
 static void checkBackend(SDL_Renderer *r) {
@@ -167,8 +182,14 @@ static void checkBackend(SDL_Renderer *r) {
         assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
         assert(capture(r)!=blank);
     }
-    // Native-prompt games must stay native after switching renderer state.
-    release_renderer(r);assert(init_text(r,bitmap,false,"ace91",true));
+    // Ace91 shares native text resources while also displaying calculated moves.
+    for(const char *game : {"ace91","ace91_euro"}) {
+        release_renderer(r);assert(init_text(r,bitmap,false,game,true));
+        assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
+        assert(capture(r)!=blank);
+    }
+    // DL2 must stay native after switching from calculated guidance.
+    release_renderer(r);assert(init_text(r,bitmap,false,"lair2",true));
     assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
     assert(capture(r)==blank);testControls=0;
     video::set_show_fps(true);draw_hud(r,H,18.2);video::set_show_fps(false);

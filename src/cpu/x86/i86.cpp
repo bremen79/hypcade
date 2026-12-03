@@ -24,6 +24,9 @@
 ****************************************************************************/
 
 #include "config.h"
+#ifdef __ANDROID__
+#include "../../../android/app/jni/arcade_guidance.h"
+#endif
 
 #include <stdio.h>
 #include <string.h>
@@ -375,6 +378,9 @@ Uint32 i86_execute(Uint32 num_cycles)
 #endif
 		CALL_MAME_DEBUG;
 
+#ifdef __ANDROID__
+        if(arcade_i86_observer)arcade_i86_observer(I.pc,I.base[DS],I.regs.w[SI]);
+#endif
 		seg_prefix = FALSE;
 		I.prevpc = I.pc;
 

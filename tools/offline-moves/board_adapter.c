@@ -67,7 +67,7 @@ void cine_reset(CineBoard *b,CineLaserdisc player) {
 bool cine_load_roms(CineBoard *b,const char *path) {
     const OfflineRom *rom=NULL;
     for(unsigned i=0;i<sizeof offline_roms/sizeof *offline_roms;i++)
-        if(offline_roms[i].pr7820 && roms_has(path,offline_roms[i].names[0])){rom=offline_roms+i;break;}
+        if(roms_has(path,offline_roms[i].names[0])){rom=offline_roms+i;break;}
     if(!rom)return cine_load_original_roms(b,path);
     memset(b->rom,255,sizeof b->rom);
     for(unsigned i=0;i<rom->chips;i++) {
@@ -78,7 +78,8 @@ bool cine_load_roms(CineBoard *b,const char *path) {
         free(bytes);
         if(!valid){fprintf(stderr,"Unsupported ROM chip: %s\n",rom->names[i]);return false;}
     }
-    b->game=CINE_PR7820;b->switches=&dragons_lair_switches;
+    b->game=rom->pr7820 ? CINE_PR7820 : rom->ace ? CINE_SPACE_ACE : CINE_DRAGONS_LAIR;
+    b->switches=rom->ace ? &space_ace_switches : &dragons_lair_switches;
     b->dsw1=rom->dsw1;b->dsw2=rom->dsw2;
-    printf("ROMs: %s (PR-7820)\n",rom->game);return true;
+    printf("ROMs: %s (%s)\n",rom->game,rom->pr7820 ? "PR-7820" : "LD-V1000");return true;
 }

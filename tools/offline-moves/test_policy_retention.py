@@ -63,7 +63,8 @@ class RetentionTest(unittest.TestCase):
         source = r.java_catalog({'new_rom': {'retention': {'objectives': r.OBJECTIVES}},
                                  'ace': {'retention': {'objectives': ['highest-score']}}})
         self.assertIn('"new_rom".equals(game)', source)
-        self.assertNotIn('"ace".equals(game)', source)
+        self.assertNotIn('"ace".equals(game)', source.split('static boolean hasFewest')[1])
+        self.assertIn('"ace".equals(game)', source.split('static boolean hasFewest')[0])
 
 
 if __name__ == '__main__':

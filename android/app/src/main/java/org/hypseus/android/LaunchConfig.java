@@ -19,7 +19,7 @@ import java.util.Set;
 public final class LaunchConfig {
     static final String[] GAME_IDS = {"lair", "ace", "singe", "lair2", "lair_f", "lair_e",
             "lair_d", "lair_c", "lair_b", "lair_a", "laireuro", "lair_ita", "dle11", "dle21",
-            "ace_a", "ace_a2", "ace91", "aceeuro", "sae", "astron", "astronp", "badlands",
+            "lair_n1", "lair_x", "lair_d2", "ace91_euro", "ace_a", "ace_a2", "ace91", "aceeuro", "sae", "astron", "astronp", "badlands",
             "badlandp", "bega", "begar1", "blazer", "cliff", "cliffalt", "cliffalt2", "cobra",
             "cobraab", "cobraconv", "cobram3", "esh", "eshalt", "eshalt2", "galaxy", "galaxyp",
             "gpworld", "gtg", "interstellar", "mach3", "roadblaster", "sdq", "sdqshort", "tq", "uvt"};

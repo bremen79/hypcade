@@ -140,40 +140,16 @@ def euro_expected(table):
     return cost_runtime.pack('ArcadeEuroRule',alternatives)
 
 
-def verify_bundle(folder, include=None, roms=None, euro_include=None):
-    folder=Path(folder);manifest=json.loads((folder/'manifest.json').read_text())
-    if manifest['schema']!=7 or manifest['runtime_timing']!='live-rom':
-        raise ValueError('Expected the cost-plus-future live-ROM bundle')
-    if manifest.get('sources')!=cost_runtime.source_identity():
-        raise ValueError('Policy generator/proof source changed; regenerate the bundle')
-    for name,expected in manifest['files'].items():
-        path=Path(name)
-        if path.is_absolute() or '..' in path.parts:raise ValueError('Bundle path escapes its root')
-        if digest(folder/path)!=expected:raise ValueError('Changed bundle input: '+name)
-    tables={game:json.loads((folder/(game+'.json')).read_text())
-            for game in (*cine_room_optimality.GAMES,'ace','sae',*euro_tables.LAYOUTS)}
-    for game in cine_room_optimality.GAMES:
-        same_table(tables[game],basic_expected(tables[game]))
-        if roms:
-            rom=rom_tables.load(roms/(game+'.zip'),game)
-            if rom_tables.inventory(rom,game)!=tables[game]['certificate']['inventory']:
-                raise ValueError('Inventory differs from original ROM: '+game)
-            same_table(tables[game],cost_runtime.dl1_tables(rom,game))
-    for game in euro_tables.LAYOUTS:
-        same_table(tables[game],euro_expected(tables[game]))
-        if roms:
-            rom=euro_tables.load(roms/(game+'.zip'),game)
-            same_table(tables[game],cost_runtime.euro_table(rom,game))
-    proof_dir=folder/'proofs'
-    with tempfile.TemporaryDirectory(prefix='hypcade-cost-proof-') as temporary:
+def ace_expected(table,proof_dir,game):
+    with tempfile.TemporaryDirectory(prefix='cine-policy-proof-') as temporary:
         temporary=Path(temporary)
-        for skill in ('cadet','captain','ace'):
-            proof=json.loads((proof_dir/('ace-'+skill+'-proof.json')).read_text())
-            check_graph(proof['graph'],proof['values'])
-            for objective in cost_runtime.OBJECTIVES:
-                cine_global_model.write_ace_policy(SimpleNamespace(skill_number=('cadet','captain','ace').index(skill)),
-                    proof['graph'],proof['values'],objective,temporary/(skill+'-'+objective+'.policy'))
-        same_table(tables['ace'],cost_runtime.ace_tables(temporary))
+        for n,skill in enumerate(('cadet','captain','ace')):
+            proof=json.loads((proof_dir/(game+'-'+skill+'-proof.json')).read_text());check_graph(proof['graph'],proof['values'])
+            for objective in cost_runtime.OBJECTIVES:cine_global_model.write_ace_policy(SimpleNamespace(skill_number=n),proof['graph'],proof['values'],objective,temporary/(skill+'-'+objective+'.policy'))
+        return cost_runtime.ace_tables(temporary)
+
+
+def sae_expected(table,proof_dir):
     inventory=json.loads((proof_dir/'sae-inventory.json').read_text())
     records=inventory_records(inventory);groups={}
     for skill in ('cadet','captain','ace'):
@@ -212,29 +188,63 @@ def verify_bundle(folder, include=None, roms=None, euro_include=None):
         for rank,row in enumerate(rows):alternatives[objective].append(((state,row[1],rank),row))
     expected=cost_runtime.pack('ArcadeCostRule',alternatives)
     # Alias counts describe source serialization, not semantic coverage.
-    expected['equivalent_ranked_aliases']=tables['sae']['equivalent_ranked_aliases']
-    same_table(tables['sae'],expected)
-    for game, table in tables.items():
-        if table.get('retention') != policy_retention.decide(game, table, proof_dir):
-            raise ValueError('Incorrect retained policies: '+game)
-    catalog = policy_retention.java_catalog(tables)
-    if (folder/'MovePolicyCatalog.java').read_text() != catalog:
-        raise ValueError('UI policy catalog differs from retained strategies')
-    if include and (cost_runtime.REPO/'android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java').read_text() != catalog:
-        raise ValueError('Launcher policy catalog differs from packaged strategies')
-    source=cost_runtime.include(tables)
-    if source!=(folder/'arcade_moves.inc').read_text():raise ValueError('Compiled bundle omits policy rows')
-    if include and source!=Path(include).read_text():raise ValueError('APK include differs from verified bundle')
-    source=cost_runtime.euro_include(tables)
-    if source!=(folder/'arcade_euro_moves.inc').read_text():raise ValueError('European include omits ranked rules')
-    if euro_include and source!=Path(euro_include).read_text():raise ValueError('APK European include differs')
+    expected['equivalent_ranked_aliases']=table['equivalent_ranked_aliases']
+    return expected
+
+
+def verify_bundle(folder, include=None, roms=None, euro_include=None):
+    import gc
+    import ace91_rules
+    from rom_registry import PROFILES
+    folder=Path(folder);manifest=json.loads((folder/'manifest.json').read_text())
+    if manifest['schema']!=8 or manifest['runtime_timing']!='live-rom':raise ValueError('Expected the unified live-ROM policy bundle')
+    if manifest['sources']!=cost_runtime.source_identity():raise ValueError('Policy model source changed; regenerate the bundle')
+    for name,expected in manifest['files'].items():
+        path=Path(name)
+        if path.is_absolute() or '..' in path.parts or digest(folder/path)!=expected:raise ValueError('Changed or unsafe bundle file: '+name)
+    games=manifest['profiles'];delivery=json.loads((folder/'delivery.json').read_text())['profiles']
+    if len(set(games))!=len(games) or any(game not in PROFILES for game in games):raise ValueError('Unknown or duplicate ROM profile')
+    if delivery!=manifest['delivery_profiles'] or not set(delivery)<=set(games):raise ValueError('Invalid publication selection')
+    runtime={};host={};control_modes={}
+    for game in games:
+        table=json.loads((folder/(game+'.json')).read_text());control_modes[game]=table['no_diagonals'];kind=table['kind']
+        if kind=='ArcadeRomRule':
+            check_graph(table['certificate']['graph'],table['certificate']['values']);same_table(table,basic_expected(table))
+        elif kind=='ArcadeEuroRule':
+            check_graph(table['certificate']['graph'],table['certificate']['values']);same_table(table,euro_expected(table))
+        elif kind=='ArcadeCostRule':same_table(table,sae_expected(table,folder/'proofs') if PROFILES[game]['engine']=='sae' else ace_expected(table,folder/'proofs',game))
+        elif kind=='ArcadeI86Policy':
+            for name in table['proofs'].values():
+                proof=json.loads((folder/'proofs'/name).read_text());graph=proof['graph']
+                if proof['cyclic_rules']:
+                    if ace91_rules.input_distances(graph,graph['goals'])!=proof['values']['fewest']:raise ValueError('i86 input potentials differ')
+                    if ace91_rules.policy_ranges(graph,proof['policies'])!=proof['cyclic_rules']['policy_ranges']:raise ValueError('i86 bounded policy ranges differ')
+                    if proof['cyclic_rules']['fewest_lower_bound']['inputs']!=proof['initial']['fewest']:raise ValueError('i86 relaxed lower bound differs')
+                else:check_graph(graph,proof['values'])
+        else:raise ValueError('Unknown policy format')
+        if table['retention']!=policy_retention.decide(game,table,folder/'proofs'):raise ValueError('Incorrect policy retention: '+game)
+        if kind!='ArcadeI86Policy':host[game]=cost_runtime.runtime_data(table)
+        if game in delivery:
+            if kind=='ArcadeI86Policy':runtime[game]=table
+            else:
+                if not table['no_diagonals']:raise ValueError('Unsupported compact-ROM control mode')
+                runtime[game]=host[game]
+        del table;gc.collect()
+    classic={g:t for g,t in runtime.items() if t['kind']!='ArcadeI86Policy'}
+    i86_games=[g for g in delivery if PROFILES[g]['decoder']=='i86']
+    for filename,expected in [('arcade_i86_moves.inc',cost_runtime.i86_include(folder,i86_games)),('rom_moves.inc',cost_runtime.include(host,full=True)),('euro_rom_moves.inc',cost_runtime.euro_include(host,full=True)),('arcade_moves.inc',cost_runtime.include(classic)),('arcade_euro_moves.inc',cost_runtime.euro_include(classic)),('MovePolicyCatalog.java',policy_retention.java_catalog(runtime))]:
+        if (folder/filename).read_text()!=expected:raise ValueError('Generated policy output differs: '+filename)
+    if include and Path(include).read_text()!=(folder/'arcade_moves.inc').read_text():raise ValueError('APK include differs from publication selection')
+    if euro_include and Path(euro_include).read_text()!=(folder/'arcade_euro_moves.inc').read_text():raise ValueError('APK European include differs from publication selection')
+    if include and (cost_runtime.REPO/'android/app/jni/arcade_i86_moves.inc').read_text()!=(folder/'arcade_i86_moves.inc').read_text():raise ValueError('APK i86 include differs from publication selection')
+    if include and (cost_runtime.REPO/'android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java').read_text()!=(folder/'MovePolicyCatalog.java').read_text():raise ValueError('APK catalog differs from publication selection')
     if roms:
-        for game in ('ace','sae'):
-            rom=rom_tables.load(roms/(game+'.zip'),game)
-            if rom_tables.inventory(rom,game)!=json.loads((proof_dir/(game+'-inventory.json')).read_text()):
-                raise ValueError('Context inventory differs from original ROM: '+game)
-        check_context_graphs(proof_dir,roms)
-    return dict(games=9,european_games=2,all_ranked_alternatives=True,live_rom_timing=True)
+        work=cost_runtime.REPO/'local-tools';work.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='rom-policy-rebuild-',dir=work) as temporary:
+            temporary=Path(temporary);cost_runtime.generate(Path(roms),temporary,games=games,delivery=folder/'delivery.json',control_modes=control_modes)
+            for name in [*(game+'.json' for game in games),*('proofs/'+p.name for p in (folder/'proofs').glob('*.json'))]:
+                if json.loads((folder/name).read_text())!=json.loads((temporary/name).read_text()):raise ValueError('Model differs from the pinned ROM: '+name)
+    return dict(games=sum(PROFILES[g]['decoder']=='cine' for g in games),european_games=sum(PROFILES[g]['decoder']=='euro_dl' for g in games),i86_games=sum(PROFILES[g]['decoder']=='i86' for g in games),profiles=len(games),all_ranked_alternatives=True,live_rom_timing=True)
 
 
 def main():
@@ -246,8 +256,8 @@ def main():
     folder=args.bundle_dir or root/'android/moves/strategies'
     result=verify_bundle(folder,None if args.bundle_dir else root/'android/app/jni/arcade_moves.inc',args.roms,
                          None if args.bundle_dir else root/'android/app/jni/arcade_euro_moves.inc')
-    tables=[policy_retention.runtime_table(json.loads(p.read_text()))
-            for p in sorted(folder.glob('*.json')) if p.name!='manifest.json']
+    manifest=json.loads((folder/'manifest.json').read_text())
+    tables=[cost_runtime.i86_table(folder,game) if cost_runtime.PROFILES[game]['decoder']=='i86' else policy_retention.runtime_table(json.loads((folder/(game+'.json')).read_text())) for game in manifest['delivery_profiles']]
     for apk in args.apk:
         with zipfile.ZipFile(apk) as archive:
             libraries=[n for n in archive.namelist() if n.endswith('/libmain.so')]
@@ -255,14 +265,13 @@ def main():
             for name in libraries:
                 blob=archive.read(name)
                 for table in tables:
-                    layout={'ArcadeCostRule':'<HBBBBBB','ArcadeRomRule':'<HBBBx','ArcadeEuroRule':'<HHBx'}[table['kind']]
+                    layout={'ArcadeCostRule':'<HBBBBBB','ArcadeRomRule':'<HBBBx','ArcadeEuroRule':'<HHBx','ArcadeI86Rule':'<HBBBB'}[table['kind']]
                     if b''.join(struct.pack(layout,*row) for row in table['rules']) not in blob:
                         raise ValueError('APK omits a cost-plus-future rule pool')
                     for order in table['orders'].values():
                         if struct.pack('<'+'H'*len(order),*order) not in blob:
                             raise ValueError('APK omits a ranked strategy')
-    print('Cost + future: %d Cine and %d European ROMs; complete ranked policies, '
-          'independent Bellman certificates, live ROM timing passed'%(result['games'],result['european_games']))
+    print('Cost + future: %d ROMs (%d Cine, %d European DL, %d i86); complete ranked policies, independent certificates and live ROM timing passed'%(result['profiles'],result['games'],result['european_games'],result['i86_games']))
 
 
 def verify_saved_values(folder):

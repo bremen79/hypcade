@@ -42,7 +42,9 @@ python3 tools/offline-moves/verify_cost_runtime.py \
   --roms /path/to/roms
 ```
 
-Supply the eleven supported DL1/Ace ZIPs; no DL2 ROM is read. Checks are
+Supply the ROM ZIPs listed in the common registry; no DL2 ROM is read.
+Space Ace ’91 uses shortest-input potentials and a bounded score state for
+its surviving restart, rather than this DAG solver. Checks are
 sequential, use no media and do not launch Android or build APKs. Original-ROM boundary audits run through `audit_schedulers.py --board space-ace`.
 These bounded routine audits are distinct from full play/replay timing checks.
 

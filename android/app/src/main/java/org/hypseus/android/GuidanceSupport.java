@@ -25,9 +25,10 @@ final class GuidanceSupport {
 
     static GuidanceSupport forGame(String game, List<String> options) {
         if ("singe".equals(game)) return new GuidanceSupport(false, false, true);
-        boolean visual = "dle21".equals(game) || "ace".equals(game) || "sae".equals(game)
-                || game.matches("lair_[a-f]") || "lair_ita".equals(game) || "laireuro".equals(game) || "lair2".equals(game);
-        String supportedVersion = "lair2".equals(game) ? "6" : "lair_ita".equals(game) ? "2" : "1";
+        boolean visual = MovePolicyCatalog.hasCalculated(game) || "lair2".equals(game);
+        String supportedVersion = "lair2".equals(game) || "lair_x".equals(game) ? "6"
+                : "lair_n1".equals(game) ? "5" : "lair_d2".equals(game) ? "3"
+                : "lair_ita".equals(game) ? "2" : "ace91".equals(game) ? "0" : "1";
         // Reject unsupported or ambiguous revision selections, including repeated flags.
         for (int i = 0; i < options.size(); i++) {
             if ("-version".equalsIgnoreCase(options.get(i))) {

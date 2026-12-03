@@ -3,11 +3,37 @@
 #include "arcade_signature.h"
 #include "arcade_move_policy.h"
 #include "arcade_euro_policy.h"
+#include "arcade_i86_policy.h"
 #include <vector>
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
 int main() {
+    {
+        // Inclusive i86 windows, diagonal controls, live difficulty and score phase.
+        uint8_t ram[65536]={};
+        const ArcadeI86Rule rules[]={{258,0,1,7,9},{258,1,0,8,16},{258,2,1,7,9}};
+        const uint16_t order[]={0,1,2};
+        const ArcadeI86Profile profile={"fixture",rules,order,3,0,20,100,30,32,34,0,0,0,0};
+        auto word=[&](unsigned p,unsigned v){ram[p]=v&255;ram[p+1]=v>>8;};
+        word(96,1);word(98,2);word(30,100);word(32,110);
+        ram[100]=0x89;ram[101]=2;ram[102]=2;ram[103]=7;ram[107]=4;ram[108]=12;ram[109]=20;
+        auto pick=[&](unsigned level,unsigned score,bool fewest){return arcade_select_i86_move(profile,ram,2,2,level,score,fewest,9);};
+        assert(pick(1,0,true).ready && pick(1,0,true).controls==9); // prior current-step outcome is ignored
+        ram[102]=3;assert(!pick(1,0,true).ready); // earlier accepted window shadows until tick 13
+        word(32,113);assert(pick(1,0,true).ready);
+        word(32,120);assert(pick(1,1000,false).ready); // inclusive close
+        word(32,121);assert(!pick(1,1000,false).controls);
+        word(32,110);ram[100]=0x80;ram[101]=1;ram[102]=8;ram[107]=4;ram[108]=20;
+        assert(pick(1,999,false).controls==16 && pick(1,999,false).ready);
+        assert(!pick(1,1000,false).controls); // at cap switch to finishing policy
+        assert(!pick(0,0,true).controls && !pick(4,0,true).controls);
+        assert(!pick(2,999,false).controls); // context cannot leak across levels
+        static_assert(sizeof(ArcadeI86Rule)==6,"i86 rule packing changed");
+        for(const char *game:{"lair","lair_n1","lair_x","lair_d2","ace_a","ace_a2","aceeuro","ace91","ace91_euro"})
+            assert(arcade_has_calculated_moves(game));
+    }
+
     {
         static_assert(sizeof(ArcadeCostRule)==8,"Compact context rule size changed");
         uint8_t ram[1024]={0};ram[14]=1;

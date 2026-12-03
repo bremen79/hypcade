@@ -23,8 +23,100 @@ ace,captain,2,highest-score,166,166,289102,289102,ROM decision-DAG policy suppor
 ace,captain,2,shortest,109,109,213098,213098,ROM decision-DAG policy support; primary endpoint physically attained
 ace,captain,3,highest-score,166,166,289102,289102,ROM decision-DAG policy support; primary endpoint physically attained
 ace,captain,3,shortest,109,109,213098,213098,ROM decision-DAG policy support; primary endpoint physically attained
+ace91,arcade,1,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91,arcade,1,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace91,arcade,2,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91,arcade,2,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace91,arcade,3,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91,arcade,3,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,1,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,1,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,2,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,2,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,3,highest-score,386,386,1000,1000,ROM policy support; primary endpoint physically attained
+ace91_euro,arcade,3,shortest,116,116,298,298,ROM policy support; primary endpoint physically attained
+ace_a,ace,0,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a,ace,0,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a,ace,1,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a,ace,1,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a,ace,2,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a,ace,2,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a,ace,3,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a,ace,3,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a,cadet,0,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a,cadet,0,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a,cadet,1,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a,cadet,1,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a,cadet,2,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a,cadet,2,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a,cadet,3,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a,cadet,3,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a,captain,0,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a,captain,0,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a,captain,1,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a,captain,1,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a,captain,2,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a,captain,2,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a,captain,3,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a,captain,3,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a2,ace,0,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a2,ace,0,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a2,ace,1,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a2,ace,1,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a2,ace,2,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a2,ace,2,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a2,ace,3,highest-score,217,217,374338,374338,ROM policy support; primary endpoint physically attained
+ace_a2,ace,3,shortest,136,136,213092,213092,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,0,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,0,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,1,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,1,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,2,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,2,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,3,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+ace_a2,cadet,3,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+ace_a2,captain,0,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a2,captain,0,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a2,captain,1,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a2,captain,1,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a2,captain,2,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a2,captain,2,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+ace_a2,captain,3,highest-score,166,166,289102,289102,ROM policy support; primary endpoint physically attained
+ace_a2,captain,3,shortest,109,109,213098,213098,ROM policy support; primary endpoint physically attained
+aceeuro,ace,0,highest-score,220,220,374338,374338,ROM policy support; primary endpoint physically attained
+aceeuro,ace,0,shortest,140,140,215092,215092,ROM policy support; primary endpoint physically attained
+aceeuro,ace,1,highest-score,220,220,374338,374338,ROM policy support; primary endpoint physically attained
+aceeuro,ace,1,shortest,140,140,215092,215092,ROM policy support; primary endpoint physically attained
+aceeuro,ace,2,highest-score,220,220,374338,374338,ROM policy support; primary endpoint physically attained
+aceeuro,ace,2,shortest,140,140,215092,215092,ROM policy support; primary endpoint physically attained
+aceeuro,ace,3,highest-score,220,220,374338,374338,ROM policy support; primary endpoint physically attained
+aceeuro,ace,3,shortest,140,140,215092,215092,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,0,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,0,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,1,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,1,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,2,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,2,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,3,highest-score,134,134,257784,257784,ROM policy support; primary endpoint physically attained
+aceeuro,cadet,3,shortest,85,85,185686,185686,ROM policy support; primary endpoint physically attained
+aceeuro,captain,0,highest-score,167,167,288502,288502,ROM policy support; primary endpoint physically attained
+aceeuro,captain,0,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
+aceeuro,captain,1,highest-score,167,167,288502,288502,ROM policy support; primary endpoint physically attained
+aceeuro,captain,1,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
+aceeuro,captain,2,highest-score,167,167,288502,288502,ROM policy support; primary endpoint physically attained
+aceeuro,captain,2,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
+aceeuro,captain,3,highest-score,167,167,288502,288502,ROM policy support; primary endpoint physically attained
+aceeuro,captain,3,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
 dle21,ace,0,highest-score,155,155,333333,333333,ROM decision-DAG policy support; primary endpoint physically attained
 dle21,ace,0,shortest,147,147,314457,314457,ROM decision-DAG policy support; primary endpoint physically attained
+lair,ace,0,highest-score,198,198,326248,326248,ROM policy support; primary endpoint physically attained
+lair,ace,0,shortest,197,197,325753,325753,ROM policy support; primary endpoint physically attained
+lair,ace,1,highest-score,198,198,326248,326248,ROM policy support; primary endpoint physically attained
+lair,ace,1,shortest,197,197,325753,325753,ROM policy support; primary endpoint physically attained
+lair,ace,2,highest-score,198,199,326248,326619,ROM policy support; primary endpoint physically attained
+lair,ace,2,shortest,197,198,325753,326124,ROM policy support; primary endpoint physically attained
+lair,ace,3,highest-score,192,199,325869,326619,ROM policy support; primary endpoint physically attained
+lair,ace,3,shortest,191,198,325374,326124,ROM policy support; primary endpoint physically attained
 lair_a,ace,0,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_a,ace,0,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_a,ace,1,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
@@ -57,6 +149,14 @@ lair_d,ace,2,highest-score,180,212,268782,365651,Support enclosure for this poli
 lair_d,ace,2,shortest,179,211,268782,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_d,ace,3,highest-score,177,209,268403,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_d,ace,3,shortest,177,208,268403,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
+lair_d2,ace,0,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,0,shortest,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,1,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,1,shortest,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,2,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,2,shortest,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,3,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
+lair_d2,ace,3,shortest,207,207,202599,202599,ROM policy support; primary endpoint physically attained
 lair_e,ace,0,highest-score,198,198,326248,326248,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_e,ace,0,shortest,197,197,325753,325753,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_e,ace,1,highest-score,198,198,326248,326248,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
@@ -81,6 +181,22 @@ lair_ita,ace,2,highest-score,76,76,88250,88250,Pool/selected-queue qualification
 lair_ita,ace,2,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
 lair_ita,ace,3,highest-score,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
 lair_ita,ace,3,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
+lair_n1,ace,0,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_n1,ace,0,shortest,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_n1,ace,1,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_n1,ace,1,shortest,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_n1,ace,2,highest-score,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_n1,ace,2,shortest,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_n1,ace,3,highest-score,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_n1,ace,3,shortest,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_x,ace,0,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_x,ace,0,shortest,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_x,ace,1,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_x,ace,1,shortest,192,192,319918,319918,ROM policy support; primary endpoint physically attained
+lair_x,ace,2,highest-score,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_x,ace,2,shortest,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_x,ace,3,highest-score,192,193,319918,320289,ROM policy support; primary endpoint physically attained
+lair_x,ace,3,shortest,192,193,319918,320289,ROM policy support; primary endpoint physically attained
 laireuro,ace,0,highest-score,207,207,202599,202599,ROM decision-DAG policy support; primary endpoint physically attained
 laireuro,ace,0,shortest,207,207,202599,202599,ROM decision-DAG policy support; primary endpoint physically attained
 laireuro,ace,1,highest-score,207,207,202599,202599,ROM decision-DAG policy support; primary endpoint physically attained

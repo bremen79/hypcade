@@ -35,3 +35,9 @@ void arcade_watch_publish_coin_pending(bool pending);
 void arcade_watch_publish_game_started(bool started);
 unsigned arcade_visual_controls();
 void arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual);
+
+// Read-only instruction observations, configured only for pinned extra layouts.
+extern void (*arcade_i86_observer)(unsigned pc,unsigned data_base,unsigned si);
+extern void (*arcade_m80_observer)(unsigned pc);
+void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size);
+void arcade_guidance_i86(bool playing,bool coin_pending);

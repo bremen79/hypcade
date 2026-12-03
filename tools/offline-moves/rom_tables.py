@@ -12,28 +12,15 @@ from pathlib import Path
 import zipfile
 import zlib
 
-LAYOUTS = {
-    'sae': dict(chips=5, prefix='sae10', crc=[0xcbc5e425,0x71a26f47,0xbac5cdd8,0xe18380f9,0x8a536cb0],
-                roots=0x2571, count=80, score=0x2503, multiplier=2,
-                dispatch_scenes=[77,78,79]),
-    'dle21': dict(chips=3, prefix='dle21', crc=[0x4f8af481,0x5fca04c5,0xc14f36b3],
-                  roots=0x2370, count=106, score=0x2302, multiplier=1),
-    'ace': dict(chips=5, prefix='sa_a3', crc=[0x427522d0,0x18d0262d,0x4646832d,0x57db2a79,0x85cbcdc4],
-                roots=0x2183, count=33, score=0x2115, multiplier=2),
-}
-# US revisions A-D share table structure; E/F add four root slots.
-LAYOUTS['lair_a'] = {'chips': 5, 'prefix': 'dl_a', 'crc': [3614344172, 2795971544, 1388679188, 2454524658, 1858271681], 'roots': 14626, 'count': 90, 'score': 14516, 'multiplier': 1, 'difficulties': 4, 'dips': [0, 8], 'pr7820': True}
-LAYOUTS['lair_b'] = {'chips': 5, 'prefix': 'dl_b', 'crc': [3614344172, 1733365821, 1388679188, 2454524658, 1858271681], 'roots': 14626, 'count': 90, 'score': 14516, 'multiplier': 1, 'difficulties': 4, 'dips': [0, 8], 'pr7820': True}
-LAYOUTS['lair_c'] = {'chips': 5, 'prefix': 'dl_c', 'crc': [3468681834, 1733365821, 1388679188, 2454524658, 1858271681], 'roots': 14626, 'count': 90, 'score': 14516, 'multiplier': 1, 'difficulties': 4, 'dips': [0, 8], 'pr7820': True}
-LAYOUTS['lair_d'] = {'chips': 5, 'prefix': 'dl_d', 'crc': [190492960, 2481717243, 585521439, 1601311435, 726047881], 'roots': 14626, 'count': 90, 'score': 14516, 'multiplier': 1, 'difficulties': 4, 'dips': [0, 8], 'pr7820': False}
-LAYOUTS['lair_e'] = {'chips': 4, 'prefix': 'dl_e', 'crc': [43516966, 2543668375, 2306601077, 1321204645], 'roots': 8147, 'count': 94, 'score': 8037, 'multiplier': 1, 'difficulties': 4, 'dips': [34, 216], 'pr7820': False}
-LAYOUTS['lair_f'] = {'chips': 4, 'prefix': 'dl_f', 'crc': [117205313, 3703693298, 2874232411, 2820092494], 'roots': 8456, 'count': 94, 'score': 8346, 'multiplier': 1, 'difficulties': 4, 'dips': [34, 216], 'pr7820': False}
+from rom_registry import layouts
+
+LAYOUTS = layouts('cine')
 
 def space_ace(game):
-    return game in ('ace', 'sae')
+    return LAYOUTS[game]['engine'] in ('ace','sae')
 
 def difficulty_count(game):
-    return LAYOUTS[game].get('difficulties', 4 if game=='ace' else 2 if game=='sae' else 1)
+    return LAYOUTS[game]['difficulties']
 
 def skills(game):
     return ('cadet','captain','ace') if space_ace(game) else ('ace',)
@@ -42,13 +29,21 @@ CONTROLS = {0:16,1:1,2:2,4:4,8:8}
 
 
 def load(path, game):
-    spec=LAYOUTS[game]
-    with zipfile.ZipFile(path) as archive:
-        names={n.lower():n for n in archive.namelist()}
-        parts=[archive.read(names[f'{spec["prefix"]}_u{i}.bin']) for i in range(1,spec['chips']+1)]
-    if [zlib.crc32(x) for x in parts]!=spec['crc']:
-        raise ValueError('Unsupported ROM revision')
-    return b''.join(parts)
+    """Authenticate ordered program chips; adjacent parents may supply shared chips."""
+    path=Path(path);spec=LAYOUTS[game];parts={}
+    parent='ace' if spec['engine'] in ('ace','sae') else 'lair_a'
+    for source in (path,path.with_name(parent+'.zip')):
+        if not source.exists():continue
+        with zipfile.ZipFile(source) as archive:
+            for info in archive.infolist():
+                if info.CRC not in spec['crc']:continue
+                data=archive.read(info)
+                if len(data)!=8192 or zlib.crc32(data)&0xffffffff!=info.CRC:raise ValueError('Invalid ROM chip: '+info.filename)
+                if info.CRC in parts and parts[info.CRC]!=data:raise ValueError('Ambiguous ROM chip')
+                parts[info.CRC]=data
+        if all(crc in parts for crc in spec['crc']):break
+    if set(parts)!=set(spec['crc']):raise ValueError('Incomplete or unsupported '+game+' ROM revision')
+    return b''.join(parts[crc] for crc in spec['crc'])
 
 
 def word(rom, p):
@@ -80,7 +75,7 @@ def decode_record(rom, address, game):
     # Ace's optional trailer fields are decoded separately from the common
     # seven bytes. Their runtime interpretation stays with the original ROM.
     extension=[]
-    if game in ('ace', 'sae'):
+    if LAYOUTS[game].get('ace_extensions', game in ('ace', 'sae')):
         if trailer[4]&32:extension.extend(byte() for _ in range(2))
         if trailer[4]&64:extension.extend(byte() for _ in range(2))
         if trailer[4]&1:extension.append(byte())

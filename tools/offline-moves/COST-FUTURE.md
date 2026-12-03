@@ -1,189 +1,113 @@
-# Cost plus continuation: production strategy tools
+# Cost plus continuation: strategy tools
 
-The production source bundle is `android/moves/strategies/`. Its two includes
-are copied to `android/app/jni/arcade_moves.inc` and `arcade_euro_moves.inc`.
-The APK compiles the retained ranked rules and indices. The generated
-`MovePolicyCatalog.java` is copied to the launcher's Java source directory.
-Decoded inventories, graphs,
-Bellman certificates and physical proof inputs stay in the source tree; none
-of those files is an APK asset. Timing comes from the running ROM's loaded
-input descriptors, including its current skill and difficulty adjustments.
+All ROM profiles are defined in [rom_registry.py](rom_registry.py). The shared
+source bundle is [`android/moves/strategies/`](../../android/moves/strategies/);
+its manifest lists calculated profiles and source/output fingerprints.
+Per-profile JSONs keep complete rankings and certificates. Engine-specific
+proofs and decoded inventories are under `proofs/`. No ROM payloads are included.
+[The results](../../android/moves/README.md) list all input/score ranges.
 
-## Criteria
+## Criteria and calculation
 
-Optimize a surviving, one-life initial game. Fewest moves must have a
-physically attainable path with the smallest accepted-input count; Max score
-must have one with the highest score. Do not estimate probabilities or optimize
-expected values. Only cardinal directions and the action button are allowed.
-Calculate both objectives before deciding retention. Keep every ranked
-surviving alternative of each retained objective, necessary zero-score actions and
-the decoded audit records for excluded/death/ignored windows. Sampling must
-never define runtime coverage. Functional recovery tests do not establish
-global optimality after arbitrary mistakes or deaths.
+Optimize a surviving, one-life initial game. Fewest inputs must have a physically
+attainable path with the smallest accepted-command count; Max score must have
+one with the highest score. No probabilities or expectations are calculated.
+The common generator defaults to each ROM's control requirements and exposes
+`--no-diagonals` / `--allow-diagonals`. Space Ace ’91 requires diagonals.
+
+Calculate both objectives before deciding retention. Keep every ranked surviving
+alternative, necessary zero-score actions and decoded inventories of excluded,
+death and ignored windows. Sampling never defines coverage. Functional recovery
+does not establish global optimality after arbitrary mistakes or deaths.
+
+Scene calculation adds local input/reward cost to each chosen exit's solved
+continuation. Independent graph solves check objective and tie-break values.
+US room schedulers and European queue contracts establish when a common suffix
+cancels. Early Space Ace accounts for consumed queue/history aliases; European
+Space Ace uses its relocated RAM and record layout. SAE retains its score gate
+and descriptor identity. Space Ace ’91 uses exact shortest-input potentials and
+a bounded score state: a life-preserving restart can accumulate points to the
+ROM's cap before a final surviving completion. Its model permits that cycle.
 
 ## Policy retention
 
 `policy_retention.py` runs after complete calculation. Max score replaces Fewest
-inputs only when a ROM contract certifies at most one extra accepted input for
-corresponding room allocations. US room-history masks prevent repeating an
-original slot; the sum of room-cost differences is at most one. European/Italian
-room input potentials coincide. Contextual A3/SAE and authored DLE21 objectives
-remain separate. Missing contracts conservatively retain both policies.
+inputs when a ROM contract certifies at most one extra accepted input for
+corresponding room allocations. This compares corresponding allocations, not
+unrelated randomized plays. Equal input potentials also satisfy the rule.
+Missing contracts conservatively retain both objectives.
 
-Schema 7 keeps both complete calculated rankings and certificates in the source
-bundle, with the retention decision recorded per ROM. Runtime generation prunes
-unretained index arrays and unused rules, and generates the UI catalog from the
-same decision. Single-policy native profiles map either selection to Max score;
-the launcher exposes only Off / On. This does not compare unrelated randomized
-plays or promise a one-input gap between them.
+Schema 8 keeps every calculated profile together. `rom_moves.inc` and
+`euro_rom_moves.inc` contain both calculated objectives for host verification.
+[delivery.json](../../android/moves/strategies/delivery.json) separately selects
+APK publication. The retained publication outputs are `arcade_moves.inc`,
+`arcade_euro_moves.inc`, `arcade_i86_moves.inc` and `MovePolicyCatalog.java`; only these are copied to
+the JNI/Java source locations. Unretained indices and unused rules are pruned.
+Single-policy native profiles map either selection to Max score, and the UI
+shows Off / On. The current publication selection includes every calculated profile. A
+cardinal-only Space Ace ’91 audit keeps its negative certificate but excludes
+that impossible control mode from APK publication.
 
 ## Rebuild and check
 
-From the repository root, with your own CRC-validated ROM ZIPs:
+See the [tool guide](README.md) for common generation, proof and original-CPU
+replay commands. All commands accept the same bundle layout. The common
+video-less entry point dispatches by engine family, runs sequentially and avoids
+testing identical effective policies twice. Family-specific backends expose
+skill, difficulty and input-phase controls for bounded investigations.
 
-```bash
-python3 tools/offline-moves/cost_runtime.py \
-  --roms /path/to/roms --output local-tools/cost-future-candidate
-python3 tools/offline-moves/verify_cost_runtime.py \
-  --bundle-dir local-tools/cost-future-candidate --roms /path/to/roms
-python3 tools/offline-moves/audit_schedulers.py \
-  --roms /path/to/roms --output local-tools/scheduler-audit
-python3 tools/offline-moves/optimality.py \
-  --bundle local-tools/cost-future-candidate --roms /path/to/roms \
-  --output local-tools/optimality --replay-classic
-```
+`verify_cost_runtime.py --roms` reconstructs every profile from pinned ROMs and
+compares full inventories, contexts and ranked alternatives. Without ROMs it
+checks saved independent certificates and source/output fingerprints. The
+[Android build gate](../../android/tests/test_bundled_moves.py) additionally
+requires JNI includes and the Java catalog to match the publication outputs.
+`--apk FILE` checks retained native rule pools and strategy indices.
 
-The first command calculates scene-local input/reward costs plus each chosen
-exit's remaining-game cost. Independent backward DAG solves check all four
-objective/tie-break value arrays. US DL1, DLE21 and European room rankings have
-a common future offset: ROM scheduler contracts establish when that offset
-cancels. A3 retains skill/replay context; SAE retains score suppression and
-exact descriptor identity. The shared runtime key is checked against all
-generated contexts, rather than only a winning route.
+`audit_schedulers.py` provides original-CPU scheduler audits for its documented
+families; `audit_dl1_rules.py`, `audit_ace_aliases.py`,
+`audit_european_ace.py` and `audit_ace91.py` cover their specific ROM rules.
+`optimality.py` composes the common registry's initial objective bounds;
+its classic/Space Ace stored-witness replay options target those fixture sets.
+With `--production-guidance`, the Space Ace ’91 and European Space Ace backends
+exercise the APK selectors and read-only record observations.
+The common `verify_rom_policies.py` executes generated policies in the original
+CPU/player and independently replays physical inputs in a fresh machine.
 
-`verify_cost_runtime.py --roms` reconstructs the complete ROM inventories and
-context graphs. Without ROMs it checks saved Bellman certificates, every ranked
-alternative and source/output fingerprints. `android/tests/test_bundled_moves.py`
-is the build gate and also requires the production includes and generated Java
-catalog to match the bundle. It independently recomputes the retention decision.
-Its `--apk FILE` option checks that each native library contains the expected
-retained rule pools and strategy indices.
+A bound becomes a proven optimum when an original-ROM execution attains it.
+European/Italian room policies are optimal conditional on the constructed
+queue. Italian pool enclosures do not establish joint RNG attainment. Separate
+metric extrema need not occur in the same run. Current proof and runtime scope
+are maintained in [VALIDATION.md](../../android/VALIDATION.md).
 
-`audit_schedulers.py` executes bounded original-CPU routine tests: complete US
-selector support, difficulty progression, fixed rewards and group advancement;
-DLE21's authored macro scheduler; European/Italian queue contracts. Room-order
-permutations do not need their own graph. `optimality.py` independently composes
-86 Cine initial objective bounds and replays all 50 classic-board winning
-physical schedules. A relaxed support bound needs an attaining original-ROM
-execution before it establishes an attainable optimum. European optimal
-policies apply to every already constructed queue; Italian pool enclosures
-are not claims of joint RNG attainability.
+After checks, update the complete source bundle. Publish its retained JNI
+includes and Java catalog together when changing APK delivery. Do not package
+graphs, decoded inventories, proof inputs or sampled timing tables. Guidance
+reads current accepted windows and difficulty adjustments from the live ROM.
+Android Watch harnesses and installed-APK plays are distinct checks; see
+[WATCH-VERIFY.md](WATCH-VERIFY.md).
 
-Use [WATCH-VERIFY.md](WATCH-VERIFY.md) for production-selector timing tests.
-The host Cine checker records actual input delivery and CPU advances, then
-replays them in a fresh process without choosing actions from a policy. Check
-Space Ace's accepted-command count, not the number of attempted pulses. The
-Euro checker additionally uses the production Java controller and JNI publisher.
-Neither host check is an Android emulator or physical-device validation.
+## Results and reusable tools
 
-After candidate checks pass, replace the source bundle, both JNI includes and
-`android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java` together. Do not copy timings from a witness or publish only its visited rows.
-Build, delivery-matrix and installed-APK results are maintained in
-[`android/VALIDATION.md`](../../android/VALIDATION.md). Keep measurements and
-validation scope there rather than duplicating them in this generation guide.
+The canonical ranges are in
+[`one-life-ranges.json`](../../android/moves/verification/one-life-ranges.json).
+After updating them, run `render_results.py` to refresh the common results
+README and CSV; `render_results.py --check` detects stale rendered documents.
+Keep numerical results in that dataset and validation evidence in its linked
+reports rather than duplicating them in generation instructions.
 
-`verify_euro_watch.py --android SERIAL` runs the same Java/JNI matrix on an
-already running x86 emulator. It cross-compiles the native harness for API 25
-and runs the controller under Android ART. Its relocated test Handler keeps
-the clock deterministic; this is an accelerated harness test, separate from
-an installed-APK play with the real Android Handler.
-
-## Attainable range endpoints
-
-`late_ranges.py` independently reconstructs the E/F room costs and scalar
-scheduler-support extrema. It also checks whether an affine score/input
-identity holds over every supported allocation:
-
-```bash
-python3 tools/offline-moves/late_ranges.py --roms /path/to/roms \
-  --output local-tools/late-ranges/calculation.json
-```
-
-A support endpoint becomes a reported attainable extremum only when an
-independent original-ROM execution reaches it. A verified affine identity
-can translate a replayed score into accepted commands; attempted Watch pulses
-are not an accepted-command counter. Current certificates and numerical
-results are linked from [VALIDATION.md](../../android/VALIDATION.md).
-
-`verify_counted_watch.py` provides a direct US acceptance counter by recognizing
-the original ROM's successful outcome-pointer store after its FF rejection
-branch. It adds a read-only opcode observer to a generated host harness; it
-does not change the production checker, ROM state, CPU timing or policy.
-The independent physical replay must reproduce the accepted count and state.
-
-```bash
-python3 tools/offline-moves/verify_counted_watch.py \
-  --rom /path/to/lair_e.zip --game lair_e --difficulty 3 --mode 1 \
-  --input-phase 8 --output local-tools/counted-watch
-```
-
-Mode 1 selects Max score; mode 2 requests Fewest inputs and maps to Max score
-when only that policy is packaged. `--start-delay` varies the
-natural start timing when constructing additional witnesses. A failed or
-non-extremizing attempt does not establish that an endpoint is impossible.
-
-## Retained tools for other ROMs
-
-Current generation and proof dependencies remain in this directory. Optional
-analysis for new ROMs is isolated in [future_roms/](future_roms/README.md),
-including its 21 Python modules, sixteen test modules, three native helpers and
-timing reference. Production tools do not import that package.
-
-| Location | Purpose |
+| Location | Responsibility |
 | --- | --- |
-| `rom_tables.py`, `euro_tables.py`, `rom_controls.py` | Revision/CRC validation, inventories, accepted regions and cardinal control reduction |
-| `rom_rules.py`, `ace_rules.py`, `sae_rules.py`, `cine_recovery_model.py` | Current source-addressed transitions, rewards and context models |
-| `rom_proof.py`, `scene_strategies.py`, `dl1_exit_strategies.py` | Current DAG validation, Bellman values and local/exit cost composition |
-| `rom_kernel.c` / `.py`, `vendor/`, `simulation.c`, `board_adapter.c` | Shared original CPU/player and bounded routine-call audits |
-| `optimality.py`, `audit_schedulers.py`, `verify_*watch.py`, `verify_euro_global.py` | Current optimality, original-ROM and delivery validation |
-| `proof-inputs/` | Embedded/checksummed original-CPU winning schedules and scheduler certificates |
-| `future_roms/` | Optional stochastic/support solvers, timing/IRQ/refresh arithmetic, witness construction, bounded CPU search and disassembly |
+| `rom_registry.py` | All revision pins, engine families and layout traits |
+| `rom_tables.py`, `euro_tables.py`, `ace91_rules.py` | Compact, fixed-record and i86 inventories |
+| `cine_rules.py`, `ace_rules.py`, `sae_rules.py`, `euro_optimality.py` | Source-addressed transitions, rewards and contexts |
+| `rom_proof.py`, `scene_strategies.py`, `dl1_exit_strategies.py` | Graph checks and local cost plus continuation |
+| `rom_kernel.*`, `i86_rom_kernel.*`, `vendor/`, `board_adapter.c` | Original CPU/player and bounded routine audits |
+| `verify_rom_policies.py`, family backends | Sequential original-machine games and independent physical replays |
+| `proof-inputs/` | Original-CPU schedules and scheduler certificates |
+| `future_roms/` | Optional analysis not needed by the current generator |
 
-The older local-search exporter, matrix builder, bundler and merger have been
-removed. Shared decoding, original-CPU player compilation and graph/control
-analysis remain as libraries used by the current strategy and proof tools.
-
-New revisions need their own validated layouts and scheduler contracts.
-Retain original ROM transitions and rewards; collapse only contexts whose
-objective-relevant future is proved equivalent. Reject a surviving cycle or
-an unresolved destination instead of assuming the new game has the same DAG.
-
-## Why the proof is sufficient
-
-The ROM models retain each action's accepted-input cost, record reward and
-future context. Independent Bellman checks cover every saved state and branch.
-The context compression must preserve each complete ranking. A ROM execution
-therefore cannot obtain a lower input count or larger score than its relaxed
-support bound. For both objectives, original-CPU physical replay then attains
-the relevant bound, establishing the requested one-life optimum. Room queues
-or permutations with the same additive costs need no explicit order graph.
-
-Per-scene calculation consumes only that scene and its already solved exits:
-remaining inputs/score equal local inputs/score plus the chosen exit's value.
-Whole-game backward solves check all four objective/tie-break arrays separately.
-Waiting costs zero inputs but retains any intervening rewards. A surviving cycle
-or unresolved target is an error; a closed automatic loop supplies no winning
-continuation.
-
-The [ROM policy summary](../../android/moves/README.md) presents the packaged
-sets and all 102 min/max results from
-`android/moves/verification/one-life-ranges.json`. Italian policies are optimal
-for each ROM-created queue; queue-conditioned totals and pool-wide enclosures
-must remain distinct from proved joint RNG endpoints. Functional recovery
-checks do not establish optimality after arbitrary mistakes/deaths.
-
-Older range exporters, report aggregators, obsolete timing experiments and
-deferred recovery-policy experiments have been removed. General ROM timing,
-refresh-class arithmetic, CPU execution and graph tools remain available for
-new revisions. Exact proof schedules are embedded in `attaining-plays.json`;
-they are written as temporary individual traces only when replaying them.
+New revisions need validated pins, layouts and scheduler contracts. Collapse
+contexts only when their objective-relevant futures are equivalent. Reject
+unresolved destinations; classify surviving cycles explicitly instead of
+assuming that every game has a DAG. Closed automatic loops have no winning
+continuation. The older local-search pipeline is not required.

@@ -1,0 +1,359 @@
+{
+  "scope": "Common ROM registry, source bundle and generator; all calculated source-policy semantics are preserved. Current APK publication checks are in release-apks.json.",
+  "profiles": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle21",
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
+  "unit_tests_passed": 232,
+  "rom_reconstruction_and_independent_certificates_passed": true,
+  "complete_policy_semantics_preserved": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle21",
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
+  "results_document_check_passed": true,
+  "representative_physical_cases": [
+    {
+      "game": "laireuro",
+      "level": 0,
+      "phase": 0,
+      "verified": true,
+      "initial_bounds": {
+        "minimum_commands": 207,
+        "maximum_score": 202599
+      },
+      "proofs": [
+        {
+          "win": true,
+          "score": 202599,
+          "moves": 207,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 865406,
+          "difficulty": 0,
+          "replay": false,
+          "accepted_commands": 207,
+          "returncode": 0
+        },
+        {
+          "win": true,
+          "score": 202599,
+          "moves": 207,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 865406,
+          "difficulty": 0,
+          "replay": true,
+          "accepted_commands": 207,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "lair_d2",
+      "level": 0,
+      "phase": 0,
+      "verified": true,
+      "initial_bounds": {
+        "minimum_commands": 207,
+        "maximum_score": 202599
+      },
+      "proofs": [
+        {
+          "win": true,
+          "score": 202599,
+          "moves": 207,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 865255,
+          "difficulty": 0,
+          "replay": false,
+          "accepted_commands": 207,
+          "returncode": 0
+        },
+        {
+          "win": true,
+          "score": 202599,
+          "moves": 207,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 865255,
+          "difficulty": 0,
+          "replay": true,
+          "accepted_commands": 207,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "lair_ita",
+      "level": 0,
+      "phase": 0,
+      "verified": true,
+      "initial_bounds": {
+        "minimum_commands": 76,
+        "maximum_score": 88250
+      },
+      "proofs": [
+        {
+          "win": true,
+          "score": 88250,
+          "moves": 76,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 407168,
+          "difficulty": 0,
+          "replay": false,
+          "accepted_commands": 76,
+          "returncode": 0
+        },
+        {
+          "win": true,
+          "score": 88250,
+          "moves": 76,
+          "lives": 3,
+          "initial_lives": 3,
+          "ms": 407168,
+          "difficulty": 0,
+          "replay": true,
+          "accepted_commands": 76,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 0,
+      "input_phase": 0,
+      "mode": 1,
+      "verified": true,
+      "result": {
+        "type": "watch_replay",
+        "verified": true,
+        "mode": 1,
+        "effective_mode": 1,
+        "score": 319918,
+        "moves": 201,
+        "accepted_commands": 192,
+        "rom_end": null,
+        "detour_applied": false,
+        "differences": 0,
+        "intentional_death": false,
+        "losses": 0
+      },
+      "independent_replay": {
+        "type": "watch_physical_replay",
+        "verified": true,
+        "score": 319918,
+        "accepted_commands": 192,
+        "advances": 682536,
+        "input_events": 402,
+        "final_hash": "692249f427040dc44a0a467a6070b1bf"
+      }
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 1,
+      "input_phase": 0,
+      "mode": 1,
+      "verified": true,
+      "result": {
+        "type": "watch_replay",
+        "verified": true,
+        "mode": 1,
+        "effective_mode": 1,
+        "score": 319918,
+        "moves": 201,
+        "accepted_commands": 192,
+        "rom_end": null,
+        "detour_applied": false,
+        "differences": 0,
+        "intentional_death": false,
+        "losses": 0
+      },
+      "independent_replay": {
+        "type": "watch_physical_replay",
+        "verified": true,
+        "score": 319918,
+        "accepted_commands": 192,
+        "advances": 682536,
+        "input_events": 402,
+        "final_hash": "2e0e3f1a61ee6ae43e00cb01e6f5877f"
+      }
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 2,
+      "input_phase": 0,
+      "mode": 1,
+      "verified": true,
+      "result": {
+        "type": "watch_replay",
+        "verified": true,
+        "mode": 1,
+        "effective_mode": 1,
+        "score": 319918,
+        "moves": 201,
+        "accepted_commands": 192,
+        "rom_end": null,
+        "detour_applied": false,
+        "differences": 0,
+        "intentional_death": false,
+        "losses": 0
+      },
+      "independent_replay": {
+        "type": "watch_physical_replay",
+        "verified": true,
+        "score": 319918,
+        "accepted_commands": 192,
+        "advances": 682761,
+        "input_events": 402,
+        "final_hash": "885fda90b054b70c37b790e07cd7428f"
+      }
+    },
+    {
+      "game": "lair_n1",
+      "skill": "ace",
+      "difficulty": 3,
+      "input_phase": 0,
+      "mode": 1,
+      "verified": true,
+      "result": {
+        "type": "watch_replay",
+        "verified": true,
+        "mode": 1,
+        "effective_mode": 1,
+        "score": 319918,
+        "moves": 201,
+        "accepted_commands": 192,
+        "rom_end": null,
+        "detour_applied": false,
+        "differences": 0,
+        "intentional_death": false,
+        "losses": 0
+      },
+      "independent_replay": {
+        "type": "watch_physical_replay",
+        "verified": true,
+        "score": 319918,
+        "accepted_commands": 192,
+        "advances": 682761,
+        "input_events": 402,
+        "final_hash": "e0a23da3780a588c5ca7558bd24b3ecf"
+      }
+    },
+    {
+      "game": "ace91",
+      "level": 1,
+      "mode": 2,
+      "verified": true,
+      "proofs": [
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 13468500029426957392,
+          "replay": false,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        },
+        {
+          "verified": true,
+          "score": 298,
+          "accepted_commands": 116,
+          "initial_lives": 3,
+          "success_lives": 3,
+          "final_hash": 13468500029426957392,
+          "replay": true,
+          "rom_success_branch": 2156,
+          "returncode": 0
+        }
+      ]
+    },
+    {
+      "game": "lair_n1",
+      "selected_rom_only_catalog": true,
+      "skill": "ace",
+      "difficulty": 0,
+      "input_phase": 0,
+      "mode": 1,
+      "verified": true,
+      "result": {
+        "type": "watch_replay",
+        "verified": true,
+        "mode": 1,
+        "effective_mode": 1,
+        "score": 319918,
+        "moves": 201,
+        "accepted_commands": 192,
+        "rom_end": null,
+        "detour_applied": false,
+        "differences": 0,
+        "intentional_death": false,
+        "losses": 0
+      },
+      "independent_replay": {
+        "type": "watch_physical_replay",
+        "verified": true,
+        "score": 319918,
+        "accepted_commands": 192,
+        "advances": 682536,
+        "input_events": 402,
+        "final_hash": "692249f427040dc44a0a467a6070b1bf"
+      }
+    }
+  ],
+  "sources": {
+    "tools/offline-moves/rom_registry.py": "06d6b294a4f3caf4c21fed8b430203dab7424aca1036a6aa6248b4c64a9bc028",
+    "tools/offline-moves/cost_runtime.py": "7cdc0a9306483dc8468ae86fef6dc49860107a4e3958b057055bf6f593c2d85f",
+    "tools/offline-moves/verify_cost_runtime.py": "fc4969ad91447904b19a52e8cc4961c4bb802b02c8305a763474889d76e6d4d6",
+    "tools/offline-moves/verify_rom_policies.py": "89db9be6b6d5c80b0885936619eb25df7e313f74bb4d016d2561d54a0a91ec4e",
+    "tools/offline-moves/verify_cine_policies.py": "acafb86ad7873035303f65350b0df6cae708fe8c4b86fdde58484f77f1dae5dd",
+    "tools/offline-moves/verify_euro_policies.py": "30184328ca606e3e9c71ad8e0f54cd01a1ac2e0faface8fcb15806557c2f67ee",
+    "tools/offline-moves/verify_ace91.py": "1d476a9b7b944e8af6e2a5c8b71d5aa5e1313d8dcab191444765736f20e12207",
+    "tools/offline-moves/render_results.py": "d4606a812ce18919a05cc0d9fbb1b915e13d5e665981e36313c70b8e338849b4"
+  },
+  "bundle_manifest_sha256": "e5762276c521f077544eb1b2366d1b87abc88299d05590e652f840e9cc6246da",
+  "selected_rom_only_catalog_verified": true,
+  "publication_check": "release-apks.json"
+}

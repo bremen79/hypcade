@@ -36,6 +36,12 @@
 /*	PDF version of Word document with all instruction tables	*/
 
 #include "config.h"
+#ifdef __ANDROID__
+#include "../../android/app/jni/arcade_guidance.h"
+#define HYPCADE_M80_OBSERVE if(arcade_m80_observer)arcade_m80_observer(m80_get_pc());
+#else
+#define HYPCADE_M80_OBSERVE
+#endif
 
 #include <stdio.h>
 #include "m80.h"
@@ -2156,6 +2162,7 @@ void m80_reset()
 /* executes ONE instruction, incrementing PC and g_cycles_executed variable appropriately */
 #define M80_EXEC_CUR_INSTR	\
 {	\
+    HYPCADE_M80_OBSERVE \
 	Uint8 opcode = M80_GET_ARG;	/* get opcode and increment PC */	\
 	Uint16 temp_word;	\
 	g_cycles_executed += op_cycles[opcode];	\

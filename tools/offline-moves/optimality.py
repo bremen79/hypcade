@@ -22,6 +22,7 @@ import rom_moves
 import rom_tables
 import verify_cine_end
 import verify_cost_runtime
+from rom_registry import PROFILES,settings
 
 ROOT=Path(__file__).resolve().parent
 INPUTS=ROOT/'proof-inputs'
@@ -29,51 +30,70 @@ FIELDS=('fewest','score_at_fewest','highest_score','fewest_at_score')
 
 
 def initial_bounds(bundle):
-    """Compose independent scene potentials through ROM scheduler support."""
-    bundle=Path(bundle);rows=[]
-    support=json.loads((INPUTS/'us-selectors.json').read_text())
-    for case in support['cases']:
-        game=case['game'];table=json.loads((bundle/(game+'.json')).read_text())
-        proof=table['certificate'];graph=proof['graph'];values=proof['values']
-        model=SimpleNamespace(spec=proof['inventory']['layout'])
-        groups=[case['descriptors'][str(i)]['scenes'] for i in range(1,13)]
-        tables={(t['raw_hard'],t['hard']):{(r['used'],r['mask']):
-            [(tuple(v),seed) for v,seed in r['support']] for r in t['rows']}
-            for t in case['selector_tables']}
-        late=game in ('lair_e','lair_f');offset=42 if late else 40
-        for objective in ('shortest','highest-score'):
-            costs=dl1_allocation.costs(model,graph,values,objective)
-            for difficulty,normal in enumerate((0,0,4,8)):
-                raw=normal==0;first=[tables[raw,g>=normal] for g in range(12)]
-                later=tables[raw,True]
-                plan=dl1_allocation.allocate_three(groups,first,later,costs,normal,
-                    offset=offset,boundaries=(0,) if late else range(32))
-                dl1_allocation.verify_three(plan,first,later,costs,groups,normal,offset)
-                final=case['descriptors']['13']['scenes'][::-1]
-                total=dl1_allocation.add(plan['value'],*(costs[s+offset] for s in final))
-                moves,score=(total[0],-total[1]) if objective=='shortest' else (total[1],-total[0])
-                rows.append(dict(game=game,skill='ace',difficulty=difficulty,objective=objective,
-                    moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
-    dle=json.loads((INPUTS/'dle-scheduler.json').read_text());dle_scheduler_graph.verify(dle)
-    for objective in ('shortest','highest-score'):
-        m,s=('fewest','score_at_fewest') if objective=='shortest' else ('fewest_at_score','highest_score')
-        rows.append(dict(game='dle21',skill='ace',difficulty=0,objective=objective,
-            moves=dle['initial'][m],score=dle['initial'][s],
-            primary_bound=dle['initial'][m if objective=='shortest' else s]))
-    for game in ('ace','sae'):
-        for skill in ('cadet','captain','ace'):
-            for difficulty in (range(4) if game=='ace' else range(2)):
-                name='ace-'+skill+'-proof.json' if game=='ace' else 'sae-%s-d%d-proof.json'%(skill,difficulty)
-                proof=json.loads((bundle/'proofs'/name).read_text())
-                variants=[proof['values']] if game=='ace' else proof['values']
+    """Compose each engine's certificate through the same ROM registry."""
+    bundle=Path(bundle);rows=[];manifest=json.loads((bundle/'manifest.json').read_text())
+    support={c['game']:c for c in json.loads((INPUTS/'us-selectors.json').read_text())['cases']}
+    for game in manifest['profiles']:
+        spec=PROFILES[game];table=json.loads((bundle/(game+'.json')).read_text())
+        if spec['decoder']=='cine' and spec['engine']=='dl1' and spec['optional_rooms']:
+            case=support[game]
+            proof=table['certificate'];graph=proof['graph'];values=proof['values']
+            model=SimpleNamespace(spec=proof['inventory']['layout'])
+            groups=[case['descriptors'][str(i)]['scenes'] for i in range(1,13)]
+            tables={(t['raw_hard'],t['hard']):{(r['used'],r['mask']):
+                [(tuple(v),seed) for v,seed in r['support']] for r in t['rows']}
+                for t in case['selector_tables']}
+            late=not PROFILES[game]['optional_rooms'];offset=PROFILES[game]['harder_offset']
+            for objective in ('shortest','highest-score'):
+                costs=dl1_allocation.costs(model,graph,values,objective)
+                for difficulty,normal in enumerate(PROFILES[game]['normal_groups']):
+                    raw=normal==0;first=[tables[raw,g>=normal] for g in range(12)]
+                    later=tables[raw,True]
+                    plan=dl1_allocation.allocate_three(groups,first,later,costs,normal,
+                        offset=offset,boundaries=(0,) if late else range(32))
+                    dl1_allocation.verify_three(plan,first,later,costs,groups,normal,offset)
+                    final=case['descriptors']['13']['scenes'][::-1]
+                    total=dl1_allocation.add(plan['value'],*(costs[s+offset] for s in final))
+                    moves,score=(total[0],-total[1]) if objective=='shortest' else (total[1],-total[0])
+                    rows.append(dict(game=game,skill='ace',difficulty=difficulty,objective=objective,
+                        moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
+        elif game=='dle21':
+            dle=json.loads((INPUTS/'dle-scheduler.json').read_text());dle_scheduler_graph.verify(dle)
+            for objective in ('shortest','highest-score'):
+                m,s=('fewest','score_at_fewest') if objective=='shortest' else ('fewest_at_score','highest_score')
+                rows.append(dict(game=game,skill='ace',difficulty=0,objective=objective,moves=dle['initial'][m],score=dle['initial'][s],primary_bound=dle['initial'][m if objective=='shortest' else s]))
+        elif table['kind']=='ArcadeRomRule':
+            for case in table['certificate']['allocation_ranges']:
+                for objective in ('shortest','highest-score'):
+                    r=case[objective];moves=r['inputs'][0] if objective=='shortest' else None;score=r['score'][1] if objective=='highest-score' else None
+                    rows.append(dict(game=game,skill='ace',difficulty=case['level'],objective=objective,moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
+        elif table['kind']=='ArcadeCostRule':
+            for skill in spec['skills']:
+                for level in settings(game):
+                    name=f'{game}-{skill}-d{level}-proof.json' if spec['engine']=='sae' else f'{game}-{skill}-proof.json'
+                    proof=json.loads((bundle/'proofs'/name).read_text());variants=proof['values'] if spec['engine']=='sae' else [proof['values']]
+                    for objective in ('shortest','highest-score'):
+                        m,s=('fewest','score_at_fewest') if objective=='shortest' else ('fewest_at_score','highest_score')
+                        pair=min((v[m][0],-v[s][0]) if objective=='shortest' else (-v[s][0],v[m][0]) for v in variants)
+                        moves,score=(pair[0],-pair[1]) if objective=='shortest' else (pair[1],-pair[0])
+                        rows.append(dict(game=game,skill=skill,difficulty=level,objective=objective,moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
+        elif table['kind']=='ArcadeEuroRule':
+            proof=table['certificate'];index={state:u for u,state in enumerate(proof['graph']['states'])};roots=proof['inventory']['roots'];queue=[roots[0],*roots[3:],roots[1]]
+            for level in settings(game):
                 for objective in ('shortest','highest-score'):
                     m,s=('fewest','score_at_fewest') if objective=='shortest' else ('fewest_at_score','highest_score')
-                    pair=min((v[m][0],-v[s][0]) if objective=='shortest' else
-                             (-v[s][0],v[m][0]) for v in variants)
-                    moves,score=(pair[0],-pair[1]) if objective=='shortest' else (pair[1],-pair[0])
-                    rows.append(dict(game=game,skill=skill,difficulty=difficulty,objective=objective,
-                        moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
-    if len(rows)!=86:raise ValueError('Incomplete Cinematronics initial-bound matrix')
+                    moves=score=None
+                    if not spec['per_player_difficulty']:
+                        moves=sum(proof['values'][m][index[r]] for r in queue);score=sum(proof['values'][s][index[r]] for r in queue)
+                    rows.append(dict(game=game,skill='ace',difficulty=level,objective=objective,moves=moves,score=score,primary_bound=moves if objective=='shortest' else score,conditional_on_rom_queue=spec['per_player_difficulty']))
+        else:
+            for level,name in table['proofs'].items():
+                proof=json.loads((bundle/'proofs'/name).read_text())
+                for objective in ('shortest','highest-score'):
+                    moves=proof['initial']['fewest'] if objective=='shortest' else None;score=proof['initial']['highest_score'] if objective=='highest-score' else None
+                    rows.append(dict(game=game,skill='arcade',difficulty=int(level),objective=objective,moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
+    expected=sum(len(PROFILES[g]['skills'])*len(settings(g))*2 for g in manifest['profiles'])
+    if len(rows)!=expected:raise ValueError('Incomplete ROM/setting objective matrix')
     return rows
 
 
@@ -153,7 +173,7 @@ def main():
     bounds=initial_bounds(args.bundle)
     (args.output/'bounds.json').write_text(json.dumps(dict(cases=bounds,
         scope='One-life primary support bounds; physical attainment checked separately'),indent=2)+'\n')
-    print('Recomputed',len(bounds),'Cine one-life objective bounds')
+    print('Recomputed',len(bounds),'one-life objectives across every registered ROM')
     if args.replay_classic:
         if not args.roms:parser.error('--replay-classic requires --roms')
         replay_classic(args.roms,bounds,args.output/'classic-replays')

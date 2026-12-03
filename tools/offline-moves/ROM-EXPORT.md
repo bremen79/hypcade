@@ -34,7 +34,7 @@ python3 tools/offline-moves/rom_tables.py --game lair_a \
 ```
 
 For A3 or SAE the same entry point writes contextual cost-plus-future outputs.
-Use `cost_runtime.py` for the unified eleven-ROM production bundle. Verification
+Use `cost_runtime.py` for the unified registry-driven source bundle. Verification
 without ROM files checks internal consistency; `--roms` additionally reconstructs
 inventories and context graphs from the CRC-validated originals. Hashes are not
 proof that a transcribed ROM rule is correct: bounded original-CPU audits and
@@ -43,7 +43,7 @@ independent physical replays supply that evidence.
 ## European-board records
 
 Use `euro_tables.py --game laireuro --rom /path/to/laireuro.zip --output OUTPUT`
-(or `--game lair_ita` for the Italian clone) for a structural export, or `euro_moves.py` for extraction plus independent replay.
+(or `--game lair_d2` / `--game lair_ita` for the other fixed-record revisions) for a structural export, or `euro_moves.py` for extraction plus independent replay.
 This is a separate format, not a special case in the Cine compact decoder.
 
 Four 8 KiB program chips are CRC-pinned. A complete Italian ZIP contains all
@@ -118,3 +118,14 @@ DLE21 is different: its supplied `readme21.txt` explicitly removes difficulty
 options. Its prototype mode is a separate game mode, so the Android menu does
 not mislabel that switch as difficulty. US A–F retain their existing four
 operator choices; DL2 US 3.19 retains its five EEPROM levels.
+
+## i86 indirect records
+
+Space Ace ’91 US/European profiles use `ace91_rules.py`, with pins and relocated
+addresses in the same registry. Pointer-list records, inclusive accepted
+windows and mirror transitions are decoded independently of DL2 prompts.
+The two mandatory mirror choke points require diagonal input. The common
+generator has explicit control-restriction flags. Shortest-input potentials
+handle the life-preserving restart; bounded score models its finite reward cap.
+See the [common results](../../android/moves/README.md) and
+[validation scope](../../android/VALIDATION.md).

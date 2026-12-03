@@ -10,14 +10,17 @@
 #include "arcade_euro_policy.h"
 #include <atomic>
 #include <cstring>
+#include "arcade_i86_policy.h"
 #ifndef HYPSEUS_GUIDANCE_HOST_TEST
 #include <jni.h>
 #endif
 
 #include "arcade_moves.inc"
 #include "arcade_euro_moves.inc"
+#include "arcade_i86_moves.inc"
 
 bool arcade_has_calculated_moves(const char *game) {
+    if(game)for(const auto &profile:arcade_i86_profiles)if(!strcmp(game,profile.game))return true;
     return game && (arcade_euro_profile(arcade_euro_profiles,ARCADE_COUNT(arcade_euro_profiles),game) || arcade_cine_profile(arcade_cine_profiles,
         ARCADE_COUNT(arcade_cine_profiles),game)!=nullptr);
 }
@@ -129,6 +132,114 @@ static void publish(ArcadeMove move) {
                                   std::memory_order_release);
 }
 
+void (*arcade_i86_observer)(unsigned,unsigned,unsigned)=nullptr;
+void (*arcade_m80_observer)(unsigned)=nullptr;
+static const uint8_t *extra_memory=nullptr;
+static const ArcadeI86Profile *i86_profile=nullptr;
+static unsigned extra_player=0,extra_base=0,extra_scene=0,extra_step=0;
+static uint32_t extra_epoch=0;
+static bool extra_loading=true,extra_accepted=false,extra_ended=false;
+static bool euro_menu=false,euro_menu_completed=false;
+static unsigned extra_word(unsigned at) {
+    return unsigned(extra_memory[at])|(unsigned(extra_memory[at+1])<<8);
+}
+static uint32_t rom_crc(const uint8_t *memory,size_t size) {
+    uint32_t crc=~uint32_t(0);
+    for(size_t i=0;i<size;++i){crc^=memory[i];for(unsigned b=0;b<8;++b)crc=(crc>>1)^(0xedb88320U&uint32_t(-int(crc&1)));}
+    return ~crc;
+}
+static void observe_i86(unsigned pc,unsigned base,unsigned si) {
+    if((pc>>16)!=1 || !i86_profile || base!=0x10000)return;
+    const unsigned off=pc&65535;
+    if(off==0x831) {
+        extra_player=base+si;extra_base=base;
+        if(extra_player+8>=0x20000)extra_player=0;
+        if(extra_ended && extra_player && !extra_word(extra_player+6))extra_ended=false;
+    }
+    if(!extra_player)return;
+    if(off==i86_profile->loader) {
+        ++extra_epoch;extra_loading=true;extra_accepted=false;
+        extra_scene=extra_memory[extra_player+1]&127;
+        extra_step=extra_memory[base+i86_profile->step];publish(ArcadeMove{});
+    }
+    if(off==i86_profile->loader_return)extra_loading=false;
+    if(off==i86_profile->accept_store){extra_accepted=true;publish(ArcadeMove{});}
+    if(off==0x86c){extra_ended=true;publish(ArcadeMove{});}
+}
+static void observe_european_ace(unsigned pc) {
+    if(pc==0x1c2d){euro_menu=true;euro_menu_completed=false;extra_ended=false;}
+    if(pc==0x1c92 && euro_menu){euro_menu=false;euro_menu_completed=true;}
+    if(pc==0x2400) {
+        ++extra_epoch;extra_loading=true;extra_accepted=false;
+        extra_scene=extra_memory[0xa20e]&127;extra_step=extra_memory[0xa20f]&127;
+        publish(ArcadeMove{});
+    }
+    if(pc==0x2551)extra_loading=false;
+    if(pc==0x268d){extra_accepted=true;publish(ArcadeMove{});}
+    if(pc==0x23da && extra_scene==24 && extra_step==29){extra_ended=true;publish(ArcadeMove{});}
+}
+void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size) {
+    arcade_i86_observer=nullptr;arcade_m80_observer=nullptr;i86_profile=nullptr;
+    extra_memory=nullptr;extra_player=extra_base=extra_scene=extra_step=extra_epoch=0;
+    extra_loading=true;extra_accepted=false;extra_ended=false;euro_menu=euro_menu_completed=false;
+    if(!game || !memory || !arcade_guidance_enabled())return;
+    if(!strcmp(game,"aceeuro") && size>=0xa400) {
+        static const uint32_t chips[]={0x41264d46U,0xbc1c70cfU,0xff3f77c7U,0x8c83ac81U,0x03b58fc3U};
+        for(unsigned i=0;i<5;++i)if(rom_crc(memory+i*8192,8192)!=chips[i])return;
+        extra_memory=memory;arcade_m80_observer=observe_european_ace;
+    }
+    if(size>=0x100000)for(const auto &profile:arcade_i86_profiles) {
+        if(!strcmp(game,profile.game) && rom_crc(memory+0xf0000,65536)==profile.crc) {
+            extra_memory=memory;i86_profile=&profile;arcade_i86_observer=observe_i86;break;
+        }
+    }
+}
+void arcade_guidance_i86(bool playing,bool coin_pending) {
+    if(!arcade_guidance_enabled() || !i86_profile || !extra_memory)return;
+    const unsigned level=extra_word(0x10000+i86_profile->difficulty);
+    const unsigned lives=extra_player ? extra_memory[extra_player+5] : 0;
+    const bool alive=extra_player && lives>0 && lives<=9 && !extra_ended;
+    if(arcade_watch_mode_enabled()) {
+        const unsigned credits=extra_word(0x10000+i86_profile->credits);
+        arcade_watch_publish_credits(level>=1 && level<=3 && credits<=99 ? int(credits) : -1);
+        arcade_watch_publish_coin_pending(coin_pending);
+        arcade_watch_publish_game_started(alive && playing);
+    }
+    ArcadeMove move;
+    if(alive && playing && !extra_loading && !extra_accepted) {
+        auto selected=arcade_select_i86_move(*i86_profile,extra_memory+extra_base,
+            extra_scene,extra_step,level,extra_word(extra_player+6),
+            selected_move_policy.load(std::memory_order_relaxed)==2,extra_epoch);
+        move.controls=selected.controls;move.ready=selected.ready;move.window=selected.window;
+    }
+    publish(move);
+}
+static void guidance_european_ace(bool playing) {
+    if(!extra_memory || !arcade_m80_observer)return;
+    const auto *profile=arcade_cine_profile(arcade_cine_profiles,ARCADE_COUNT(arcade_cine_profiles),"aceeuro");
+    const unsigned lives=extra_memory[0xa231]&63;
+    const bool alive=euro_menu_completed && lives>0 && lives<=5 && !extra_ended;
+    if(arcade_watch_mode_enabled()) {
+        const unsigned credit=extra_memory[0xa14b];
+        const bool initialized=extra_memory[0xa102]==0xfb && extra_memory[0xa103]==0xed && extra_memory[0xa104]==0x4d;
+        arcade_watch_publish_credits(initialized && (credit>>4)<=9 && (credit&15)<=9 ? int((credit>>4)*10+(credit&15)) : -1);
+        // The ROM's skill menu acknowledges Start. Confirm its current choice.
+        arcade_watch_publish_game_started(euro_menu || (alive && playing));
+    }
+    ArcadeMove move;
+    if(euro_menu && arcade_watch_mode_enabled()) {
+        move.controls=16;move.ready=true;move.window=UINT64_C(0xeeee000000000001);
+    } else if(alive && playing && !extra_loading && !extra_accepted && !(extra_memory[0xa20a]&16)) {
+        uint8_t view[1024]={};
+        view[14]=extra_memory[0xa20e];view[15]=extra_memory[0xa20f];view[10]=extra_memory[0xa20a];
+        view[0x16]=extra_memory[0xa216];view[0x35]=extra_memory[0xa235];view[0xd4]=extra_memory[0xa2d4];
+        memcpy(view+0xe0,extra_memory+0xa350,256);
+        auto selected=arcade_select_profile(profile,selected_move_policy.load(std::memory_order_relaxed)==2,view);
+        move.controls=selected.controls;move.ready=selected.ready;move.window=selected.window;
+    }
+    publish(move);
+}
+
 void arcade_guidance_cine(const uint8_t *memory, size_t size, const char *game, bool playing, unsigned /*frame*/) {
     if (!enabled.load(std::memory_order_relaxed)) return;
     publish(playing ? decode_cine_profile(memory,size,arcade_cine_profile(arcade_cine_profiles,
@@ -139,6 +250,10 @@ void arcade_guidance_dl2(const uint8_t *memory, size_t size, bool supported, boo
     publish(playing && supported ? arcade_decode_dl2(memory, size) : ArcadeMove{});
 }
 void arcade_guidance_euro(const uint8_t *memory, size_t size, const char *game, bool playing, unsigned frame) {
+    if(game && !strcmp(game,"aceeuro")) {
+        if(arcade_guidance_enabled())guidance_european_ace(playing);
+        return;
+    }
     if(!enabled.load(std::memory_order_relaxed) || size<0xa28a ||
         !arcade_euro_profile(arcade_euro_profiles,ARCADE_COUNT(arcade_euro_profiles),game))return;
     unsigned player=memory[0xa152] ? 1 : 0;

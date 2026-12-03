@@ -1,0 +1,25 @@
+{
+  "profiles": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle21",
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
+  "scope": "Explicit APK publication selection; all calculated profiles share this source bundle"
+}

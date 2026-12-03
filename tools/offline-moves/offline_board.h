@@ -15,7 +15,11 @@ typedef struct {
     unsigned difficulties;
     uint8_t dsw1, dsw2;
 } OfflineRom;
+#ifdef HYPCADE_OFFLINE_ROM_CATALOG
+#include HYPCADE_OFFLINE_ROM_CATALOG
+#else
 #include "rom_catalog.inc"
+#endif
 static inline const OfflineRom *offline_rom_by_game(const char *game) {
     for(unsigned i=0;i<sizeof offline_roms/sizeof *offline_roms;i++)
         if(!strcmp(offline_roms[i].game,game))return offline_roms+i;

@@ -183,6 +183,7 @@ void laireuro::do_nmi()
 bool laireuro::init()
 {
     if (!game::init()) return false;
+    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem));
     if (m_software_scoreboard) {
         // Other European-board games/revisions have not been mapped.
         if (strcmp(m_shortgamename, "laireuro") && strcmp(m_shortgamename, "lair_ita"))
@@ -196,6 +197,7 @@ bool laireuro::init()
 
 void laireuro::shutdown()
 {
+    arcade_prepare_rom_guidance(nullptr,nullptr,0);
     if (m_android_scoreboard) {
         m_android_scoreboard->PreDeleteInstance();
         m_android_scoreboard = nullptr;

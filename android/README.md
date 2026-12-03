@@ -84,22 +84,19 @@ when choosing an APK. Both variants share the application ID
 
 ## Video, sound and moves
 
-**Show moves** offers **Off**, **Max score** and **Fewest moves** for DLE21,
-Space Ace A3 and SAE 1.0. US Dragon's Lair A–F and European/Italian Dragon's Lair
-show only **Off / On**; On uses Max score. The generator calculates both
-objectives first, then retains only Max score when ROM-derived comparisons
-certify at most one extra input for corresponding room allocations. A generated
-catalog keeps these UI choices synchronized with the packaged rankings.
-See the [per-ROM policy results](moves/README.md) for packaged sets and input/score
-ranges, including the distinction between attained extrema and bounds.
+**Show moves** offers **Off / On** when only Max score is retained, or
+**Off / Max score / Fewest moves** when both strategies are retained. On uses
+Max score. Both objectives are calculated first; a ROM-derived comparison can
+retain Max score alone when it needs at most one extra input for corresponding
+room allocations. The generated catalog keeps the UI and packaged rankings
+synchronized. See the [per-ROM policy results](moves/README.md) for every
+packaged profile and its input/score ranges.
 Watch Mode uses the selected retained policy. With Show moves Off, it uses
 Max score while keeping guidance hidden. Dragon's Lair II also shows Off / On
 and uses native ROM prompts. Singe games keep their own script menus.
 
-The DLE21, US Dragon’s Lair A–F, European/Italian Dragon’s Lair, Space Ace A3 and
-Space Ace Enhancement 1.0 use ROM-derived policies with live ROM timing.
-Space Ace A3 covers all three skills and four operator difficulties; SAE covers three skills and both
-Easy/Hard settings. US A–F and European/Italian cover all four operator levels.
+Calculated profiles use ROM-derived policies with live timing. The
+[policy results](moves/README.md) list their supported skills and operator levels.
 Current host, Android harness and installed-APK coverage is recorded in
 [VALIDATION.md](VALIDATION.md).
 All decoded rules and ranked alternatives are retained, including retry-only
@@ -108,7 +105,8 @@ inputs to check that guidance resumes after a lost life.
 Necessary zero-score actions, including Space Ace's final UP, are preserved.
 ROM-derived bounds and independent attaining replays establish the requested
 one-life optima: a non-zero possibility of the fewest accepted inputs or highest
-score, using cardinal directions and button presses only. European/Italian
+score. Inputs are cardinal directions and button presses, with diagonals also
+required for Space Ace ’91. European/Italian
 results are conditional on the ROM-created queue. Optimal continuation after
 arbitrary mistakes or deaths is outside this proof scope.
 
@@ -145,13 +143,21 @@ added score/lives, FPS, subtitles and bezels are drawn afterward without filteri
 unsupported renderer or shader failure leaves the video unfiltered and writes
 a log message. See the [shader credits](THIRD_PARTY_NOTICES.md#zfast-crt-shader).
 
-**Show moves** and **Play move audio cue** support Dragon's Lair
-Enhanced 2.1 (`dle21`), US revisions A–F (`lair_a` through `lair_f`), European
-Dragon’s Lair (`laireuro`), Italian Dragon’s Lair (`lair_ita`), Space Ace A3 (`ace`) and Space Ace Enhancement 1.0
-(`sae`). White action text appears near
+**Show moves** and **Play move audio cue** support the calculated ROM profiles
+listed in the [policy results](moves/README.md). Space Ace ’91 includes diagonal
+suggestions; the controls and Watch player can press both directions together.
+White action text appears near
 the bottom when the move becomes ready; text and audio share the same event.
 The font matches Dragon's
 Lair II, with a transparent background and a small dark shadow.
+
+Space Ace ’91 (`ace91` / `ace91_euro`) expects the 1991 disc's frame layout.
+Pointing its framefile directly at the original Space Ace video can show the
+wrong scenes even while Watch accepts the ROM's moves. Use `ace` with the
+original NTSC video, or supply the matching ’91 capture and framefile. The
+existing `-spaceace91` option maps original Space Ace ROM requests to a ’91
+video; it does not map the ’91 ROM onto the original video. See the
+[upstream frame mapping](https://github.com/DirtBagXon/hypseus-singe/blob/a16e2521ee3233ef20c44e562008c47f4b4293df/src/ldp-out/framemod.cpp).
 
 Dragon's Lair II 3.19 (`lair2`, default version 6) uses its original ROM prompts.
 Its extra timing-cue switch is disabled because the video already contains cues.

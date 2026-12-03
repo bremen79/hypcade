@@ -14,6 +14,11 @@ OBJECTIVES = ['highest-score', 'shortest']
 
 
 def decide(game, table, proofs):
+    if table['kind']=='ArcadeI86Policy':
+        return dict(objectives=OBJECTIVES[:],contract='Bounded score policy and separate shortest-input policy')
+    if table.get('certificate',{}).get('allocation_ranges'):
+        extra=max(row['max_extra_inputs'] for row in table['certificate']['allocation_ranges'])
+        return dict(objectives=OBJECTIVES[:1] if extra<=1 else OBJECTIVES[:],max_extra_inputs=extra,contract='Paired costs for every ROM room allocation')
     if table['kind'] == 'ArcadeEuroRule':
         certificate = table['certificate']
         values = certificate['values']
@@ -93,8 +98,11 @@ package org.hypseus.android;
 
 final class MovePolicyCatalog {
     private MovePolicyCatalog() { }
+    static boolean hasCalculated(String game) {
+        return CALCULATED_CONDITION;
+    }
     static boolean hasFewest(String game) {
         return %s;
     }
 }
-''' % condition
+'''.replace('CALCULATED_CONDITION',' || '.join('"'+g+'".equals(game)' for g in sorted(tables)) or 'false') % condition

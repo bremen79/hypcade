@@ -1,62 +1,67 @@
 # Offline arcade strategy tools
 
-The production generator calculates scene cost plus the remaining-game cost of
-the chosen exit. It supports DLE21, US Dragon’s Lair A–F, Space Ace A3, SAE 1.0,
-European Dragon’s Lair and the Italian revision. DL2 uses its own ROM prompts.
-Commercial ROMs and media are not included or packaged in the APK.
-
-See [COST-FUTURE.md](COST-FUTURE.md) for generation, proof checks, publication
-and the reusable tools for extending the method to other ROMs.
+All calculated ROM profiles share one revision-pinned [registry](rom_registry.py),
+[source bundle](../../android/moves/strategies/) and generation/proof pipeline.
+Engine families select the appropriate decoder; revisions are not divided into
+separate old/new collections. The [ROM results](../../android/moves/README.md)
+list every profile, retained policy and input/score range. DL2 uses its own
+ROM prompts. Commercial ROMs and media are not included.
 
 ```bash
 python3 tools/offline-moves/cost_runtime.py \
   --roms /path/to/roms --output local-tools/cost-future-candidate
 python3 tools/offline-moves/verify_cost_runtime.py \
   --bundle-dir local-tools/cost-future-candidate --roms /path/to/roms
-python3 android/tests/test_bundled_moves.py --roms /path/to/roms
+python3 tools/offline-moves/verify_rom_policies.py \
+  --roms /path/to/roms --candidate local-tools/cost-future-candidate \
+  --game lair --output local-tools/rom-plays
+python3 android/tests/test_bundled_moves.py
 ```
 
-The first two commands check a candidate. The last checks the production source
-bundle, JNI includes and generated Java policy catalog. Both objectives are
-calculated before the one-input retention rule selects which rankings to package;
-see [the retention contract](COST-FUTURE.md#policy-retention). Do not replace production includes until candidate
-proof and delivery checks pass. Python 3.9+ is required; native original-CPU
-checks additionally need a C11 compiler and zlib development headers. No video
-files, real-time waits, Android SDK or Android emulator are needed for host
-ROM generation and proof checks.
+Generation calculates scene cost plus the chosen exit's continuation cost.
+Both objectives are calculated before policy retention. `--game` can select any
+registered profile; omit it to calculate all profiles. Control restrictions are
+explicit: `--no-diagonals` or `--allow-diagonals`. Without either flag, the common
+generator uses each ROM's control requirements. Space Ace ’91 requires diagonals;
+cardinal-only calculation records that no surviving completion exists.
 
-Use the ROM ZIP names `dle21`, `lair_a` through `lair_f`, `ace`, `sae`,
-`laireuro` and `lair_ita`. A split Italian ZIP needs its adjacent European parent.
-The decoder verifies chip names, sizes and CRCs; it rejects unknown revisions.
-Keep ROMs and temporary results under visible `local-tools/` directories.
+The proof checker verifies complete inventories, ranked alternatives,
+independent graph certificates and source/output fingerprints. With `--roms`,
+it reconstructs every profile from its pinned ROMs. The video-less verifier
+executes the original CPU/player and independently replays physical inputs;
+without `--game` it runs all profiles in the candidate sequentially. It skips
+identical effective policies. Add `--production-guidance` to exercise the APK
+adapters for European Space Ace and Space Ace ’91. Python 3.9+ is required; native checks also need
+C/C++ compilers, zlib development headers and, for the i86 driver, an installed
+JDK. Host checks do not need video files, Android SDK or an Android emulator.
+Keep scratch output under ignored `local-tools/` and use one native worker.
 
-## Verification scope
+Use the ZIP names listed in the registry. Chip sizes and CRCs are validated;
+unknown revisions are rejected. Split ZIPs need their matching parent beside
+them. The source bundle contains complete calculated policies for every profile;
+[delivery.json](../../android/moves/strategies/delivery.json) separately selects
+which profiles enter the APK. This selection does not change calculation or
+verification. See [COST-FUTURE.md](COST-FUTURE.md) for publication details.
 
-The [ROM policy results](../../android/moves/README.md) summarize all calculated
-input/score ranges and identify which policies are packaged for each ROM.
+## Criteria and proof scope
 
-Fewest moves and Max score optimize the possibility of attaining their primary
-extreme in a surviving initial game. No probability estimates are needed. Only
-cardinal directions and the action button are allowed. Global continuation
-optimality after arbitrary mistakes/deaths is outside the current requested
-scope. Every decoded rule and ranked surviving alternative remains in the
-source audit, including branches not visited in any sampled play.
+Fewest inputs and Max score optimize the possibility of attaining their primary
+extreme in a surviving initial game. No probability estimates are needed.
+Global optimality after arbitrary mistakes/deaths is outside the current scope.
+Complete decoded inventories and ranked surviving alternatives define coverage;
+sampled routes do not. Required zero-score actions remain present. A relaxed
+graph bound needs physical attainment to establish an attainable optimum.
 
-Runtime policies store priorities and descriptor identities. The running ROM
-supplies its current timing windows and difficulty adjustments. A required
-zero-score action must be retained. Sampling cannot define table coverage, and
-a relaxed graph endpoint needs physical attainment before it proves an optimum.
+Runtime priorities use descriptor identities and timings from the running ROM,
+including current difficulty. Compact/European room models use independent DAG
+checks. Space Ace ’91 uses shortest-input potentials and a bounded score state
+for its life-preserving restart; it must not be forced into a DAG model.
 
+Current results and evidence are in [VALIDATION.md](../../android/VALIDATION.md).
 [WATCH-VERIFY.md](WATCH-VERIFY.md) distinguishes original-CPU physical replay,
-modeled input delivery and the Java/JNI host harness from Android runtime tests.
-Use one native worker for modest CPU use; each video-less machine uses little
-RAM. Current build, matrix and installed-APK results are maintained in
-[the validation guide](../../android/VALIDATION.md), with their source
-fingerprints and scope limitations.
-
-Optional tools for other ROMs, their tests, native helpers and timing notes are
-in [future_roms/](future_roms/README.md). They are not dependencies of the current
-generator, proof checks or runtime validation.
+modeled delivery and Java/JNI harnesses from Android runtime tests. Optional
+analysis that is not needed by current profiles remains in
+[future_roms/](future_roms/README.md).
 
 ## ROM rules and reusable analysis
 
@@ -65,9 +70,9 @@ generator, proof checks or runtime validation.
 * [Executable SAE rules](SAE-RULES.md)
 * [US selector allocation](US-DL1-ALLOCATION.md)
 * [DLE21 scheduler certificate](DLE-SCHEDULER.md)
-* [Current criteria, composition and reusable tools](COST-FUTURE.md)
+* [Composition, retention and publication](COST-FUTURE.md)
 
-The original CPU/player subset is from Jeff Nyman’s GPL-3.0-or-later
+The original CPU/player subset is from Jeff Nyman's GPL-3.0-or-later
 laser-vault, pinned at `1f12c84dfabf3c8e5d028c8804b2f96678c798fa`.
 Preserve its source notices and provenance in `vendor/`. Android additions
 retain their GPL-3.0-or-later notices.

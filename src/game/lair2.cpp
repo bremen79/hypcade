@@ -346,6 +346,9 @@ void ace91::set_version(int version)
 bool lair2::init()
 {
     cpu::init();
+#ifdef __ANDROID__
+    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem));
+#endif
     if (m_difficulty_requested) {
         if (m_difficulty < 0 || m_difficulty > 4) {
             LOGE << "DL2 -preset expects a difficulty level from 0 to 4";
@@ -386,6 +389,9 @@ bool lair2::init()
 #ifdef __ANDROID__
 void lair2::shutdown()
 {
+#ifdef __ANDROID__
+    arcade_prepare_rom_guidance(nullptr,nullptr,0);
+#endif
     if (m_android_scoreboard) {
         m_android_scoreboard->PreDeleteInstance();
         m_android_scoreboard = nullptr;
@@ -708,7 +714,8 @@ int lair2_irq_callback(int irqline)
 void lair2::do_irq(unsigned int which_irq)
 {
 #ifdef __ANDROID__
-    if (which_irq == 0 && arcade_guidance_enabled()) {
+    if (arcade_i86_observer)arcade_guidance_i86(g_ldp->get_status()==LDP_PLAYING,m_uCoinCount[0]>0);
+    if (which_irq == 0 && !arcade_i86_observer && arcade_guidance_enabled()) {
         if (arcade_watch_mode_enabled()) {
             const unsigned credits = unsigned(m_cpumem[0x1a156]) |
                 (unsigned(m_cpumem[0x1a157]) << 8);

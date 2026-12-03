@@ -14,10 +14,9 @@ import zipfile
 import zlib
 import move_arrays
 
-LAYOUTS = {
-    'lair_ita': dict(chips=(0x2ed85958,0x8479612b,0x6a66f6b4,0x0c0b3011),banks=(0xdf,0xef),per_player_difficulty=True),
-    'laireuro': dict(chips=(0x4d3a9eac,0x8479612b,0x6a66f6b4,0x36575106),banks=(0x16,0xf6),per_player_difficulty=False),
-}
+from rom_registry import layouts
+
+LAYOUTS = layouts('euro_dl')
 BASE = 0x2088
 RECORD_COUNT = 704
 # The ROM shifts its active-low input latch through these five target slots.

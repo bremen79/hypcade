@@ -1,0 +1,75 @@
+{
+  "scope": "Production Android renderer and actual APK ROM capability predicate checked for every published profile using ready-input fixtures on tiny GLES2/software host targets. Component rendering checks only; no full-game, Android emulator or installed-APK play.",
+  "regression_reproduced_before_fix": {
+    "game": "ace91",
+    "visual": true,
+    "controls": 9,
+    "renderer": "opengles2",
+    "symptom": "Calculated move label absent despite a ready move"
+  },
+  "checks": {
+    "ace91_us_labels": true,
+    "ace91_euro_labels": true,
+    "diagonal_and_button_labels": true,
+    "native_rom_text_retained": true,
+    "show_moves_off_hides_labels": true,
+    "dl2_native_prompt_without_duplicate": true,
+    "renderer_switches": true,
+    "all_published_profile_labels": true,
+    "production_capability_catalog": true,
+    "all_cardinal_and_button_labels": true,
+    "native_text_present_and_absent": true
+  },
+  "renderers": [
+    "opengles2",
+    "software"
+  ],
+  "test": "android/tests/test_crt_shader.py --native",
+  "sources": {
+    "src/video/video_android.cpp": "74522c71ab4d250ad400ac28c795a7adf3d41b119b5a8ca51b7b2602a12b872a",
+    "src/video/video_android.h": "ae677a585574c25cbdc884fa1c55eeba524aa09bb9ccd9dcc6d945defc3ae95a",
+    "android/tests/crt_frame_test.cpp": "1a387283ed0dfddc56bd8cb4e9772cc0af98837c094a172b537b8eaf8e60781d",
+    "android/tests/test_crt_shader.py": "a965076e068900d50b111c3bc8d3df93a42c96436f919570f33bf3af32671962",
+    "android/moves/strategies/delivery.json": "6aba21b26f6cc61e532b806f1e4783e1e172eecf67b51519753a3c4a4ceb5a8e",
+    "tools/offline-moves/rom_registry.py": "06d6b294a4f3caf4c21fed8b430203dab7424aca1036a6aa6248b4c64a9bc028",
+    "android/app/jni/arcade_guidance.cpp": "ab313c0351327a68ea37325606073ef4055e02a4ed564d3d4219081b3ce7f9c0",
+    "android/app/jni/arcade_move_catalog.h": "ba50f77ea58cb79dc3e5973e7ba0230b0f68e1e5cdbb4fee77d0aa3f61123d41",
+    "android/app/jni/arcade_moves.inc": "0de67884f130040f152224a1ce822f474de82e46901c0dc7df858da9a5a99d47",
+    "android/app/jni/arcade_euro_moves.inc": "81a26736eb162cca432803ff682d79815c7117cb5054fe5eae9d3acdaa2ef80f",
+    "android/app/jni/arcade_i86_moves.inc": "b96fdd5b5be31b96b2de22e435bdedc0b38c23f94670bc53ca8845d28941b468"
+  },
+  "media": {
+    "scope": "ROM/media frame-layout requirement, independent of strategy calculation",
+    "original_ntsc_video_rom": "ace",
+    "space_ace_91_expected_layout": "Space Ace 1991, 29.97 fps",
+    "existing_spaceace91_option": "Original Space Ace ROM to 1991 video; not the reverse",
+    "reference": "src/ldp-out/framemod.cpp"
+  },
+  "profiles_checked": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle21",
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
+  "affected_by_fixed_native_text_guard": [
+    "ace91",
+    "ace91_euro"
+  ],
+  "other_profiles_affected_by_that_guard": []
+}

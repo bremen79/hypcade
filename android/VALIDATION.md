@@ -8,14 +8,15 @@ checksums are under `android/artifacts/`.
 
 ## ROM policies and optimality
 
-The source bundle in `moves/strategies/` contains policies for eleven supported
-DL1/Space Ace ROM profiles, complete decoded inventories and independent Bellman
-certificates. It does not contain game ROM payloads. The generator is
+The source bundle in `moves/strategies/` contains policies for twenty calculated
+DL1/Space Ace ROM profiles, complete decoded inventories and independent graph
+certificates. All revisions use one registry and source layout; explicit APK
+publication is selected in `moves/strategies/delivery.json`. It does not contain game ROM payloads. The generator is
 `tools/offline-moves/cost_runtime.py`; optional analysis tools for additional
 ROMs are isolated in `tools/offline-moves/future_roms/`.
 
 The calculated objectives are one-life, death-free play with cardinal directions
-or button presses only:
+or button presses, with diagonals required for Space Ace ’91:
 
 - Fewest moves: the policy can attain the minimum number of accepted commands
   with non-zero possibility.
@@ -37,9 +38,27 @@ their original-CPU replay checks. Space Ace move counts use
 accepted commands, which can differ from attempted input pulses. European and
 Italian policies are optimal conditional on the ROM-created room queue.
 
+The [ROM rule certificates](moves/verification/rom-policy-certificates.json)
+cover F2, N1, X, Space Ace A/A2, European Space Ace, European DL D2 and
+both Space Ace ’91 revisions. Their [physical results](moves/verification/rom-policy-plays.json)
+contain 141 original-machine plays with independent replays. Space Ace ’91
+cardinal-only failure is checked at the mandatory mirrored diagonal records;
+with diagonals, all three operator settings attain both objectives. Its
+life-preserving restart is modeled with bounded score, rather than assumed
+acyclic. These checks are host-only. They establish model attainment rather than
+installed-APK timing for the new adapters.
+
+The [common-registry check](moves/verification/registry-verification.json)
+records ROM reconstruction and independent certificates for all calculated
+profiles, unchanged complete policy semantics, the host unit suite and
+representative original-machine plays/replays through the shared bundle.
+The [current APK report](moves/verification/release-apks.json) records the
+complete publication selection and ARM package checks. No Android emulator
+was launched for the current rebuild.
+
 The [readable ROM policy results](moves/README.md) summarize the
 [one-life min/max dataset](moves/verification/one-life-ranges.json), covering
-102 ROM/skill/operator/objective combinations. Some US non-primary endpoints
+218 ROM/skill/operator/objective combinations. Some US non-primary endpoints
 remain unestablished; certified endpoints are identified in the data rather
 than treating every support limit as attained. The
 [E/F range refinement](moves/verification/late-attained-ranges.json) combines
@@ -57,12 +76,12 @@ change the APK policies or their runtime validation. Italian
 pool-wide enclosures do not prove joint RNG attainment. These qualifications
 are part of the reported scope, not guarantees about every random sequence.
 
-The build gate checks every ranked alternative, both native includes and the
+The build gate checks every ranked alternative, all three native includes and the
 independent Bellman certificates. With supplied ROMs it also reconstructs the
 inventories and contextual transition/reward graphs. Coverage comes from the
 complete decoded rules, including retry states and necessary zero-score
-transitions, rather than a collection of successful sampled routes. No diagonal
-input is selected. Runtime timing is derived from the loaded ROM descriptors;
+transitions, rather than a collection of successful sampled routes. Diagonal
+inputs are selected only for the Space Ace ’91 profiles. Runtime timing is derived from the loaded ROM descriptors;
 there are no calibrated replay timing arrays in the packaged policies.
 
 Shared rule pools retain revision guards. European/Italian rules keep full
@@ -144,37 +163,39 @@ latency or physical-control fidelity.
 
 ## Build, packaging and size
 
-All four signed release variants assembled successfully: ARMv7 arcade, ARM64
-mobile, x86 arcade emulator and x86_64 mobile emulator. Package inspection
-verified the existing release certificate, v0.2.1/code 42, minimum API 25,
-target API 36, one ABI per flavor and the exact current native rule/index
-arrays. ARM flavor checks also verified fixed arcade landscape and absence of
-touch-control code, with mobile controls and orientation policy retained.
-Hashes and measurements are in [the APK report](moves/verification/release-apks.json).
+Both signed ARM release variants assembled successfully: ARMv7 arcade and ARM64
+mobile. They package every calculated profile in the common source bundle.
+Package inspection verifies the existing release certificate, v0.2.1/code 42,
+minimum API 25, target API 36, one ABI per flavor and every retained native rule
+and ranking array, including Space Ace ’91. Arcade/mobile controls and orientation
+checks pass. Emulator APK variants have not been rebuilt with this policy set.
 
-Native rule/index payload is 100,462 bytes: a reduction of 6,034 bytes from the
-106,496-byte two-policy package, 166,338 bytes against the live-ROM baseline and
-352,418 bytes against the calibrated-table baseline. These counts include C
-structure padding but exclude catalogs, selector code, linking and APK
-compression. The current APK measurements are:
+Unique native rule/index arrays occupy 212,030 bytes, compared with 100,462 bytes
+for the saved eleven-profile APKs: an increase of 111,568 bytes (about 109 KiB).
+These counts include C structure padding and alias sharing, and exclude profile
+catalogs and executable code. APK changes below also include runtime adapters
+and launcher integration, linking and ZIP compression. Measurements and hashes
+are in [the APK report](moves/verification/release-apks.json).
 
-| Flavor | APK bytes | Change from saved two-policy APK |
+| Flavor | APK bytes | Increase from saved APK |
 | --- | ---: | ---: |
-| ARMv7 arcade | 5,993,385 | −56 |
-| ARM64 mobile | 6,308,471 | −164 |
-| x86 arcade | 6,749,201 | +84 |
-| x86_64 mobile | 6,761,162 | −120 |
+| ARMv7 arcade | 6,016,805 | +23,420 (0.39%) |
+| ARM64 mobile | 6,332,055 | +23,584 (0.37%) |
 
-APK compression and the UI changes largely offset the raw table saving; native
-payload reduction is not an equivalent APK reduction. Both ARM release lint
-checks passed with zero errors and 42 arcade / 37 mobile warnings. Native
-compiler and Gradle deprecation warnings also remain.
+The 232-test offline suite, native guidance, launcher/control, Watch controller,
+ROM/bundle and APK content checks pass. The new production selectors also pass
+six original-machine games with independent physical replays: both objectives
+for each Space Ace ’91 revision at operator level 1, and European Space Ace
+Cadet at level 0. Both Space Ace ’91 paths reproduce the reference accepted
+counts and scores; European Space Ace reproduces its corresponding objective
+values. These tests use the APK selector and read-only record observations,
+with original CPU/player execution and modeled input delivery. They do not
+establish the new adapters’ Java/JNI or installed-APK timing. No Android emulator
+or installed-APK play was run for this rebuild. Release build/lint tasks pass;
+native compiler and Gradle deprecation warnings remain.
 
-The 221-test offline unit suite, launcher/control tests, native guidance checks
-and full ROM/bundle checks pass. Package checks verify all four final APKs,
-including absence of the eight discarded Fewest index arrays. The test planner
-has regression coverage for deduplicating effective policies. Documentation
-changes do not change the tested native libraries.
+Identical rule and index arrays are shared across revisions. The test planner
+avoids repeating an identical effective policy as Max score and Fewest moves.
 
 ## Component regression coverage
 
@@ -197,6 +218,18 @@ Calculated DL1/Space Ace text and optional audio use the same native ready
 event. The audio callback polls every 16 ms; actual output latency remains
 device-dependent. DL2 displays native ROM text and bypasses both prompt gates
 when moves are enabled, without a duplicate calculated prompt.
+
+The [move-text regression](moves/verification/ace91-text.json) exercises all
+published profiles through the production APK capability predicate and renderer
+on GLES2 and software, using injected ready-input fixtures. Every calculated
+profile displays cardinal/action labels with guidance On; both Space Ace ’91
+revisions also display diagonal labels. Off hides the calculated labels, and
+native ROM text can coexist with them. DL2 retains native prompts without a
+duplicate label. The fixed native-text exclusion affected only the two ’91
+profiles; the other calculated profiles did not use that exclusion path. The
+missing-label failure was reproduced before the fix. These are small host
+pixel checks, not full-game or Android emulator runs.
+Media-layout requirements are documented in the [setup guide](README.md#video-sound-and-moves).
 
 CRT filtering applies to video, ROM text and calculated moves together. Added
 score/lives, FPS, subtitles and bezels are drawn afterward without filtering.

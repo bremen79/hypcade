@@ -27,7 +27,8 @@ def recoveries(kernel, game, roots):
     for player in range(2):
         base = 0xa002 + player * 128
         head_at, end_at = 0x13a + 2 * player, 0x13e + 2 * player
-        count = 36 if game == 'laireuro' else 17
+        fixed = not euro_tables.LAYOUTS[game]['per_player_difficulty']
+        count = 36 if fixed else 17
         for head in range(count):
             for end in range(count):
                 ram = bytearray(1024)
@@ -43,12 +44,12 @@ def recoveries(kernel, game, roots):
                 ram[0x152] = player
                 out, _ = kernel.call(ram, 0x109e, stop=0x111f)
                 expected = queue[:]
-                if game == 'laireuro':
+                if fixed:
                     expected[head], expected[end] = expected[end], expected[head]
                 actual = [word(out, base - 0xa000 + 2 * i) for i in range(count)]
                 if actual != expected:
                     raise ValueError('Recovery changed the queue beyond its specified swap')
-                modulus = count if game == 'laireuro' else 128
+                modulus = count if fixed else 128
                 if word(out, head_at) != base + 2 * ((head + 1) % modulus):
                     raise ValueError('Unexpected recovery head')
                 if word(out, end_at) != base + 2 * ((end + 1) % modulus):
@@ -81,7 +82,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
-    for game in ('laireuro', 'lair_ita'):
+    for game in euro_tables.LAYOUTS:
         rom = euro_tables.load(args.roms / (game + '.zip'), game)
         model = euro_optimality.Model(rom, game)
         model.verify_room_boundaries()

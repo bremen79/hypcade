@@ -1,0 +1,1 @@
+{"kind":"ArcadeI86Policy","proofs":{"1":"ace91-d1-proof.json","2":"ace91-d2-proof.json","3":"ace91-d3-proof.json"},"no_diagonals":false,"retention":{"objectives":["highest-score","shortest"],"contract":"Bounded score policy and separate shortest-input policy"}}

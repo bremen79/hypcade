@@ -12,14 +12,16 @@ public final class ArcadeSetupTest {
         check(!emptyControls.canPlay(false, false), "Mobile requires some input");
         check(!emptyControls.canPlay(true, true), "Arcade requires controller even if touch requested");
         check(!emptyControls.canPlay(true, false), "Arcade blocks missing controller");
-        for (String game : new String[]{"ace", "dle21", "sae", "lair2", "lair_a", "lair_b", "lair_c", "lair_d", "lair_e", "lair_f", "lair_ita", "laireuro"}) {
+        for (String game : new String[]{"ace", "dle21", "sae", "lair2", "lair_a", "lair_b", "lair_c", "lair_d", "lair_e", "lair_f", "lair_ita", "laireuro", "lair", "lair_n1", "lair_x", "lair_d2", "ace_a", "ace_a2", "aceeuro", "ace91", "ace91_euro"}) {
             GuidanceSupport support = GuidanceSupport.forArguments(new String[]{game, "vldp"});
             check(support.visual && support.cue == !game.equals("lair2"), "Supported ROM guidance");
             check(!GuidanceSupport.forArguments(new String[]{game,"-VERSION",game.equals("lair_ita") ? "3" : "2"}).visual, "Unsupported revision");
             check(!GuidanceSupport.forArguments(new String[]{game,"-version"}).visual, "Missing revision");
         }
         check(!GuidanceSupport.forArguments(new String[]{"ace","-version","1","-version","2"}).cue, "Repeated revision cannot bypass guard");
-        check(!GuidanceSupport.forArguments(new String[]{"lair"}).visual, "No table for original lair");
+        for(String[] revision:new String[][]{{"lair_n1","5"},{"lair_x","6"},{"lair_d2","3"},{"ace91","0"},{"ace91_euro","1"}})
+            check(GuidanceSupport.forArguments(new String[]{revision[0],"-version",revision[1]}).visual,"Canonical revision guard");
+        check(GuidanceSupport.forArguments(new String[]{"lair"}).visual, "F2 guidance is published");
         GuidanceSupport singeSupport = GuidanceSupport.forArguments(new String[]{"singe","-script","SAe.singe"});
         check(singeSupport.scriptControlled && !singeSupport.visual && !singeSupport.cue, "Lua owns moves and cues");
         check(!GuidanceSupport.forArguments(null).visual, "Smoke test has no guidance");

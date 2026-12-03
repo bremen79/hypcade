@@ -10,8 +10,9 @@ cannot be substituted merely because both enable the same logical gate.
 import rom_tables
 
 
-def entry_pc(rom):
-    at=rom.find(bytes.fromhex('3a54a0856f2255a0'))
+def entry_pc(rom,game=None):
+    end=rom_tables.LAYOUTS[game]['code_end'] if game else min(len(rom),0x4000)
+    at=rom.rfind(bytes.fromhex('3a54a0856f2255a0'),0,end)
     if at<15 or rom[at-15:at-12]!=bytes.fromhex('d93e30'):
         raise ValueError('Unknown complete US group selector')
     return at-15
@@ -25,7 +26,7 @@ def descriptor_base(rom):
 
 def memory(rom,game,group,mask,used,raw_hard,hard):
     ram=bytearray(1024)
-    ram[0x10]=(2 if game in ('lair_e','lair_f') else 0)|(4 if raw_hard else 0)
+    ram[0x10]=(2 if not rom_tables.LAYOUTS[game]['optional_rooms'] else 0)|(4 if raw_hard else 0)
     ram[0x11]=8
     ram[0x35]=16 if hard else 0
     ram[0x60+group]=mask
@@ -39,11 +40,11 @@ def memory(rom,game,group,mask,used,raw_hard,hard):
 def decode(rom,game,group,mask,used,out,raw_hard,hard):
     at=descriptor_base(rom)+4*group
     pointer=rom_tables.word(rom,at)
-    offset=42 if game in ('lair_e','lair_f') else 40
+    offset=rom_tables.LAYOUTS[game]['harder_offset']
     roots=[(v&127)+(offset if raw_hard or hard else 0) for v in rom[pointer:pointer+3]]
     root=out[14]&127
     next_mask=out[0x60+group]&7
-    next_used=sum(bool(out[0x70+i])<<i for i in range(5)) if game not in ('lair_e','lair_f') else 0
+    next_used=sum(bool(out[0x70+i])<<i for i in range(5)) if rom_tables.LAYOUTS[game]['optional_rooms'] else 0
     if next_used!=used:
         changed=next_used^used
         if changed&(changed-1) or used&changed or next_mask!=mask:
@@ -62,8 +63,8 @@ def decode(rom,game,group,mask,used,out,raw_hard,hard):
 
 def extract(rom,game,kernel,raw_hard,hard,*,all_groups=True):
     table={};cases=0
-    used_values=range(32) if game not in ('lair_e','lair_f') else (0,)
-    pc=entry_pc(rom)
+    used_values=range(32) if rom_tables.LAYOUTS[game]['optional_rooms'] else (0,)
+    pc=entry_pc(rom,game)
     for used in used_values:
         for mask in range(7):
             phases=[]

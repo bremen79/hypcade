@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 import rom_tables
 CHIPS = {game: [(f'{layout["prefix"]}_u{i+1}.bin', crc)
                 for i, crc in enumerate(layout['crc'])]
-         for game, layout in rom_tables.LAYOUTS.items()}
+         for game, layout in rom_tables.LAYOUTS.items() if layout['hardware']=='cine'}
 
 SOURCES = ['../../board_adapter.c', 'cpu/z80.c', 'audio/ay8910.c',
            'ldp/ldp.c', 'ldp/ldv1000.c', 'util/roms.c', 'util/zip.c']
@@ -67,6 +67,7 @@ def ensure_native_catalog():
     lines=['// Generated from rom_tables.LAYOUTS; keep ROM pin data consistent.',
            'static const OfflineRom offline_roms[] = {']
     for game, layout in rom_tables.LAYOUTS.items():
+        if layout['hardware']!='cine':continue
         names=', '.join('"'+name+'"' for name, _ in CHIPS[game])
         crcs=', '.join('0x%08xU'%crc for _, crc in CHIPS[game])
         defaults=layout.get('dips', [0x3d,0xfe] if game=='ace' else [0x66,0x98] if game=='sae' else [0x22,0xd8])

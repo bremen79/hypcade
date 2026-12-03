@@ -35,7 +35,7 @@ SDL_Texture *game_target(SDL_Renderer *renderer, const SDL_Rect &output,
 void present_game(SDL_Renderer *renderer, SDL_Texture *target);
 
 bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
-               const char *game, bool native_prompts);
+               const char *game, bool has_native_text);
 // Caller holds mutex(), including while reading the shared text coordinates.
 void queue_text(unsigned slot, const char *text, int x, int y);
 bool has_rom_text();

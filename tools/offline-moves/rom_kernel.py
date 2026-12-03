@@ -34,17 +34,21 @@ class Kernel:
         self.native.rom_call.argtypes = [ctypes.POINTER(Byte)] + [ctypes.c_uint] * 8 + [ctypes.POINTER(ctypes.c_uint16)]
         self.native.rom_call.restype = ctypes.c_uint
         self.native.rom_inputs.argtypes = [ctypes.c_uint]
+        self.native.rom_alternate_de.argtypes = [ctypes.c_uint]
         self.native.rom_access.argtypes = [ctypes.POINTER(Byte), ctypes.POINTER(Byte)]
         self.native.rom_observations.argtypes = [ctypes.POINTER(ctypes.c_uint16)]
         self.native.rom_observations.restype = ctypes.c_uint
         self.native.rom_init((Byte * len(rom)).from_buffer_copy(rom), len(rom))
 
-    def call(self, ram, pc, *, stop=0xdead, de=0xa030, hl=0, bc=0, iy=0xa200, ix=0, refresh=0, input_port=None):
+    def call(self, ram, pc, *, stop=0xdead, de=0xa030, hl=0, bc=0, iy=0xa200, ix=0, refresh=0, input_port=None, alternate_de=0xa030):
         if len(ram) != 1024:
             raise ValueError('Expected the complete 1 KiB board RAM')
         if input_port is not None and (type(input_port) is not int or not 0 <= input_port <= 255):
             raise ValueError('Input port must be an unsigned byte')
+        if type(alternate_de) is not int or not 0 <= alternate_de <= 65535:
+            raise ValueError('Alternate DE must be an unsigned 16-bit value')
         self.native.rom_inputs(256 if input_port is None else input_port)
+        self.native.rom_alternate_de(alternate_de)
         data, result = RAM(*ram), (ctypes.c_uint16 * 6)()
         n = self.native.rom_call(data, pc, stop, de, hl, bc, iy, ix, refresh, result)
         if not n:
