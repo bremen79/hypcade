@@ -425,8 +425,13 @@ python3 tests/test_launcher_logic.py
 ./gradlew :app:lintDebug
 ```
 
-GitHub Actions builds through `ci-gradle.sh`. Maven HTTP 429 failures get up to
-four attempts, with 15, 30 and 60 seconds between attempts. Other errors fail
+GitHub Actions builds through `ci-gradle.sh`, enabling `-PhypcadeCentralMirror=true`
+to prefer [Google's Maven Central mirror](https://docs.cloud.google.com/docs/buildpacks/java#mirror_repositories_in_gradle)
+for plugin and application dependencies. Google Maven stays first for Android
+artifacts; Maven Central and the plugin portal remain available. Local builds
+keep their existing repository order unless the same property is supplied.
+Dependency versions are unchanged. Maven HTTP 429 failures get up to four
+attempts, with 15, 30 and 60 seconds between attempts. Other errors fail
 immediately. Full plain-text stack traces from every attempt are retained in
 the `android-gradle-logs` workflow artifact, including on failed builds.
 

@@ -57,6 +57,7 @@ sys.exit(status)
         self.assertEqual(code, 0)
         self.assertEqual(delays, ['15', '30'])
         self.assertEqual(calls, [['--no-daemon', '--console=plain', '--stacktrace',
+                                 '-PhypcadeCentralMirror=true',
                                  ':app:assembleDebug', ':app:lintDebug']] * 3)
         self.assertEqual(len(logs), 3)
         self.assertIn('Received status code 429', logs[0])

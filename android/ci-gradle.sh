@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Retry Maven throttling without masking compiler, test or lint failures.
+# Prefer Google's Central mirror; retry throttling without masking build errors.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
@@ -11,7 +11,7 @@ delay=15
 for attempt in 1 2 3 4; do
     log_file="$log_dir/attempt-$attempt.log"
     set +e
-    ./gradlew --no-daemon --console=plain --stacktrace "$@" 2>&1 | tee "$log_file"
+    ./gradlew --no-daemon --console=plain --stacktrace -PhypcadeCentralMirror=true "$@" 2>&1 | tee "$log_file"
     result=${PIPESTATUS[0]}
     set -e
     if (( result == 0 )); then

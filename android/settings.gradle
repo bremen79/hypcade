@@ -2,6 +2,10 @@
 pluginManagement {
     repositories {
         google()
+        if (providers.gradleProperty('hypcadeCentralMirror').orNull == 'true') {
+            // Google-hosted mirror documented at docs.cloud.google.com/docs/buildpacks/java.
+            maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -11,6 +15,9 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        if (providers.gradleProperty('hypcadeCentralMirror').orNull == 'true') {
+            maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        }
         mavenCentral()
     }
 }
