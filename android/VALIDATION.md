@@ -132,8 +132,8 @@ Their Watch controls remain disabled. Inventory and rendering checks establish
 the displays separately; full-game and Android validation for these six ROMs
 remain unverified.
 
-These are lightweight host checks. Android emulator/installed-APK validation
-and APK builds have not been run for this change. Other reports in the DL2
+These are lightweight host checks. Signed ARM APK assembly and packaging checks pass as described below. Android
+emulator/installed-APK validation has not been run for this change. Other reports in the DL2
 verification directory do not certify this integration's Android behavior.
 
 ## Watch Mode matrices
@@ -204,7 +204,8 @@ latency or physical-control fidelity.
 ## Build, packaging and size
 
 Both signed ARM release variants assembled successfully: ARMv7 arcade and ARM64
-mobile. They package every calculated profile in the common source bundle.
+mobile. They package every calculated profile in the common source bundle and runtime
+DL2 guidance for all nine upstream-supported revisions.
 Package inspection verifies the existing release certificate, v0.2.1/code 42,
 minimum API 25, target API 36, one ABI per flavor and every retained native rule
 and ranking array, including Space Ace ’91. Arcade/mobile controls and orientation
@@ -219,8 +220,8 @@ are in [the APK report](moves/verification/release-apks.json).
 
 | Flavor | APK bytes | Increase from saved APK |
 | --- | ---: | ---: |
-| ARMv7 arcade | 6,016,805 | +23,420 (0.39%) |
-| ARM64 mobile | 6,332,055 | +23,584 (0.37%) |
+| ARMv7 arcade | 6,021,309 | +27,924 (0.47%) |
+| ARM64 mobile | 6,337,695 | +29,224 (0.46%) |
 
 The 232-test offline suite, native guidance, launcher/control, Watch controller,
 ROM/bundle and APK content checks pass. The new production selectors also pass
@@ -231,13 +232,19 @@ counts and scores; European Space Ace reproduces its corresponding objective
 values. These tests use the APK selector and read-only record observations,
 with original CPU/player execution and modeled input delivery. They do not
 establish the new adapters’ Java/JNI or installed-APK timing. No Android emulator
-or installed-APK play was run for this rebuild. Release build/lint tasks pass;
+or installed-APK play was run for this rebuild. Signed release assembly and vital lint pass;
 native compiler and Gradle deprecation warnings remain.
 
 Identical rule and index arrays are shared across revisions. The test planner
 avoids repeating an identical effective policy as Max score and Fewest moves.
 
 ## Component regression coverage
+
+Launcher host checks cover readable labels for every selectable ROM, imported
+revision labels, removal/restoration of `-version`, quoted argument preservation,
+and persistence of discovery defaults across profile copies and rescans. The
+changed model and launcher Activity compile against the Android SDK. No Android
+runtime session was run for this menu change.
 
 The following host checks provide component coverage beyond the full-play
 matrices. They do not constitute installed-APK or physical-device validation

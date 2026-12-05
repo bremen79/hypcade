@@ -1,5 +1,5 @@
 {
-  "scope": "Current signed ARM release APKs, all calculated ROM policies published. Host-only adapter/replay checks; new installed-APK and Android-emulator checks have not been run.",
+  "scope": "Current signed ARM release APK packaging, including readable ROM names and saved discovery defaults. Twenty calculated profiles and runtime DL2 guidance for all nine upstream-supported revisions are preserved. No Android emulator or installed-APK play for this build.",
   "profiles": [
     "ace",
     "ace91",
@@ -27,16 +27,16 @@
       "flavor": "arcade",
       "abi": "armeabi-v7a",
       "filename": "hypcade-arcade-armeabi-v7a-release.apk",
-      "apk_bytes": 6016805,
-      "sha256": "65ee70a6141a28be53adccf0817bcd4dd553aa689a0b958fca2bf64d1013e3fc",
+      "apk_bytes": 6021309,
+      "sha256": "b8412eff02f45523017ef2929f29f60d0bae8645cf1d826fc5dcf152729fcb1f",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
       "baseline_apk_bytes": 5993385,
       "baseline_apk_sha256": "cc3df77542854e9a6d4e6560896c0d9bf2c07c02dbb45f14064db546f9c24b54",
-      "apk_increase_bytes": 23420,
-      "apk_increase_percent": 0.3907641508096009,
-      "libmain_bytes": 2780224,
+      "apk_increase_bytes": 27924,
+      "apk_increase_percent": 0.46591366982097765,
+      "libmain_bytes": 2782016,
       "baseline_libmain_bytes": 2664768,
-      "libmain_compressed_bytes": 1496236,
+      "libmain_compressed_bytes": 1497256,
       "baseline_libmain_compressed_bytes": 1472997,
       "profiles": [
         "ace",
@@ -64,22 +64,37 @@
       "package_version": "v0.2.1",
       "version_code": 42,
       "min_api": 25,
-      "target_api": 36
+      "target_api": 36,
+      "immutable_arrays_verified": 25,
+      "dl2_layouts": [
+        "lair2",
+        "lair2_211",
+        "lair2_300",
+        "lair2_314",
+        "lair2_315",
+        "lair2_316_euro",
+        "lair2_318",
+        "lair2_319_euro",
+        "lair2_319_span"
+      ],
+      "all_dl2_aliases_present_in_dex": true,
+      "prior_twenty_profile_apk_bytes": 6016805,
+      "increase_from_prior_twenty_profile_apk_bytes": 4504
     },
     {
       "flavor": "mobile",
       "abi": "arm64-v8a",
       "filename": "hypcade-mobile-arm64-v8a-release.apk",
-      "apk_bytes": 6332055,
-      "sha256": "6a439cd9afe2a486038c6b75df74636018e673aeb377cb30041e089449563b53",
+      "apk_bytes": 6337695,
+      "sha256": "b0f56bb7b16b9229984fe1057fb0f7302ec8cbec2e43eaf3804d047000119d1f",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
       "baseline_apk_bytes": 6308471,
       "baseline_apk_sha256": "77ad71e559e1dd6876a5905f920087f89c31666bb8a443d3f59e34392ef4edc3",
-      "apk_increase_bytes": 23584,
-      "apk_increase_percent": 0.3738465311166525,
-      "libmain_bytes": 3926312,
+      "apk_increase_bytes": 29224,
+      "apk_increase_percent": 0.4632501282798954,
+      "libmain_bytes": 3929128,
       "baseline_libmain_bytes": 3806120,
-      "libmain_compressed_bytes": 1674203,
+      "libmain_compressed_bytes": 1675836,
       "baseline_libmain_compressed_bytes": 1650818,
       "profiles": [
         "ace",
@@ -107,7 +122,22 @@
       "package_version": "v0.2.1",
       "version_code": 42,
       "min_api": 25,
-      "target_api": 36
+      "target_api": 36,
+      "immutable_arrays_verified": 25,
+      "dl2_layouts": [
+        "lair2",
+        "lair2_211",
+        "lair2_300",
+        "lair2_314",
+        "lair2_315",
+        "lair2_316_euro",
+        "lair2_318",
+        "lair2_319_euro",
+        "lair2_319_span"
+      ],
+      "all_dl2_aliases_present_in_dex": true,
+      "prior_twenty_profile_apk_bytes": 6332055,
+      "increase_from_prior_twenty_profile_apk_bytes": 5640
     }
   ],
   "raw_rule_index_payload": {
@@ -127,7 +157,10 @@
     "all_packaged_policy_arrays": true,
     "rom_reconstruction": true,
     "calculated_move_rendering_gles2_and_software": true,
-    "all_published_profiles_rendered_gles2_and_software": true
+    "all_published_profiles_rendered_gles2_and_software": true,
+    "release_vital_lint": true,
+    "lossless_wav_packaging": true,
+    "all_nine_dl2_layouts": true
   },
   "production_adapter_replays": [
     {
@@ -316,24 +349,42 @@
     }
   ],
   "sources": {
-    "android/app/jni/arcade_guidance.cpp": "ab313c0351327a68ea37325606073ef4055e02a4ed564d3d4219081b3ce7f9c0",
-    "android/app/jni/arcade_guidance.h": "6f647d733b6962d2cf42c889d15e80e679dea091aff88c1ffc85b72e1e3e3235",
+    "android/app/jni/arcade_guidance.cpp": "f72e8338e0bd041c8ea82d393f8468737410822dadfd4b9405859acff268ab1c",
+    "android/app/jni/arcade_guidance.h": "c9589d1b19e7567a9128e4aac0245ce5f74b118323f4fd51522b705b5be24819",
     "android/app/jni/arcade_i86_policy.h": "14cada7d28a9996c75b8e581c5282f34374d7af0fe6b43df3e4c70be66dafa32",
     "android/app/jni/arcade_i86_moves.inc": "b96fdd5b5be31b96b2de22e435bdedc0b38c23f94670bc53ca8845d28941b468",
     "android/app/jni/arcade_moves.inc": "0de67884f130040f152224a1ce822f474de82e46901c0dc7df858da9a5a99d47",
     "android/app/jni/arcade_euro_moves.inc": "81a26736eb162cca432803ff682d79815c7117cb5054fe5eae9d3acdaa2ef80f",
     "src/cpu/x86/i86.cpp": "5ba097f3a4d9e668c0a40e9fcbcf0c4253da52c9b404b04c6dd46c959938411e",
     "src/cpu/m80.cpp": "d33003bba60195b3cacbbb55b6b74491e4ef6ec95b890615456dc7430f464d80",
-    "src/game/lair2.cpp": "aa1922ccb2e5c325b6244199f1fd0dbab309c743e6dad1912a03d5d98f37e43d",
+    "src/game/lair2.cpp": "710643f911a2ee0e287923424381348ba8757262321c836ea75437edadfa0bf1",
     "src/game/laireuro.cpp": "dcae756a6808254ce8791892dc76d0cd0d318f831867e640d6b7cece17f4f60b",
     "android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java": "31a7e17e3a6d28b011abc85ead4457e3d6c706781a1993f7e9603543e440d51e",
-    "android/app/src/main/java/org/hypseus/android/GuidanceSupport.java": "f8faab9a0c6b94809b2e2f335fe2be11e38dc77feac23c5b03bd4874d708256b",
-    "android/app/src/main/java/org/hypseus/android/LaunchConfig.java": "bcc279bcdfa0984ef67671ff5161a8050ed1d6a0483805a6eab52a7262afc41a",
-    "src/video/video_android.cpp": "74522c71ab4d250ad400ac28c795a7adf3d41b119b5a8ca51b7b2602a12b872a",
+    "android/app/src/main/java/org/hypseus/android/GuidanceSupport.java": "6266b7f0c88f20b9303ff64d7cb72aa6295d7711277b136b76714be27b766eca",
+    "android/app/src/main/java/org/hypseus/android/LaunchConfig.java": "929a085b1bdd7a2218763149c6ba9dde64a1d975c9d517dccfab894db9f32431",
+    "src/video/video_android.cpp": "be04ebb9d38425f37466999a52ab4b19d273a9d4995b3b13f73331b3ba1879be",
     "src/video/video_android.h": "ae677a585574c25cbdc884fa1c55eeba524aa09bb9ccd9dcc6d945defc3ae95a",
-    "android/tests/crt_frame_test.cpp": "1a387283ed0dfddc56bd8cb4e9772cc0af98837c094a172b537b8eaf8e60781d",
-    "android/tests/test_crt_shader.py": "a965076e068900d50b111c3bc8d3df93a42c96436f919570f33bf3af32671962"
+    "android/tests/crt_frame_test.cpp": "709b67e10b7445d381692247005452580cc53818258a929a8917f72daab915e7",
+    "android/tests/test_crt_shader.py": "7232f34a3f9f9ebd76b96bc90d9900f07d56591ea354dc3dca19b4150af87ed4",
+    "src/ldp-in/vp932.cpp": "e6b135775f3ea30c43c5ccc2ecbc7a67f94dce02c490133ffd05dd69ae342b12",
+    "android/app/src/main/java/org/hypseus/android/GameScanner.java": "9fb5ac790f1196e397691f5caf905a4a100901a5b08bf568817856bc8f92bf87",
+    "android/app/src/main/java/org/hypseus/android/LauncherActivity.java": "6fac9bf9b38ba4b99795dc20834c920713cda7961aee40bf3e328d28df229b9a",
+    "android/app/src/main/java/org/hypseus/android/HypseusActivity.java": "53e4dfdbc96a79b1379a45ef8fc39577e732403b55e75cf91bca911d35167f98",
+    "android/app/src/main/java/org/hypseus/android/RomCatalog.java": "2a9410d0fe07d783c39afe7501882e4ee1813c2918a46043b4c7c9c7bff36176",
+    "android/tests/LauncherLogicTest.java": "33f518bcab5aabccfcd3274f1607c9c5b549919af2d4168ec53d7878c17e9005"
   },
   "bundle_manifest_sha256": "e5762276c521f077544eb1b2366d1b87abc88299d05590e652f840e9cc6246da",
-  "move_text_check": "ace91-text.json"
+  "move_text_check": "ace91-text.json",
+  "source_commit": "3fc800b65394e2137196f99ac8355d3328b6b91e",
+  "performed_for_this_build": [
+    "signed ARM release assembly",
+    "release vital lint",
+    "release certificate",
+    "ABI and manifest/flavor separation",
+    "unchanged native library hashes against the preceding signed ARM APKs",
+    "ROM menu labels and saved default keys in DEX",
+    "nine DL2 Java aliases",
+    "49 WAV assets and ZIP integrity"
+  ],
+  "retained_host_evidence_scope": "ROM proofs, native policy-array inspections and production_adapter_replays are retained evidence; native libraries match the preceding verified packages. Launcher host tests and Android Java compilation passed for the ROM menu change."
 }

@@ -46,6 +46,8 @@ public final class LaunchConfig {
     public final String id;
     public final String name;
     public final String game;
+    public final String defaultGame;
+    public final String defaultVersion;
     public final String framefile;
     public final String script;
     public final String extraArguments;
@@ -87,6 +89,15 @@ public final class LaunchConfig {
 
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments, int moveMode, boolean timingCue, int scoreLayout, int difficulty, int skill) {
+        this(id, name, game, framefile, script, extraArguments, moveMode, timingCue,
+                scoreLayout, difficulty, skill, game, RomCatalog.version(splitArguments(clean(extraArguments))));
+    }
+
+    public LaunchConfig(String id, String name, String game, String framefile, String script,
+                        String extraArguments, int moveMode, boolean timingCue, int scoreLayout,
+                        int difficulty, int skill, String defaultGame, String defaultVersion) {
+        this.defaultGame = clean(defaultGame).toLowerCase(Locale.ROOT);
+        this.defaultVersion = clean(defaultVersion);
         this.id = clean(id);
         this.name = clean(name);
         this.game = clean(game).toLowerCase(Locale.ROOT);
@@ -107,7 +118,20 @@ public final class LaunchConfig {
 
     public LaunchConfig withId(String newId) {
         return new LaunchConfig(newId, name, game, framefile, script,
-                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill);
+                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill, defaultGame, defaultVersion);
+    }
+
+    LaunchConfig withDefault(String detected, String version) {
+        return new LaunchConfig(id, name, game, framefile, script, extraArguments,
+                moveMode, timingCue, scoreLayout, difficulty, skill, detected, version);
+    }
+
+    LaunchConfig discoverDefault(File root) throws IOException {
+        if (!defaultGame.isEmpty()) return this;
+        String detected = inferGame(framefile);
+        if (detected.isEmpty()) return this;
+        String imported = GameCommands.read(root, resolveFile(root, framefile, "framefile"), detected);
+        return withDefault(detected, RomCatalog.version(splitArguments(imported)));
     }
 
     static boolean supportsScorePlacement(String game) {

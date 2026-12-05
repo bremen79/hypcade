@@ -117,6 +117,9 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private Button framefile;
     private Button script;
     private String extras = "";
+    private String selectedGame = "";
+    private String defaultGame = "";
+    private String defaultVersion = "";
     private Switch fastBoot;
     private Switch showScore;
     private Button scoreLayoutButton;
@@ -335,16 +338,16 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         showScore = option(advancedSection, "Show score and lives");
         showScore.setOnCheckedChangeListener((button, checked) -> {
             if (!applyingOptions) {
-                scoreLayout = checked ? LaunchConfig.defaultScoreLayout(gameId.getText().toString()) : LaunchConfig.SCORE_OFF;
+                scoreLayout = checked ? LaunchConfig.defaultScoreLayout(selectedGame) : LaunchConfig.SCORE_OFF;
                 rememberCurrent();
                 saveDraft();
             }
         });
         scoreLayoutButton = choiceOption(advancedSection, "Show score and lives", view -> chooseSetting(
-                "Show score and lives", LaunchConfig.scoreLayouts(gameId.getText().toString()),
+                "Show score and lives", LaunchConfig.scoreLayouts(selectedGame),
                 scoreLayout, value -> scoreLayout = value));
         showMovesButton = choiceOption(advancedSection, "Show moves", view -> chooseSetting(
-                "Show moves", MoveMode.labels(gameId.getText().toString()), moveMode, value -> moveMode = value));
+                "Show moves", MoveMode.labels(selectedGame), moveMode, value -> moveMode = value));
         timingCue = option(advancedSection, "Play move audio cue");
         assistanceStatus = text("", 12, MUTED);
         advancedSection.addView(assistanceStatus, spaced(-1, -2, 8));
@@ -382,16 +385,18 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private LaunchConfig readProfile() {
-        return new LaunchConfig(currentId, profileName.getText().length() == 0 ? profileTitle() : profileName.getText().toString(), gameId.getText().toString(),
+        return new LaunchConfig(currentId, profileName.getText().length() == 0 ? profileTitle() : profileName.getText().toString(), selectedGame,
                 framefile.getText().toString(), script.getText().toString(), selectedOptions(),
-                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill);
+                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill, defaultGame, defaultVersion);
     }
 
     private void applyProfile(LaunchConfig config) {
         applyingOptions = true;
         currentId = config.id;
         profileName.setText(config.name);
-        gameId.setText(config.game);
+        selectedGame = config.game;
+        defaultGame = config.defaultGame;
+        defaultVersion = config.defaultVersion;
         framefile.setText(config.framefile);
         script.setText(config.script);
         extras = config.extraArguments;
@@ -472,8 +477,12 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                 // Snapshot every first discovery, including games not selected yet.
                 for (LaunchConfig game : found.games) {
                     boolean known = false;
-                    for (LaunchConfig savedGame : activity.profiles)
-                        if (savedGame.id.equals(game.id)) { known = true; break; }
+                    for (int i = 0; i < activity.profiles.size(); i++)
+                        if (activity.profiles.get(i).id.equals(game.id)) {
+                            activity.profiles.set(i, game);
+                            known = true;
+                            break;
+                        }
                     if (!known) activity.profiles.add(game);
                 }
                 activity.persistProfiles();
@@ -545,6 +554,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private static JSONObject toJson(LaunchConfig config) {
         JSONObject json = new JSONObject();
         try {
+            json.put("defaultGame", config.defaultGame).put("defaultVersion", config.defaultVersion);
             json.put("scoreLayout", config.scoreLayout);
             json.put("difficulty", config.difficulty);
             json.put("skill", config.skill);
@@ -560,7 +570,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private static LaunchConfig fromJson(JSONObject json) {
         return new LaunchConfig(json.optString("id", ""), json.optString("name", ""), json.optString("game", "lair"),
                 json.optString("framefile", ""), json.optString("script", ""), json.optString("extra", ""),
-                json.optInt("moves", MoveMode.OFF), json.optBoolean("cue", false), json.optInt("scoreLayout", LaunchConfig.defaultScoreLayout(json.optString("game", "lair"))), json.optInt("difficulty", -1), json.optInt("skill", 0));
+                json.optInt("moves", MoveMode.OFF), json.optBoolean("cue", false), json.optInt("scoreLayout", LaunchConfig.defaultScoreLayout(json.optString("game", "lair"))), json.optInt("difficulty", -1), json.optInt("skill", 0),
+                json.optString("defaultGame", ""), json.optString("defaultVersion", ""));
     }
 
     private void chooseStorage() {
@@ -679,7 +690,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     work.status = "Display test failed (code " + code + "). Check the Android log for HYPSEUS_ANDROID_SMOKE.";
                     work.failed = true;
                 } else {
-                    if (code == 0 && gameId.getText().toString().equals("lair2")
+                    if (code == 0 && selectedGame.equals("lair2")
                             && GameDifficulty.choices("lair2", safeOptions()).length > 1) {
                         difficulty = savedDl2Difficulty();
                         rememberCurrent();
@@ -699,7 +710,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void startGame(boolean watchMode) {
-        GuidanceSupport support = GuidanceSupport.forGame(gameId.getText().toString(), safeOptions());
+        GuidanceSupport support = GuidanceSupport.forGame(selectedGame, safeOptions());
         if (!setupComplete() || (!watchMode && !setup.canPlay()) ||
                 (watchMode && !support.watch) || work.busy || emulatorOpen) return;
         rememberCurrent();
@@ -812,7 +823,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         profilePicker.setEnabled(complete && !changed.busy && !scanning && !library.isEmpty() && !emulatorOpen);
         boolean canLaunch = complete && !changed.busy && !scanning && !currentId.isEmpty() && !emulatorOpen;
         playButton.setEnabled(canLaunch && setup.canPlay());
-        GuidanceSupport support = GuidanceSupport.forGame(gameId.getText().toString(), safeOptions());
+        GuidanceSupport support = GuidanceSupport.forGame(selectedGame, safeOptions());
         setGameOption(watchButton, support.watch, canLaunch);
         dataPath.setText("Game folder\n" + (changed.home != null ? changed.home.getPath()
                 : setup.directory().isEmpty() ? "No storage selected" : setup.directory()));
@@ -883,15 +894,22 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     field.setText(LaunchConfig.relativePath(root, selected));
                     if (!scripts) {
                         String detected = LaunchConfig.inferGame(framefile.getText().toString());
-                        if (!detected.equals(gameId.getText().toString()))
+                        if (!detected.equals(selectedGame))
                             scoreLayout = LaunchConfig.defaultScoreLayout(detected);
-                        gameId.setText(detected);
+                        selectedGame = detected;
+                        defaultGame = detected;
+                        defaultVersion = "";
+                        if (!detected.isEmpty()) {
+                            String imported = GameCommands.read(root, selected, detected);
+                            defaultVersion = RomCatalog.version(LaunchConfig.splitArguments(imported));
+                        }
+                        extras = RomCatalog.arguments(safeOptions(), defaultVersion);
                         updateGameOptions();
                     }
                     profileName.setText(profileTitle());
                     dialog.dismiss();
-                    if (!scripts && gameId.getText().length() == 0) chooseGame();
-                    else if (!gameId.getText().toString().equals("singe") || script.getText().length() > 0)
+                    if (!scripts && selectedGame.length() == 0) chooseGame();
+                    else if (!selectedGame.equals("singe") || script.getText().length() > 0)
                         saveManualSelection();
                 } catch (IOException error) {
                     Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
@@ -1115,7 +1133,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         String name = path.isEmpty() ? "New profile" : new File(path).getName();
         int dot = name.lastIndexOf('.');
         if (dot > 0) name = name.substring(0, dot);
-        String title = gameId.getText().length() == 0 ? name : gameId.getText() + " · " + name;
+        String title = selectedGame.length() == 0 ? name : selectedGame + " · " + name;
         return title.length() > 100 ? title.substring(0, 100) : title;
     }
 
@@ -1127,7 +1145,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private String selectedOptions() {
         List<String> inherited = safeOptions();
         VideoOptions video = new VideoOptions(inherited);
-        video.fastBoot = fastBoot.isChecked() && LaunchConfig.supportsFastBoot(gameId.getText().toString());
+        video.fastBoot = fastBoot.isChecked() && LaunchConfig.supportsFastBoot(selectedGame);
         video.showFps = showFps.isChecked();
         video.smooth = linearScale.isChecked();
         video.scanlines = scanlines.isChecked();
@@ -1136,12 +1154,19 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void chooseGame() {
-        dialogBuilder().setTitle(gameId.getText().length() == 0
+        boolean hasDefault = !defaultGame.isEmpty();
+        int offset = hasDefault ? 1 : 0;
+        String[] labels = new String[GAME_IDS.length + offset];
+        if (hasDefault) labels[0] = "Default — " + RomCatalog.label(defaultGame, defaultVersion);
+        for (int i = 0; i < GAME_IDS.length; i++) labels[i + offset] = RomCatalog.label(GAME_IDS[i]);
+        dialogBuilder().setTitle(selectedGame.isEmpty()
                         ? "Game not detected — choose ROM version" : "Override game / ROM version")
-                .setItems(GAME_IDS, (dialog, which) -> {
-                    gameId.setText(GAME_IDS[which]);
-                    scoreLayout = LaunchConfig.defaultScoreLayout(GAME_IDS[which]);
-                    difficulty = GameDifficulty.importedSelection(GAME_IDS[which], safeOptions());
+                .setItems(labels, (dialog, which) -> {
+                    boolean restore = hasDefault && which == 0;
+                    selectedGame = restore ? defaultGame : GAME_IDS[which - offset];
+                    extras = RomCatalog.arguments(safeOptions(), restore ? defaultVersion : "");
+                    scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
+                    difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
                     skill = 0;
                     moveMode = MoveMode.OFF;
                     updateGameOptions();
@@ -1151,9 +1176,10 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void updateGameOptions() {
-        String game = gameId.getText().toString();
+        String game = selectedGame;
+        gameId.setText(game.isEmpty() ? "" : RomCatalog.label(game, RomCatalog.version(safeOptions())));
         detectedGame.setText(game.isEmpty() ? "Choose a framefile to detect the game."
-                : "Game: " + game);
+                : "Game: " + RomCatalog.label(game, RomCatalog.version(safeOptions())));
         scriptSection.setVisibility(game.equals("singe") ? View.VISIBLE : View.GONE);
         GuidanceSupport support = GuidanceSupport.forGame(game, safeOptions());
         boolean available = setupComplete() && !work.busy && !emulatorOpen;
@@ -1237,7 +1263,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void chooseDifficulty() {
-        chooseSetting("Difficulty", GameDifficulty.choices(gameId.getText().toString(), safeOptions()),
+        chooseSetting("Difficulty", GameDifficulty.choices(selectedGame, safeOptions()),
                 difficulty, value -> difficulty = value);
     }
 

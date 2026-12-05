@@ -350,12 +350,48 @@ public final class LauncherLogicTest {
     }
 
     public static void main(String[] arguments) throws Exception {
+        romChoices(Paths.get(arguments[0]));
         savedDl2Difficulty(Paths.get(arguments[0]));
         difficulties();
         tokenization();
         settingsBounds();
         pathsAndArguments(Paths.get(arguments[0]));
         System.out.println("Launcher model regressions passed");
+    }
+
+    private static void romChoices(Path temporary) throws Exception {
+        for (String id : LaunchConfig.GAME_IDS)
+            check(RomCatalog.label(id).endsWith("(" + id + ")"), "Missing readable ROM label: " + id);
+        check(RomCatalog.label("ace").equals("Space Ace A3 (ace)"), "Default Space Ace revision");
+        check(RomCatalog.label("ace", "2").equals("Space Ace A2 (ace_a2)"), "Imported revision label");
+        check(RomCatalog.label("lair2", "5").contains("US 3.18"), "Imported DL2 revision label");
+        check(RomCatalog.label("ace", "999").contains("version 999"), "Unknown revisions remain visible");
+        List<String> options = Arrays.asList("-VERSION", "2", "-linear_scale", "-tag", "space and \"quotes\"", "path\\file");
+        List<String> explicit = LaunchConfig.splitArguments(RomCatalog.arguments(options, ""));
+        check(explicit.equals(options.subList(2, options.size())), "Override removes only version and preserves quoted arguments");
+        List<String> restored = LaunchConfig.splitArguments(RomCatalog.arguments(explicit, "2"));
+        check(RomCatalog.version(restored).equals("2"), "Default restores imported revision");
+        check(RomCatalog.version(LaunchConfig.splitArguments(RomCatalog.arguments(
+                Arrays.asList("-version", "1", "-version", "3"), "2"))).equals("2"), "Replace repeated revision switches");
+
+        Path root = temporary.resolve("rom-menu");
+        text(root.resolve("ace.daphne/ace.txt"), ".\n0 video.m2v\n");
+        text(root.resolve("ace.daphne/video.m2v"), "fixture");
+        Path commands = root.resolve("ace.daphne/ace.commands");
+        text(commands, "-version 2 -linear_scale");
+        LaunchConfig discovered = GameScanner.scan(root.toFile(), java.util.Collections.emptyList(), () -> false).games.get(0);
+        check(discovered.defaultGame.equals("ace") && discovered.defaultVersion.equals("2"), "Capture original imported selection");
+        LaunchConfig overridden = new LaunchConfig(discovered.id, discovered.name, "ace_a", discovered.framefile,
+                "", RomCatalog.arguments(LaunchConfig.splitArguments(discovered.extraArguments), ""),
+                MoveMode.OFF, false, LaunchConfig.SCORE_LEFT, -1, 0, discovered.defaultGame, discovered.defaultVersion);
+        text(commands, "-version 3");
+        LaunchConfig saved = GameScanner.scan(root.toFile(), Arrays.asList(overridden), () -> false).games.get(0);
+        check(saved.game.equals("ace_a") && saved.defaultVersion.equals("2"), "Rescan preserves override and captured default");
+        check(saved.withId("copy").defaultVersion.equals("2"), "Copy preserves captured default");
+        LaunchConfig missingDefault = overridden.withDefault("", "");
+        LaunchConfig recovered = GameScanner.scan(root.toFile(), Arrays.asList(missingDefault), () -> false).games.get(0);
+        check(recovered.defaultGame.equals("ace") && recovered.defaultVersion.equals("3"), "Initialize absent default from discovery inputs");
+        check(recovered.game.equals("ace_a") && recovered.extraArguments.equals(overridden.extraArguments), "Initializing default must preserve saved choices");
     }
 
     private static void savedDl2Difficulty(Path temporary) throws IOException {

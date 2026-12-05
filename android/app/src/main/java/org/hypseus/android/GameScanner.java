@@ -33,7 +33,10 @@ final class GameScanner {
             if (cancelled.getAsBoolean()) return result;
             try {
                 config.arguments(root);
-                if (discovered.add(config.framefile+"\n"+config.script)) result.games.add(config);
+                LaunchConfig selected = config;
+                try { selected = config.discoverDefault(root); }
+                catch (IOException | IllegalArgumentException unavailableDefault) { /* Saved settings remain authoritative. */ }
+                if (discovered.add(config.framefile+"\n"+config.script)) result.games.add(selected);
             } catch (IOException | IllegalArgumentException unavailable) { /* Not on this card. */ }
         }
         List<File> pending = new ArrayList<>();

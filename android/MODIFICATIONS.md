@@ -25,6 +25,8 @@ are hidden, and the help text describes the available controls.
 Multiple-choice settings place their label on the left and a separate selector
 on the right. New game profiles default to smooth video scaling; saved settings
 and imported command-file settings retain their selected behavior.
+The ROM selector uses readable revision names and identifiers, with a saved
+Default choice; see [game selection](README.md#find-and-launch-games).
 
 Directory selection and controller setup are shared by all games. The arcade
 build requires a configured controller before allowing play. The setup wizard

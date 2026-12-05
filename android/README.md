@@ -63,6 +63,14 @@ skipped. Use **Game Options** for manual framefile/script selection or a ROM
 revision override. Completed selections and settings save automatically.
 Scanning stops at 40,000 entries; select a smaller folder if that limit is reached.
 
+The **Game / ROM override** menu shows readable game/revision names with their
+ROM identifiers. Its **Default** entry retains the discovery selection,
+including an imported `.commands` `-version` value. Explicit overrides replace
+that value in the saved launch arguments; choosing Default restores it.
+The original `.commands` file is never rewritten. Profiles without a recorded
+default initialize it from the current framefile name and adjacent `.commands`
+file when discovered; an ambiguous name has no automatic Default entry.
+
 A framefile starts with the media directory, relative to the framefile's folder.
 Each following line gives a disc frame number and video filename:
 
