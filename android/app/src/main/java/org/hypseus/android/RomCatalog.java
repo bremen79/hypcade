@@ -134,6 +134,16 @@ final class RomCatalog {
         return games.toArray(new String[0]);
     }
 
+    static int checkedMenuIndex(String[] games, String game, List<String> options,
+                                String defaultGame, String defaultVersion) {
+        String effective = effectiveGame(game, options);
+        if (effective.isEmpty()) return -1;
+        boolean hasDefault = !defaultGame.isEmpty();
+        if (hasDefault && game.equals(defaultGame) && version(options).equals(defaultVersion)) return 0;
+        int index = Arrays.asList(games).indexOf(effective);
+        return index >= 0 && hasDefault ? index + 1 : index;
+    }
+
     static boolean supportsScore(String game) { return has(game, SCOREBOARD); }
     static boolean supportsScorePlacement(String game) { return has(game, SCORE_PLACEMENT); }
     static boolean usesDefaultScoreboard(String game) { return has(game, DEFAULT_SCOREBOARD); }

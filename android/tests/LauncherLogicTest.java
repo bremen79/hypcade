@@ -351,7 +351,8 @@ public final class LauncherLogicTest {
     }
 
     private static void romChoices(Path temporary) throws Exception {
-        List<String> menu = Arrays.asList(RomCatalog.selectableGames());
+        String[] choices = RomCatalog.selectableGames();
+        List<String> menu = Arrays.asList(choices);
         check(menu.get(0).equals("astron") && menu.get(menu.size() - 1).equals("uvt"),
                 "ROM selector starts with Astron Belt and ends with Us vs. Them");
         int dl2 = menu.indexOf("lair2");
@@ -367,6 +368,14 @@ public final class LauncherLogicTest {
         check(RomCatalog.label("lair2", "5").contains("US 3.18"), "Imported DL2 revision label");
         check(RomCatalog.label("ace", "999").contains("version 999"), "Unknown revisions remain visible");
         List<String> options = Arrays.asList("-VERSION", "2", "-linear_scale", "-tag", "space and \"quotes\"", "path\\file");
+        check(RomCatalog.checkedMenuIndex(choices, "ace", options, "ace", "2") == 0,
+                "An active imported default checks the Default entry");
+        check(RomCatalog.checkedMenuIndex(choices, "ace_a2", Arrays.asList("-linear_scale"), "ace", "2")
+                == menu.indexOf("ace_a2") + 1, "An explicit override checks its own row even when the ROM matches Default");
+        check(RomCatalog.checkedMenuIndex(choices, "ace", options, "", "") == menu.indexOf("ace_a2"),
+                "A version argument checks the effective revision");
+        check(RomCatalog.checkedMenuIndex(choices, "ace", Arrays.asList("-version", "999"), "ace", "2") == -1,
+                "An unrecognized revision checks no row");
         List<String> explicit = LaunchConfig.splitArguments(RomCatalog.arguments(options, ""));
         check(explicit.equals(options.subList(2, options.size())), "Override removes only version and preserves quoted arguments");
         List<String> restored = LaunchConfig.splitArguments(RomCatalog.arguments(explicit, "2"));

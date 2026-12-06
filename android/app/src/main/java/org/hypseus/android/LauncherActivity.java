@@ -1183,21 +1183,29 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private void chooseGame() {
         boolean hasDefault = !defaultGame.isEmpty();
         int offset = hasDefault ? 1 : 0;
+        List<String> options = safeOptions();
+        String currentRom = RomCatalog.effectiveGame(selectedGame, options);
+        int checked = RomCatalog.checkedMenuIndex(GAME_IDS, selectedGame, options, defaultGame, defaultVersion);
         String[] labels = new String[GAME_IDS.length + offset];
         if (hasDefault) labels[0] = "Default — " + RomCatalog.label(defaultGame, defaultVersion);
         for (int i = 0; i < GAME_IDS.length; i++) labels[i + offset] = RomCatalog.label(GAME_IDS[i]);
         dialogBuilder().setTitle(selectedGame.isEmpty()
                         ? "Game not detected — choose ROM version" : "Override game / ROM version")
-                .setItems(labels, (dialog, which) -> {
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == checked) return;
                     boolean restore = hasDefault && which == 0;
                     selectedGame = restore ? defaultGame : GAME_IDS[which - offset];
-                    extras = RomCatalog.arguments(safeOptions(), restore ? defaultVersion : "");
-                    scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
-                    difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
-                    skill = 0;
-                    moveMode = MoveMode.OFF;
+                    extras = RomCatalog.arguments(options, restore ? defaultVersion : "");
+                    boolean changedRom = currentRom.isEmpty() || !currentRom.equals(effectiveGame());
+                    if (changedRom) {
+                        scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
+                        difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
+                        skill = 0;
+                        moveMode = MoveMode.OFF;
+                        profileName.setText(profileTitle());
+                    }
                     updateGameOptions();
-                    profileName.setText(profileTitle());
                     saveManualSelection();
                 }).setNegativeButton("Cancel", null).show();
     }

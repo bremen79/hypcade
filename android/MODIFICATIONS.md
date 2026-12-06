@@ -27,8 +27,9 @@ on the right. New game profiles default to smooth video scaling; saved settings
 and imported command-file settings retain their selected behavior.
 The ROM selector pins the framefile’s Default choice when available and lists
 games alphabetically by title, with their revisions together. Menu entries
-show the revision name and ROM identifier. Newly discovered profiles use the
-same revision names. See [game selection](README.md#find-and-launch-games).
+show the revision name and ROM identifier. The selector marks the active
+choice and preserves its settings when reselected. Newly discovered profiles
+use the same revision names. See [game selection](README.md#find-and-launch-games).
 
 Directory selection and controller setup are shared by all games. The arcade
 build requires a configured controller before allowing play. The setup wizard
