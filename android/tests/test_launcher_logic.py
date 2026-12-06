@@ -33,13 +33,16 @@ def main():
             str(root / "android/app/src/main/java/org/hypseus/android/GameDifficulty.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/GuidanceSupport.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/GameScanner.java"),
+            str(root / "android/app/src/main/java/org/hypseus/android/GameProfiles.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/GameCommands.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/ControlMap.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/VideoOptions.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/ArcadeDisplay.java"),
             str(root / "android/tests/stubs/android/util/Base64.java"),
+            str(root / "android/tests/stubs/android/content/SharedPreferences.java"),
             str(root / "android/tests/ArcadeSetupTest.java"),
             str(root / "android/tests/LauncherLogicTest.java"),
+            str(root / "android/tests/GameProfilesTest.java"),
         ], check=True, timeout=60)
         subprocess.run([
             java, "-cp", str(compiled), "org.hypseus.android.LauncherLogicTest", directory,

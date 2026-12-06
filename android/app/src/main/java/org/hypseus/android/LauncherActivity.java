@@ -7,7 +7,6 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -106,7 +105,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         });
     }
     private final List<View> inputs = new ArrayList<>();
-    private SharedPreferences preferences;
+    private GameProfiles gameProfiles;
     private GameData.Work work;
     private ScrollView scroll;
     private LinearLayout content;
@@ -160,22 +159,18 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
-        preferences = getSharedPreferences("games", MODE_PRIVATE);
         setup = new SetupSettings(this);
+        gameProfiles = new GameProfiles(getSharedPreferences("games", MODE_PRIVATE), setup.directory());
+        gameProfiles.adoptPreviousProfiles();
         loadProfiles();
         reloadControls();
         inputManager=(android.hardware.input.InputManager)getSystemService(INPUT_SERVICE);
         if(inputManager!=null) inputManager.registerInputDeviceListener(deviceListener,null);
         buildInterface();
-        LaunchConfig draft = null;
-        try {
-            String saved = state == null ? preferences.getString("draft", "") : state.getString("draft", "");
-            if (!saved.isEmpty()) draft = fromJson(new JSONObject(saved));
-        } catch (JSONException ignored) {
-            // A damaged draft does not remove saved profiles or game data.
-        }
-        if (draft == null) draft = profiles.isEmpty() ? emptyProfile() : profiles.get(0);
-        applyProfile(draft);
+        String saved = gameProfiles.read("draft", "");
+        if (state != null && gameProfiles.directory.equals(state.getString("gameFolder")))
+            saved = state.getString("draft", saved);
+        applyDraft(saved);
         refreshProfiles();
 
         Object retained = getLastNonConfigurationInstance();
@@ -351,7 +346,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         skillDisplayButton = choiceOption(advancedSection, "Show skill level", view -> chooseSetting(
                 "Show skill level", LaunchConfig.SKILL_LAYOUTS, skillLayout, value -> skillLayout = value));
         showMovesButton = choiceOption(advancedSection, "Show moves", view -> chooseSetting(
-                "Show moves", MoveMode.labels(selectedGame), moveMode, value -> moveMode = value));
+                "Show moves", MoveMode.labels(effectiveGame()), moveMode, value -> moveMode = value));
         timingCue = option(advancedSection, "Play move audio cue");
         assistanceStatus = text("", 12, MUTED);
         advancedSection.addView(assistanceStatus, spaced(-1, -2, 8));
@@ -530,8 +525,9 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void loadProfiles() {
+        profiles.clear();
         try {
-            JSONArray array = new JSONArray(preferences.getString("profiles", "[]"));
+            JSONArray array = new JSONArray(gameProfiles.read("profiles", "[]"));
             for (int i = 0; i < array.length(); i++) {
                 JSONObject item = array.optJSONObject(i);
                 if (item != null) {
@@ -547,13 +543,24 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private void persistProfiles() {
         JSONArray array = new JSONArray();
         for (LaunchConfig profile : profiles) array.put(toJson(profile));
-        preferences.edit().putString("profiles", array.toString()).apply();
+        gameProfiles.save("profiles", array.toString());
     }
 
     private void saveDraft() {
-        if (preferences != null && profileName != null) {
-            preferences.edit().putString("draft", toJson(readProfile()).toString()).apply();
+        if (gameProfiles != null && profileName != null) {
+            gameProfiles.save("draft", toJson(readProfile()).toString());
         }
+    }
+
+    private void applyDraft(String saved) {
+        LaunchConfig draft = null;
+        try {
+            if (!saved.isEmpty()) draft = fromJson(new JSONObject(saved));
+        } catch (JSONException | IllegalArgumentException ignored) {
+            // The saved profile list remains usable if the draft is damaged.
+        }
+        if (draft == null) draft = profiles.isEmpty() ? emptyProfile() : profiles.get(0);
+        applyProfile(draft);
     }
 
     private static JSONObject toJson(LaunchConfig config) {
@@ -668,6 +675,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     .setNeutralButton("Storage", (dialog, which) -> chooseStorage())
                     .setPositiveButton("Use this folder", (dialog, which) -> {
                         try {
+                            rememberCurrent();
+                            saveDraft();
                             work.selectFolder(current);
                             scroll.smoothScrollTo(0, 0);
                         } catch (IOException error) {
@@ -696,8 +705,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     work.status = "Display test failed (code " + code + "). Check the Android log for HYPSEUS_ANDROID_SMOKE.";
                     work.failed = true;
                 } else {
-                    if (code == 0 && selectedGame.equals("lair2")
-                            && GameDifficulty.choices("lair2", safeOptions()).length > 1) {
+                    if (code == 0 && effectiveGame().equals("lair2")) {
                         difficulty = savedDl2Difficulty();
                         rememberCurrent();
                         saveDraft();
@@ -781,7 +789,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         intent.putExtra(HypseusActivity.EXTRA_WATCH, watchMode);
         intent.putExtra(HypseusActivity.EXTRA_START_SKILL, startSkill);
         GuidanceSupport support = GuidanceSupport.forArguments(arguments);
-        intent.putExtra("move_mode", support.visual ? MoveMode.selected(arguments[0], moves) : MoveMode.OFF);
+        intent.putExtra("move_mode", support.visual ? MoveMode.selected(support.game, moves) : MoveMode.OFF);
         intent.putExtra("timing_cue", cue && support.cue);
         intent.putExtra(HypseusActivity.EXTRA_TOUCH, !BuildConfig.ARCADE && setup.touchControls());
         intent.putExtra(HypseusActivity.EXTRA_SMOKE, smoke);
@@ -796,6 +804,14 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             ++scanGeneration;
             if(scanTask!=null) scanTask.cancel(true);
             scanning=false;scannedRoot="";library.clear();refreshProfiles();
+        }
+        if (changed.ready && changed.home != null && !gameProfiles.directory.equals(changed.home.getPath())) {
+            gameProfiles = new GameProfiles(getSharedPreferences("games", MODE_PRIVATE), changed.home.getPath());
+            scannedRoot = "";
+            library.clear();
+            loadProfiles();
+            applyDraft(gameProfiles.read("draft", ""));
+            refreshProfiles();
         }
         status.setText(changed.status);
         status.setTextColor(changed.failed ? 0xffffb1a8 : MUTED);
@@ -837,7 +853,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             GameData.LaunchRequest request = changed.takeLaunch();
             if (request != null) launch(request.arguments, false,
                     request.config.moveMode, request.config.timingCue, request.watchMode,
-                    GameDifficulty.startSkill(request.config.game, request.config.skill));
+                    GameDifficulty.startSkill(request.config.effectiveGame(), request.config.skill));
         }
     }
 
@@ -986,6 +1002,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
+        state.putString("gameFolder", gameProfiles.directory);
         state.putString("draft", toJson(readProfile()).toString());
         super.onSaveInstanceState(state);
     }
@@ -1151,12 +1168,16 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private String selectedOptions() {
         List<String> inherited = safeOptions();
         VideoOptions video = new VideoOptions(inherited);
-        video.fastBoot = fastBoot.isChecked() && LaunchConfig.supportsFastBoot(selectedGame);
+        video.fastBoot = fastBoot.isChecked() && LaunchConfig.supportsFastBoot(RomCatalog.effectiveGame(selectedGame, inherited));
         video.showFps = showFps.isChecked();
         video.smooth = linearScale.isChecked();
         video.scanlines = scanlines.isChecked();
         video.vsync = syncVideo.isChecked();
         return video.arguments(inherited);
+    }
+
+    private String effectiveGame() {
+        return RomCatalog.effectiveGame(selectedGame, safeOptions());
     }
 
     private void chooseGame() {
@@ -1182,19 +1203,19 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void updateGameOptions() {
-        String game = selectedGame;
-        gameId.setText(game.isEmpty() ? "" : RomCatalog.label(game, RomCatalog.version(safeOptions())));
-        detectedGame.setText(game.isEmpty() ? "Choose a framefile to detect the game."
-                : "Game: " + RomCatalog.label(game, RomCatalog.version(safeOptions())));
-        scriptSection.setVisibility(game.equals("singe") ? View.VISIBLE : View.GONE);
-        GuidanceSupport support = GuidanceSupport.forGame(game, safeOptions());
+        List<String> options = safeOptions();
+        GuidanceSupport support = GuidanceSupport.forGame(selectedGame, options);
+        String game = support.game;
+        String label = game.isEmpty() ? RomCatalog.label(selectedGame, RomCatalog.version(options)) : RomCatalog.label(game);
+        gameId.setText(label);
+        detectedGame.setText(selectedGame.isEmpty() ? "Choose a framefile to detect the game." : "Game: " + label);
+        scriptSection.setVisibility(selectedGame.equals("singe") ? View.VISIBLE : View.GONE);
         boolean available = setupComplete() && !work.busy && !emulatorOpen;
-        String[] levels = GameDifficulty.choices(game, safeOptions());
+        String[] levels = GameDifficulty.choices(game);
         if (game.equals("lair2")) {
-            if (levels.length <= 1) difficulty = -1;
-            else if (difficulty < 0 || difficulty >= levels.length) difficulty = savedDl2Difficulty();
+            if (difficulty < 0 || difficulty >= levels.length) difficulty = savedDl2Difficulty();
         } else if (difficulty < 0 || difficulty >= levels.length)
-            difficulty = GameDifficulty.importedSelection(game, safeOptions());
+            difficulty = GameDifficulty.importedSelection(selectedGame, options);
         setGameOption(difficultyButton, levels.length > 1, available);
         if (levels.length > 1) difficultyButton.setText(levels[difficulty]);
         setGameOption(skillButton, GameDifficulty.spaceAce(game), available);
@@ -1202,7 +1223,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         skillDisplayButton.setText(LaunchConfig.SKILL_LAYOUTS[skillLayout]);
         skillButton.setText(GameDifficulty.SKILLS[skill]);
         setGameOption(watchButton, support.watch, available);
-        boolean scoreSupported = LaunchConfig.supportsScore(game, safeOptions());
+        boolean scoreSupported = LaunchConfig.supportsScore(game);
         boolean scorePlacement = LaunchConfig.supportsScorePlacement(game);
         if (scoreLayout >= LaunchConfig.scoreLayouts(game).length)
             scoreLayout = LaunchConfig.defaultScoreLayout(game);
@@ -1271,7 +1292,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void chooseDifficulty() {
-        chooseSetting("Difficulty", GameDifficulty.choices(selectedGame, safeOptions()),
+        chooseSetting("Difficulty", GameDifficulty.choices(effectiveGame()),
                 difficulty, value -> difficulty = value);
     }
 

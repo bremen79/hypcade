@@ -15,7 +15,7 @@ public final class ArcadeSetupTest {
         for (String game : new String[]{"ace", "dle21", "sae", "lair2", "lair_a", "lair_b", "lair_c", "lair_d", "lair_e", "lair_f", "lair_ita", "laireuro", "lair", "lair_n1", "lair_x", "lair_d2", "ace_a", "ace_a2", "aceeuro", "ace91", "ace91_euro"}) {
             GuidanceSupport support = GuidanceSupport.forArguments(new String[]{game, "vldp"});
             check(support.visual && support.cue == !game.equals("lair2"), "Supported ROM guidance");
-            check(!GuidanceSupport.forArguments(new String[]{game,"-VERSION",game.equals("lair2") ? "4" : game.equals("lair_ita") ? "3" : "2"}).visual, "Unsupported revision");
+            check(!GuidanceSupport.forArguments(new String[]{game,"-VERSION","99"}).visual, "Unsupported revision");
             check(!GuidanceSupport.forArguments(new String[]{game,"-version"}).visual, "Missing revision");
         }
         for (String game : new String[]{"lair2", "lair2_319_euro", "lair2_319_span"}) {
@@ -44,6 +44,15 @@ public final class ArcadeSetupTest {
             check(LaunchConfig.inferGame(revision[0]+".daphne/video.txt").equals(revision[0]),"Older DL2 discovery");
         }
         check(!GuidanceSupport.forArguments(new String[]{"ace","-version","1","-version","2"}).cue, "Repeated revision cannot bypass guard");
+        for (String[] revision : new String[][]{
+                {"ace", "2", "ace_a2"}, {"lair", "2", "lair_f"}, {"laireuro", "2", "lair_ita"},
+                {"ace91", "1", "ace91_euro"}, {"ace_a2", "1", "ace_a2"}, {"lair_f", "3", "lair_f"},
+                {"lairalt", "6", "lair_x"}, {"lair2_211", "6", "lair2"}}) {
+            GuidanceSupport support = GuidanceSupport.forArguments(new String[]{revision[0], "vldp", "-version", revision[1]});
+            check(support.visual && support.watch && support.game.equals(revision[2]), "Guidance must use the loaded revision");
+            check(RomCatalog.label(revision[0], revision[1]).equals(RomCatalog.label(support.game)), "Guidance and ROM label disagree");
+        }
+        check(!GuidanceSupport.forArguments(new String[]{"dle21","-version","0"}).visual, "DLE 2.0 has no bundled policy");
         for(String[] revision:new String[][]{{"lair_n1","5"},{"lair_x","6"},{"lair_d2","3"},{"ace91","0"},{"ace91_euro","1"}})
             check(GuidanceSupport.forArguments(new String[]{revision[0],"-version",revision[1]}).visual,"Canonical revision guard");
         check(GuidanceSupport.forArguments(new String[]{"lair"}).visual, "F2 guidance is published");

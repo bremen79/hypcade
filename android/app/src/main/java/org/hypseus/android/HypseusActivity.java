@@ -102,9 +102,9 @@ public final class HypseusActivity extends SDLActivity {
         nativeConfigureVideo(true);
         nativeConfigureStartSkill(getIntent().getIntExtra(EXTRA_START_SKILL, 0));
         String[] arguments = getIntent().getStringArrayExtra(EXTRA_ARGUMENTS);
-        nativeEnableGuidance(GuidanceSupport.forArguments(
-                arguments).visual
-                ? MoveMode.selected(arguments[0], getIntent().getIntExtra("move_mode", MoveMode.OFF)) : MoveMode.OFF, useTimingCue(),
+        GuidanceSupport support = GuidanceSupport.forArguments(arguments);
+        nativeEnableGuidance(support.visual
+                ? MoveMode.selected(support.game, getIntent().getIntExtra("move_mode", MoveMode.OFF)) : MoveMode.OFF, useTimingCue(),
                 watchMode);
         if (arguments == null) return new String[]{"--android-smoke-test"};
         if (!BuildConfig.ARCADE) return arguments;

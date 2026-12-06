@@ -78,19 +78,18 @@ final class GameDifficulty {
         return layout == null ? UNAVAILABLE : layout.labels;
     }
     static String[] choices(String game, List<String> options) {
-        String version = RomCatalog.version(options);
-        return game.equals("lair2") && !version.isEmpty() && !version.equals("6") ? UNAVAILABLE : choices(game);
+        return choices(RomCatalog.effectiveGame(game, options));
     }
     static int selected(String game, int value) {
         return value >= 0 && value < choices(game).length ? value : importedSelection(game, java.util.Collections.emptyList());
     }
     static int importedSelection(String game, List<String> options) {
+        game = RomCatalog.effectiveGame(game, options);
         if (game.equals("lair2")) {
             int result = -1;
-            if (choices(game, options).length > 1)
-                for (int i = 0; i + 1 < options.size(); i++)
-                    if (options.get(i).equalsIgnoreCase("-preset") && options.get(i + 1).matches("[0-4]"))
-                        result = Integer.parseInt(options.get(++i));
+            for (int i = 0; i + 1 < options.size(); i++)
+                if (options.get(i).equalsIgnoreCase("-preset") && options.get(i + 1).matches("[0-4]"))
+                    result = Integer.parseInt(options.get(++i));
             return result;
         }
         Dip layout = DIPS.get(game);
@@ -126,8 +125,6 @@ final class GameDifficulty {
         int level = selected(game, selection);
         if (game.equals("lair2")) {
             if (level < 0) return result;
-            if (choices(game, inherited).length <= 1)
-                throw new IllegalArgumentException("DL2 difficulty requires the US 3.19 ROM (-version 6).");
             result.add("-preset"); result.add(Integer.toString(level));
         } else {
             Dip layout = DIPS.get(game);

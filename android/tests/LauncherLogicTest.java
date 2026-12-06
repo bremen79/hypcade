@@ -269,6 +269,9 @@ public final class LauncherLogicTest {
         check(GameDifficulty.choices("dle21").length == 1, "DLE21 must not expose difficulty");
         check(GameDifficulty.choices("lair2").length == 5, "DL2 must show actual levels, with no default choice");
         check(GameDifficulty.choices("lair2", Arrays.asList("-version", "5")).length == 1, "Unverified DL2 revision enabled");
+        check(GameDifficulty.choices("lair2_211", Arrays.asList("-version", "6")).length == 5, "US 3.19 preset should follow the override");
+        check(GameDifficulty.importedSelection("laireuro", Arrays.asList("-version", "2")) == 0,
+                "An Italian override must use the Italian factory switches");
         for (int i = 0; i <= 4; i++) {
             List<String> options = GameDifficulty.arguments("lair2", i, 0, Arrays.asList("-preset", "2", "-blend"));
             check(options.get(options.size() - 2).equals("-preset"), "DL2 must use the existing preset hook");
@@ -337,6 +340,7 @@ public final class LauncherLogicTest {
 
     public static void main(String[] arguments) throws Exception {
         romChoices(Paths.get(arguments[0]));
+        GameProfilesTest.run(Paths.get(arguments[0]));
         savedDl2Difficulty(Paths.get(arguments[0]));
         difficulties();
         tokenization();
@@ -367,6 +371,14 @@ public final class LauncherLogicTest {
         text(commands, "-version 2 -linear_scale");
         LaunchConfig discovered = GameScanner.scan(root.toFile(), java.util.Collections.emptyList(), () -> false).games.get(0);
         check(discovered.defaultGame.equals("ace") && discovered.defaultVersion.equals("2"), "Capture original imported selection");
+        LaunchConfig fromOverride = new LaunchConfig("", "", "laireuro", discovered.framefile,
+                "", "-version 2", MoveMode.MAX_SCORE, false, LaunchConfig.SCORE_LEFT);
+        List<String> launch = Arrays.asList(fromOverride.arguments(root.toFile()));
+        check(fromOverride.effectiveGame().equals("lair_ita") && launch.contains("-scorebezel"),
+                "Score settings must follow the effective ROM");
+        check(launch.get(0).equals("laireuro") && RomCatalog.version(launch).equals("2"),
+                "Preserve the native game and version arguments");
+        check(lastBank(launch, 0) == 0xdf, "Use the Italian factory bank when launching the override");
         LaunchConfig overridden = new LaunchConfig(discovered.id, discovered.name, "ace_a", discovered.framefile,
                 "", RomCatalog.arguments(LaunchConfig.splitArguments(discovered.extraArguments), ""),
                 MoveMode.OFF, false, LaunchConfig.SCORE_LEFT, -1, 0, discovered.defaultGame, discovered.defaultVersion);

@@ -61,12 +61,16 @@ or a single adjacent `.singe` script. The emulator checks ROM contents at launch
 Use **Rescan games** after adding files. Incomplete or ambiguous entries are
 skipped. Use **Game Options** for manual framefile/script selection or a ROM
 revision override. Completed selections and settings save automatically.
+Each game folder has its own saved profiles and selected game. Switching
+folders loads that folder's settings, even when both use the same filenames.
+On upgrade, existing profiles are kept under the folder already selected.
 Scanning stops at 40,000 entries; select a smaller folder if that limit is reached.
 
 The **Game / ROM override** menu shows readable game/revision names with their
 ROM identifiers. Its **Default** entry retains the discovery selection,
 including an imported `.commands` `-version` value. Explicit overrides replace
-that value in the saved launch arguments; choosing Default restores it.
+that value in the saved launch arguments. Choosing Default restores it. Game
+options and move guidance follow the effective ROM revision.
 The original `.commands` file is never rewritten. Profiles without a recorded
 default initialize it from the current framefile name and adjacent `.commands`
 file when discovered; an ambiguous name has no automatic Default entry.

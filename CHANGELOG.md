@@ -10,7 +10,7 @@ describes the current differences from upstream Hypseus Singe.
 - Improve move strategies to account for later scenes, with timings read from the ROM.
 - Offer only Max score when Fewest moves saves at most one input.
 - Fix Watch Mode startup and play for European and Italian Dragon’s Lair.
-- Show clearer ROM names and let Default restore the detected game and revision.
+- Show clearer ROM names, use the selected revision for game options, and keep saved profiles separate by game folder.
 - Add optional score/lives layouts and a separate Space Ace skill panel, all off by default.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
 - Make GitHub builds more reliable and update the move-policy documentation.

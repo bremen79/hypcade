@@ -10,6 +10,70 @@ import java.util.List;
 final class RomCatalog {
     private RomCatalog() {}
 
+    private static final String[] ACE = {"", "", "ace_a2", "ace_a"};
+    private static final String[] LAIR = {"", "", "lair_f", "lair_e"};
+    private static final String[] LAIR_ALT = {"", "", "lair_b", "lair_c", "lair_d", "lair_n1", "lair_x"};
+    private static final String[] LAIR_EURO = {"", "", "lair_ita", "lair_d2"};
+    private static final String[] DL2 = {"lair2_315", "lair2_211", "lair2_300", "lair2_314", "",
+            "lair2_318", "lair2", "lair2_316_euro", "lair2_319_euro", "lair2_319_span"};
+
+    static boolean isDl2(String game) {
+        return !game.isEmpty() && Arrays.asList(DL2).contains(game);
+    }
+
+    /** Resolve the driver's effective ROM for launcher features. Empty means unrecognized. */
+    static String effectiveGame(String game, List<String> options) {
+        String revision = null;
+        for (int i = 0; i < options.size(); i++) {
+            if (!options.get(i).equalsIgnoreCase("-version")) continue;
+            if (revision != null || ++i == options.size() || options.get(i).isEmpty()) return "";
+            revision = options.get(i);
+        }
+        return effectiveGame(game, revision == null ? "" : revision);
+    }
+
+    private static String effectiveGame(String game, String revision) {
+        if (game.equals("lairalt")) game = "lair_a";
+        if (game.equals("dle2")) game = "dle21";
+        if (revision.isEmpty()) return game;
+        if (!revision.matches("[+]?[0-9]+")) return "";
+        final int version;
+        try {
+            version = Integer.parseInt(revision);
+        } catch (NumberFormatException invalid) {
+            return "";
+        }
+        if (isDl2(game)) return revisionAt(DL2, version);
+        switch (game) {
+            // These native setters keep the ROM already selected by the alias
+            // when the base revision is requested.
+            case "ace": case "ace_a": case "ace_a2":
+                return version == 1 ? game : revisionAt(ACE, version);
+            case "lair": case "lair_f": case "lair_e":
+                if (version == 1) return game;
+                String selected = revisionAt(LAIR, version);
+                // The F/E aliases have already switched away from F2. Their
+                // native setter ignores further revision changes.
+                return selected.isEmpty() || game.equals("lair") ? selected : game;
+            case "lair_a": case "lair_b": case "lair_c": case "lair_d": case "lair_n1": case "lair_x":
+                return version == 1 ? game : revisionAt(LAIR_ALT, version);
+            case "laireuro": case "lair_ita": case "lair_d2":
+                return version == 1 ? game : revisionAt(LAIR_EURO, version);
+            case "ace91": case "ace91_euro":
+                return version == 0 ? game : version == 1 ? "ace91_euro" : "";
+            case "dle20": case "dle21":
+                return version == 0 ? "dle20" : version == 1 ? game : "";
+            case "sae": case "aceeuro": case "dle11":
+                return version == 1 ? game : "";
+            default:
+                return game;
+        }
+    }
+
+    private static String revisionAt(String[] revisions, int version) {
+        return version < revisions.length ? revisions[version] : "";
+    }
+
     static String label(String game) {
         String name;
         switch (game) {
@@ -26,6 +90,7 @@ final class RomCatalog {
             case "lair_ita": name = "Dragon’s Lair Italian"; break;
             case "lair_d2": name = "Dragon’s Lair European D2"; break;
             case "dle11": name = "Dragon’s Lair Enhanced 1.1"; break;
+            case "dle20": name = "Dragon’s Lair Enhanced 2.0"; break;
             case "dle21": name = "Dragon’s Lair Enhanced 2.1"; break;
             case "ace": name = "Space Ace A3"; break;
             case "ace_a2": name = "Space Ace A2"; break;
@@ -103,24 +168,7 @@ final class RomCatalog {
 
     static String label(String game, String version) {
         if (version.isEmpty()) return label(game);
-        String[] revisions = null;
-        if (Arrays.asList("ace", "ace_a", "ace_a2").contains(game))
-            revisions = new String[]{"", "ace", "ace_a2", "ace_a"};
-        else if (Arrays.asList("lair", "lair_f", "lair_e").contains(game))
-            revisions = new String[]{"", "lair", "lair_f", "lair_e"};
-        else if (Arrays.asList("lair_a", "lair_b", "lair_c", "lair_d", "lair_n1", "lair_x").contains(game))
-            revisions = new String[]{"", "lair_a", "lair_b", "lair_c", "lair_d", "lair_n1", "lair_x"};
-        else if (Arrays.asList("laireuro", "lair_ita", "lair_d2").contains(game))
-            revisions = new String[]{"", "laireuro", "lair_ita", "lair_d2"};
-        else if (game.equals("ace91") || game.equals("ace91_euro"))
-            revisions = new String[]{"ace91", "ace91_euro"};
-        else if (game.equals("lair2") || game.startsWith("lair2_"))
-            revisions = new String[]{"lair2_315", "lair2_211", "lair2_300", "lair2_314", "", "lair2_318", "lair2", "lair2_316_euro", "lair2_319_euro", "lair2_319_span"};
-        try {
-            int index = Integer.parseInt(version);
-            if (revisions != null && index >= 0 && index < revisions.length && !revisions[index].isEmpty())
-                return label(revisions[index]);
-        } catch (NumberFormatException invalid) { /* Display unknown revision values literally. */ }
-        return label(game) + " · version " + version;
+        String effective = effectiveGame(game, version);
+        return effective.isEmpty() ? label(game) + " · version " + version : label(effective);
     }
 }

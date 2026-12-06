@@ -290,7 +290,7 @@ scenario.
 | CI dependency downloads | `tests/test_ci_gradle.py`: CI mirror flag, recovery after HTTP 429, bounded backoff, retained logs, preserved arguments/exit codes and immediate failure for other errors; uses fake Gradle and no real waits |
 | Move decoder and publication | `tests/test_arcade_guidance.py`: acceptance boundaries, supported ROM layouts and guidance state |
 | Watch and move audio | `tests/test_watch_mode.py`: startup delay, credit/Start acknowledgment, stale events, held-input release and ready-event cue behavior |
-| Launcher and controls | `tests/test_launcher_logic.py`: launch arguments, controller mappings and flavor policies |
+| Launcher and controls | `tests/test_launcher_logic.py` checks launch arguments, controller mappings, flavor policies, effective ROM revisions and separate library preferences |
 | Clock | `tests/test_android_clock.py`: background-aware timing and shutdown timing |
 | Scoreboards | `tests/test_dl2_scoreboard.py` and `tests/test_euro_scoreboard.py`: production RAM adapters, player visibility, score/lives formatting and lifecycle boundaries |
 | CRT and text | `tests/test_crt_shader.py --native`: production GLES2/software rendering, shared bitmap-font output, game-layer filtering, unfiltered overlays and fallback behavior |

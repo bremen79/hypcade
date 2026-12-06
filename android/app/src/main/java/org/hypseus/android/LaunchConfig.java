@@ -112,13 +112,22 @@ public final class LaunchConfig {
         this.game = clean(game).toLowerCase(Locale.ROOT);
         this.scoreLayout = scoreLayout >= SCORE_OFF && scoreLayout < scoreLayouts(this.game).length
                 ? scoreLayout : defaultScoreLayout(this.game);
-        this.moveMode = MoveMode.selected(this.game, moveMode);
-        this.difficulty = GameDifficulty.selected(this.game, difficulty);
+        this.extraArguments = clean(extraArguments);
+        String effective = effectiveGame();
+        this.moveMode = MoveMode.selected(effective, moveMode);
+        this.difficulty = GameDifficulty.selected(effective, difficulty);
         this.skill = GameDifficulty.selectedSkill(skill);
         this.timingCue = timingCue;
         this.framefile = clean(framefile);
         this.script = clean(script);
-        this.extraArguments = clean(extraArguments);
+    }
+
+    String effectiveGame() {
+        try {
+            return RomCatalog.effectiveGame(game, splitArguments(extraArguments));
+        } catch (IllegalArgumentException invalid) {
+            return ""; // Launch validation reports the invalid argument string.
+        }
     }
 
     private static String clean(String text) {
@@ -157,7 +166,7 @@ public final class LaunchConfig {
 
     static boolean supportsScore(String game) {
         return Arrays.asList("lair", "lair_f", "lair_e", "lair_d", "lair_c", "lair_b", "lair_a",
-                "lair_n1", "lair_x", "lair_d2", "dle11", "dle21", "ace", "ace_a", "ace_a2", "sae",
+                "lair_n1", "lair_x", "lair_d2", "dle11", "dle20", "dle21", "ace", "ace_a", "ace_a2", "sae",
                 "aceeuro", "ace91", "ace91_euro", "tq", "lair2", "lair2_211", "lair2_300", "lair2_314",
                 "lair2_315", "lair2_316_euro", "lair2_318", "lair2_319_euro", "lair2_319_span",
                 "laireuro", "lair_ita").contains(game);
@@ -168,14 +177,7 @@ public final class LaunchConfig {
     }
 
     static boolean supportsScore(String game, List<String> options) {
-        if (!supportsScore(game)) return false;
-        String version = RomCatalog.version(options);
-        if (game.startsWith("lair2") && !version.isEmpty())
-            return Arrays.asList("0","1","2","3","5","6","7","8","9").contains(version);
-        if (game.startsWith("ace91") && !version.isEmpty()) return version.equals("0") || version.equals("1");
-        if (euroLair(game) && !game.equals("aceeuro") && !version.isEmpty())
-            return Arrays.asList("1","2","3").contains(version);
-        return supportsScore(game);
+        return supportsScore(RomCatalog.effectiveGame(game, options));
     }
 
     static boolean supportsFastBoot(String game) {
@@ -241,25 +243,27 @@ public final class LaunchConfig {
             args.add(lua.getPath());
         }
         List<String> inherited = new ArrayList<>(splitArguments(extraArguments));
+        String effective = RomCatalog.effectiveGame(game, inherited);
         inherited.removeIf(option -> Arrays.asList("-annunbezel","-dedannunbezel","-annunlamps")
                 .contains(option.toLowerCase(Locale.ROOT)));
         // Lair/Ace otherwise fall back to their original overlay scoreboard.
-        if (scoreLayout == SCORE_OFF && supportsScore(game) && !game.startsWith("lair2") && !game.startsWith("ace91") && !game.equals("tq") && !euroLair(game))
+        if (scoreLayout == SCORE_OFF && supportsScore(effective) && !RomCatalog.isDl2(effective)
+                && !effective.startsWith("ace91") && !effective.equals("tq") && !euroLair(effective))
             args.add("-noscoreboard");
-        if (scoreLayout != SCORE_OFF && supportsScore(game, inherited)) {
+        if (scoreLayout != SCORE_OFF && supportsScore(effective)) {
             args.add("-scorebezel");
-            if (supportsScorePlacement(game)) {
+            if (supportsScorePlacement(effective)) {
                 args.add("-scorebezel_layout");
                 args.add(SCORE_LAYOUTS[scoreLayout].toLowerCase(Locale.ROOT));
             }
         }
-        if (skillLayout != 0 && supportsSkillDisplay(game)) {
+        if (skillLayout != 0 && supportsSkillDisplay(effective)) {
             args.add("-dedannunbezel");
             args.add("-skillbezel_layout");
             args.add(SKILL_LAYOUTS[skillLayout].toLowerCase(Locale.ROOT));
         }
         inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash"));
-        args.addAll(GameDifficulty.arguments(game, difficulty, skill, inherited));
+        args.addAll(GameDifficulty.arguments(effective, difficulty, skill, inherited));
         for (String argument : args) checkArgument(argument);
         return args.toArray(new String[0]);
     }
