@@ -63,6 +63,7 @@ final class GameCommands {
                     throw new IOException("Missing value for " + option);
             } else if (!flags.contains(option)) kept.add(value);
         }
+        RomCatalog.validateVersion(kept);
         // With a commands file, absence of fastboot means off. Without one use our default.
         return new VideoOptions(kept).arguments(kept);
     }

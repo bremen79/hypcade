@@ -306,9 +306,10 @@ flags are controlled by the GUI rather than retained as independent switches.
 GUI changes take priority and are saved. All discovered games are saved,
 including games you have not selected. Rescanning does not reread their command
 files or overwrite settings. Editing a command file after discovery therefore
-has no effect on that saved profile. Unrepresented game options, including
-repeated `-bank` settings and `-version`, are retained for the native Hypseus
-parser, which still validates supported options when the game starts.
+has no effect on that saved profile. A command file can specify `-version`
+once. Hypcade reports duplicate version options during discovery or manual
+framefile selection. Other game options, including repeated `-bank` settings,
+are passed to the native Hypseus parser for validation at launch.
 
 Android supplies storage/script paths, screen geometry, and controller setup;
 command-file overrides for these are discarded. Old CPU scanline spacing and

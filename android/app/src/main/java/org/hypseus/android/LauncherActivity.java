@@ -914,27 +914,26 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                 refresh.run();
             } else {
                 try {
-                    field.setText(LaunchConfig.relativePath(root, selected));
+                    String path = LaunchConfig.relativePath(root, selected);
                     if (!scripts) {
-                        String detected = LaunchConfig.inferGame(framefile.getText().toString());
+                        String detected = LaunchConfig.inferGame(path);
+                        String version = detected.isEmpty() ? "" : RomCatalog.version(
+                                LaunchConfig.splitArguments(GameCommands.read(root, selected, detected)));
                         if (!detected.equals(selectedGame))
                             scoreLayout = LaunchConfig.defaultScoreLayout(detected);
                         selectedGame = detected;
                         defaultGame = detected;
-                        defaultVersion = "";
-                        if (!detected.isEmpty()) {
-                            String imported = GameCommands.read(root, selected, detected);
-                            defaultVersion = RomCatalog.version(LaunchConfig.splitArguments(imported));
-                        }
+                        defaultVersion = version;
                         extras = RomCatalog.arguments(safeOptions(), defaultVersion);
-                        updateGameOptions();
                     }
+                    field.setText(path);
+                    if (!scripts) updateGameOptions();
                     profileName.setText(profileTitle());
                     dialog.dismiss();
                     if (!scripts && selectedGame.length() == 0) chooseGame();
                     else if (!selectedGame.equals("singe") || script.getText().length() > 0)
                         saveManualSelection();
-                } catch (IOException error) {
+                } catch (IOException | IllegalArgumentException error) {
                     Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
                 }
             }

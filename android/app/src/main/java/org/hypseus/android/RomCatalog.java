@@ -147,13 +147,8 @@ final class RomCatalog {
 
     /** Resolve the driver's effective ROM for launcher features. Empty means unrecognized. */
     static String effectiveGame(String game, List<String> options) {
-        String revision = null;
-        for (int i = 0; i < options.size(); i++) {
-            if (!options.get(i).equalsIgnoreCase("-version")) continue;
-            if (revision != null || ++i == options.size() || options.get(i).isEmpty()) return "";
-            revision = options.get(i);
-        }
-        return RomInventory.resolve(game, revision == null ? "" : revision);
+        String revision = readVersion(options);
+        return revision == null ? "" : RomInventory.resolve(game, revision);
     }
 
     static String name(String game) {
@@ -167,10 +162,24 @@ final class RomCatalog {
     }
 
     static String version(List<String> options) {
-        String result = "";
-        for (int i = 0; i < options.size(); i++)
-            if (options.get(i).equalsIgnoreCase("-version") && i + 1 < options.size()) result = options.get(++i);
-        return result;
+        String revision = readVersion(options);
+        return revision == null ? "" : revision;
+    }
+
+    static void validateVersion(List<String> options) {
+        if (readVersion(options) == null)
+            throw new IllegalArgumentException("Use at most one -version option and supply its revision.");
+    }
+
+    private static String readVersion(List<String> options) {
+        String revision = "";
+        for (int i = 0; i < options.size(); i++) {
+            if (!options.get(i).equalsIgnoreCase("-version")) continue;
+            if (!revision.isEmpty() || ++i == options.size()) return null;
+            revision = options.get(i);
+            if (revision.isEmpty() || revision.equalsIgnoreCase("-version")) return null;
+        }
+        return revision;
     }
 
     /** Explicit selections supersede any imported -version; Default can restore it. */

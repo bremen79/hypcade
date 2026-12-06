@@ -155,7 +155,9 @@ public final class LaunchConfig {
         if (name.length() > 100) {
             throw new IllegalArgumentException("Keep the profile name under 101 characters.");
         }
-        for (String argument : splitArguments(extraArguments)) {
+        List<String> options = splitArguments(extraArguments);
+        RomCatalog.validateVersion(options);
+        for (String argument : options) {
             String option = argument.toLowerCase(Locale.ROOT);
             if (MANAGED_OPTIONS.contains(option)) {
                 throw new IllegalArgumentException(option

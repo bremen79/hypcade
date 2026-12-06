@@ -341,6 +341,7 @@ public final class LauncherLogicTest {
 
     public static void main(String[] arguments) throws Exception {
         romChoices(Paths.get(arguments[0]));
+        commandVersions(Paths.get(arguments[0]));
         GameProfilesTest.run(Paths.get(arguments[0]));
         savedDl2Difficulty(Paths.get(arguments[0]));
         difficulties();
@@ -418,6 +419,35 @@ public final class LauncherLogicTest {
         check(recovered.defaultGame.equals("ace") && recovered.defaultVersion.equals("3"), "Initialize absent default from discovery inputs");
         check(recovered.game.equals("ace_a") && recovered.extraArguments.equals(overridden.extraArguments), "Initializing default must preserve saved choices");
         installedRoms(root);
+    }
+
+    private static void commandVersions(Path temporary) throws Exception {
+        Path root = temporary.resolve("command-versions");
+        String frames = "lair.daphne/lair.txt";
+        Path framefile = root.resolve(frames);
+        Path commands = root.resolve("lair.daphne/lair.commands");
+        text(framefile, ".\n0 video.m2v\n");
+        text(root.resolve("lair.daphne/video.m2v"), "fixture");
+
+        for (String duplicate : List.of("-version 2 -version 3", "-version 2\n-VERSION 2")) {
+            text(commands, duplicate);
+            rejects(() -> GameCommands.read(root.toFile(), framefile.toFile(), "lair"),
+                    "Manual framefile selection accepted duplicate versions");
+            GameScanner.Result scan = GameScanner.scan(root.toFile(), List.of(), () -> false);
+            check(scan.games.isEmpty() && scan.commandErrors.size() == 1
+                    && scan.commandErrors.get(0).contains("one -version"),
+                    "Discovery must report duplicate versions and skip the profile");
+            rejects(() -> config("lair", frames, "", duplicate).arguments(root.toFile()),
+                    "Launch accepted duplicate versions");
+            check(Files.readString(commands).equals(duplicate), "Discovery rewrote the command file");
+        }
+
+        text(commands, "-VERSION 2 # -version 3\n-linear_scale");
+        LaunchConfig valid = GameScanner.scan(root.toFile(), List.of(), () -> false).games.get(0);
+        check(valid.defaultVersion.equals("2") && valid.effectiveGame().equals("lair_f"),
+                "A single version must still select the same ROM in the picker and at launch");
+        check(RomCatalog.version(Arrays.asList(valid.arguments(root.toFile()))).equals("2"),
+                "Launch must pass the same single version");
     }
 
     private static void installedRoms(Path root) throws IOException {
