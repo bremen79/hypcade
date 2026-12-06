@@ -594,6 +594,7 @@
     "src/game/roms/superd.inc",
     "src/game/roms/thayers.inc",
     "src/io/android_storage.h",
+    "src/io/android_wav_aliases.inc",
     "src/io/rom_reader.cpp",
     "src/io/rom_reader.h",
     "src/io/sdl_path.h",

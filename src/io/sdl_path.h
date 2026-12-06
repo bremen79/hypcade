@@ -42,7 +42,13 @@ inline std::string sdl_read_path(const std::string &path)
         // External game files and write paths keep their original names.
         const bool wav = path.compare(0, 6, "sound/") == 0 && path.size() >= 4
                 && path.compare(path.size() - 4, 4, ".wav") == 0;
-        return "hypseus/" + path + (wav ? ".bin" : "");
+        if (wav) {
+#define WAV_ALIAS(original, bundled) if (path == original) return "hypseus/" bundled ".bin";
+#include "android_wav_aliases.inc"
+#undef WAV_ALIAS
+            return "hypseus/" + path + ".bin";
+        }
+        return "hypseus/" + path;
     }
 #endif
     return file;

@@ -5,6 +5,21 @@ plugins {
 
 def portAbis = (project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',')
 def generatedAssets = layout.buildDirectory.dir('generated/hypseus-assets')
+def wavAliasFile = file('../../src/io/android_wav_aliases.inc')
+def wavAliases = [:]
+wavAliasFile.readLines().each { source ->
+    def line = source.trim()
+    if (line && !line.startsWith('//')) {
+        def match = line =~ /^WAV_ALIAS\("(sound\/[\w-]+\.wav)", "(sound\/[\w-]+\.wav)"\)$/
+        if (!match.matches()) throw new GradleException("Invalid WAV alias: ${line}")
+        if (wavAliases.put(match[0][1], match[0][2]) != null) {
+            throw new GradleException("Repeated WAV alias: ${match[0][1]}")
+        }
+    }
+}
+if (wavAliases.values().any { wavAliases.containsKey(it) }) {
+    throw new GradleException('Bundled WAV aliases must point directly to a packaged file')
+}
 
 // Secrets live outside the source tree/archive; no debug-key fallback for release.
 def signingPath = providers.environmentVariable('HYPCADE_SIGNING_PROPERTIES').orNull
@@ -146,11 +161,22 @@ android {
 
 tasks.register('prepareHypseusAssets', Sync) {
     inputs.property('bundledWavSuffix', '.wav.bin')
+    inputs.file(wavAliasFile)
+    inputs.files(wavAliases.keySet().collect { file("../../${it}") })
+    doFirst {
+        wavAliases.each { original, bundled ->
+            if (java.nio.file.Files.mismatch(file("../../${original}").toPath(),
+                                             file("../../${bundled}").toPath()) != -1) {
+                throw new GradleException("Bundled WAV alias no longer matches: ${original} and ${bundled}")
+            }
+        }
+    }
     into generatedAssets
     into('hypseus') {
         from('../../') {
             include 'pics/**', 'fonts/**', 'sound/**'
             exclude '**/.git*'
+            exclude wavAliases.keySet()
             // AAPT stores .wav files uncompressed. A neutral asset suffix permits
             // ZIP deflate; the contents remain WAV and SDL reads their header.
             filesMatching('sound/**/*.wav') { details -> details.name += '.bin' }

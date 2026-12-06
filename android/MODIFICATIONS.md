@@ -89,7 +89,8 @@ file with an incomplete one.
 
 Bundled graphics, fonts and sounds load directly from the APK, avoiding
 a second extracted copy in internal storage. WAV effects are compressed
-without changing their audio data and are reused after loading.
+without changing their audio data and are reused after loading. Identical
+bundled WAVs share one APK asset. Filesystem overrides use the original names.
 
 On first discovery, a game's optional `.commands` file supplies its initial
 settings and native emulator switches. GUI choices take priority. Rescanning

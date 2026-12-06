@@ -19,6 +19,9 @@ int main(int,char**argv) {
  assert(sdl_read_path("pics/led0.bmp")=="hypseus/pics/led0.bmp");
  assert(sdl_read_path("fonts/default.ttf")=="hypseus/fonts/default.ttf");
  assert(sdl_read_path("sound/grumble.wav")=="hypseus/sound/grumble.wav.bin");
+#define WAV_ALIAS(original, bundled) assert(sdl_read_path(original)=="hypseus/" bundled ".bin");
+#include "src/io/android_wav_aliases.inc"
+#undef WAV_ALIAS
  assert(sdl_file_path("pics/screenshot.png")==base+"/games/pics/screenshot.png");
  assert(sdl_read_path("media/video.m2v")==base+"/games/media/video.m2v");
  assert(sdl_read_path("pics/../secret")==base+"/games/pics/../secret");
@@ -30,12 +33,20 @@ int main(int,char**argv) {
  assert(sdl_read_path("fonts/default.ttf")==base+"/games/fonts/default.ttf");
  mkdir("sound",0700);std::ofstream("sound/grumble.wav")<<"game override";
  assert(sdl_read_path("sound/grumble.wav")==base+"/games/sound/grumble.wav");
+ std::ofstream("sound/dl2_coin1.wav")<<"game override of the bundled filename";
+ assert(sdl_read_path("sound/dl2_coin2.wav")=="hypseus/sound/dl2_coin1.wav.bin");
+ std::ofstream("sound/dl2_coin2.wav")<<"game override of the alias";
+ assert(sdl_read_path("sound/dl2_coin2.wav")==base+"/games/sound/dl2_coin2.wav");
+ assert(sdl_file_path("sound/dl2_coin3.wav")==base+"/games/sound/dl2_coin3.wav");
  assert(sdl_file_path("sound/missing.wav")==base+"/games/sound/missing.wav");
  assert(sdl_read_path("sound/custom.ogg")=="hypseus/sound/custom.ogg");
  assert(sdl_read_path("sound/../missing.wav")==base+"/games/sound/../missing.wav");
  mkdir("scene",0700);chdir("scene");
  assert(sdl_read_path("custom.wav")==base+"/games/scene/custom.wav");
 #else
+#define WAV_ALIAS(original, bundled) assert(sdl_read_path(original)==original);
+#include "src/io/android_wav_aliases.inc"
+#undef WAV_ALIAS
  assert(sdl_read_path("sound/grumble.wav")=="sound/grumble.wav");
  assert(sdl_read_path("fonts/default.ttf")=="fonts/default.ttf");
  assert(sdl_file_path("pics/screenshot.png")=="pics/screenshot.png");
