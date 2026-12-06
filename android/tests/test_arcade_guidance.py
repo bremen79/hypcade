@@ -16,6 +16,11 @@ def audit_dl2_instructions(rom, version, source):
     profiles=re.findall(r'\{"(lair2[^"]*)",(\d+),(0x[0-9a-f]+)U,([^}]+)\}',source)
     row=next(row for row in profiles if int(row[1])==version)
     player,indices,table,frame,opens,closes,gate,count=[int(x,0) for x in row[3].split(',')]
+    # Each ROM copies its original participant count and reads credits here;
+    # these operands independently establish the shared score-adapter offsets.
+    word=lambda n:n.to_bytes(2,'little')
+    assert b'\xa1'+word(player-6)+b'\xa3'+word(player-4) in rom
+    assert b'\xa1'+word(frame-2) in rom
     # The two earliest compilers use BX instead of SI; both multiply by 14.
     patterns=[
         rb'\x8b\x1e(..)\xd1\xe3\x8b\xb7(..)\x8b\xc6\xd1\xe6\x03\xf0\xd1\xe6\x03\xf0\xd1\xe6',
@@ -38,10 +43,11 @@ def audit_dl2_instructions(rom, version, source):
     assert len(counts)>=1, 'Original record-count guards must match the inventory'
     return dict(loader_pcs=[m.start() for m in matches],record_count=count,
                 count_guard_pc=counts[0][0],frame=frame,opens=opens,closes=closes,
-                original_loader_operands_verified=True)
+                original_loader_operands_verified=True,score_participant_and_credit_operands_verified=True)
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dl2-roms',type=Path,help='Optional private ZIP directory: verify all nine supported DL2 ROMs')
+parser.add_argument('--sa-roms',type=Path,help='Optional ZIP directory: verify European SA and both SA91 score adapters')
 parser.add_argument('--report',type=Path,help='Save optional ROM-check evidence')
 args=parser.parse_args()
 root = Path(__file__).resolve().parents[2]
@@ -52,6 +58,36 @@ with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
                     str(root / "android/tests/arcade_guidance_test.cpp"),
                     str(root / "android/app/jni/arcade_guidance.cpp"), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
+
+    sa_results=[]
+    if args.sa_roms:
+        import sys
+        sys.path.insert(0,str(root/'tools/offline-moves'))
+        import rom_tables, ace91_rules, rom_kernel
+        for game in ('aceeuro','ace91','ace91_euro'):
+            path=args.sa_roms/(game+'.zip')
+            rom=rom_tables.load(path,game) if game=='aceeuro' else ace91_rules.load(path,game)
+            if game.startswith('ace91'):
+                assert rom[0xa61:0xa6b]==bytes.fromhex('8a4606884403c6440200')
+                assert rom[0xa71:0xa79]==bytes.fromhex('884405c744060000')
+                for pc in (0xcb4,0xd64): assert rom[pc:pc+3]==bytes.fromhex('558bec')
+                for pc in (0xd02,0xd17,0xeb7): assert rom[pc]==0xc3
+            raw=Path(tmp)/(game+'.bin');raw.write_bytes(rom)
+            subprocess.run([str(binary),str(raw),game,'scoreboard'],check=True)
+            original_cpu_cases=0
+            if game=='aceeuro':
+                kernel=rom_kernel.Kernel(rom,Path(tmp)/'z80-score')
+                for player in (0,1):
+                    for score in (0,1234,319498,999999):
+                        ram=bytearray(1024);at=0x230+8*player
+                        ram[at+1]=0x82;ram[at+2:at+5]=score.to_bytes(3,'little');ram[0x247]=player+1
+                        actual,_=kernel.call(ram,0x1e44,stop=0x1e89,de=0xa000+at)
+                        assert actual[0x142+3*player:0x145+3*player].hex()=='%06d'%score
+                        assert actual[0x149+player]==2
+                        original_cpu_cases+=1
+                print('European SA: eight original-CPU score/life conversion cases passed')
+            sa_results.append(dict(game=game,passed=True,original_cpu_cases=original_cpu_cases,
+                                   rom_sha256=hashlib.sha256(rom).hexdigest()))
 
     if args.dl2_roms:
         expected={0xe9453a1b:6,0xcc23ad9f:8,0x4b9a811d:9,0x9f2660a3:1,0xdec4f2e3:2,0xaf92b612:3,0x13ec0600:0,0xd68f1b13:7,0x64706492:5};found={}
@@ -72,9 +108,10 @@ with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
         if len(found)!=9:raise ValueError('Supply all nine upstream-supported DL2 ZIPs')
         if args.report:
             sources=['android/tests/arcade_guidance_test.cpp','android/tests/test_arcade_guidance.py',
-                     'android/app/jni/arcade_guidance.cpp','android/app/jni/arcade_guidance.h']
-            report=dict(scope='Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches and Philips text parsing; no Android runtime execution',
-                        all_passed=True,cases=[found[k] for k in sorted(found)],
+                     'android/app/jni/arcade_guidance.cpp','android/app/jni/arcade_guidance.h',
+                     'android/app/jni/android_philips_text.h','src/scoreboard/scoreboard_state.h']
+            report=dict(scope='Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches, score/life adapters and Philips text parsing; no Android runtime execution',
+                        all_passed=True,cases=[found[k] for k in sorted(found)],sa_scoreboards=sa_results,
                         sources={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources})
             args.report.parent.mkdir(parents=True,exist_ok=True)
             args.report.write_text(json.dumps(report,indent=2)+'\n')

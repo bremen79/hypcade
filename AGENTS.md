@@ -7,6 +7,9 @@ source ownership, not implementation status or validation procedures.
   elsewhere. Avoid duplicated descriptions, results and instructions.
 - Leave the root README.md unchanged unless the maintainer explicitly requests
   changes to that file. Ask before adding user-facing behavior there.
+- Preserve released entries in `CHANGELOG.md` unless the maintainer explicitly
+  requests a correction. Put unreleased changes in a short, human-readable `TBD`
+  entry; assign a release number only when the application version is increased.
 - Ask before changing this guide when architecture or build responsibilities
   change. Never add a chronological handoff log.
 - Keep descriptions of hands-on cabinet experience out of Markdown documentation.

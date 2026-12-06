@@ -13,12 +13,13 @@
 
 namespace video {
 namespace {
-enum class ScoreLayout { Native, Left, Right, Top };
+enum class ScoreLayout { Native, Left, Right, Center };
 ScoreLayout score_layout = ScoreLayout::Native;
+bool skill_right = false, skill_enabled = false;
 bool mobile = false;
 SDL_Texture *g_ldp1450_font = nullptr;
 bool moves_overlay_enabled = false;
-Ldp1450Text g_ldp1450_lines[3];
+Ldp1450Text g_ldp1450_lines[27];
 bool rom_text_active = false;
 std::recursive_mutex yuv_mutex;
 std::vector<SDL_Texture *> retired_textures;
@@ -46,12 +47,12 @@ bool set_scoreboard_layout(const char *layout)
 {
     if (!strcmp(layout, "left")) score_layout = ScoreLayout::Left;
     else if (!strcmp(layout, "right")) score_layout = ScoreLayout::Right;
-    else if (!strcmp(layout, "top")) score_layout = ScoreLayout::Top;
+    else if (!strcmp(layout, "center")) score_layout = ScoreLayout::Center;
     else return false;
     return true;
 }
 
-bool horizontal_scoreboard() { return score_layout == ScoreLayout::Top; }
+bool horizontal_scoreboard() { return score_layout == ScoreLayout::Center; }
 
 SDL_Point scoreboard_size()
 {
@@ -81,11 +82,27 @@ void place_scoreboard(SDL_Rect &rect, int output_width)
     }
 }
 
-void place_annunciator(SDL_Rect &rect, int output_width)
+bool set_skill_layout(const char *layout)
 {
-    // Keep the dedicated Space Ace skill panel opposite the score bezel.
-    if (score_layout == ScoreLayout::Right)
-        rect.x = output_width - rect.x - rect.w;
+    if (strcmp(layout, "left") && strcmp(layout, "right")) return false;
+    skill_enabled = true;
+    skill_right = !strcmp(layout, "right");
+    return true;
+}
+
+bool show_skill() { return skill_enabled; }
+
+void place_annunciator(SDL_Rect &rect, int output_width, int output_height)
+{
+    rect.x = skill_right ? output_width - rect.w : 0;
+    rect.y = output_height - rect.h;
+}
+
+void place_annunciator(SDL_Rect &rect, SDL_Renderer *renderer)
+{
+    int width, height;
+    if (SDL_GetRenderOutputSize(renderer, &width, &height))
+        place_annunciator(rect, width, height);
 }
 
 void draw_hud(SDL_Renderer *renderer, int height, double maximum)
@@ -233,7 +250,7 @@ bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
     return true;
 }
 void queue_text(unsigned slot, const char *text, int x, int y) {
-    if (slot >= 3) return;
+    if (slot >= sizeof(g_ldp1450_lines)/sizeof(*g_ldp1450_lines)) return;
     rom_text_active = true;
     g_ldp1450_lines[slot].set(text, x, y);
 }

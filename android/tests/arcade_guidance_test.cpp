@@ -4,6 +4,8 @@
 #include "arcade_move_policy.h"
 #include "arcade_euro_policy.h"
 #include "arcade_i86_policy.h"
+#include "android_philips_text.h"
+#include <string>
 #include <vector>
 #include <algorithm>
 #include <cassert>
@@ -11,6 +13,84 @@
 #include <cstdlib>
 #include <cstring>
 int main(int argc, char **argv) {
+    {
+        PhilipsText page;
+        std::string output[PhilipsText::rows];
+        auto send=[&](const char *command,const char *replacement=nullptr) {
+            return page.apply(reinterpret_cast<const uint8_t*>(command),std::strlen(command),
+                [&](unsigned row,const char *text){output[row]=text;},replacement);
+        };
+        assert(send("D/W0305@Score 1234@"));
+        assert(output[3].substr(5,10)=="Score 1234");
+        assert(send("D/W0405@3 Lives@"));
+        assert(send("D/W0305@      @") && output[3].substr(5,6)=="      ");
+        assert(output[4].substr(5,7)=="3 Lives");
+        assert(send("D/E0") && output[4].empty());
+        assert(send("D/W0505@HIGH SCORE@") && output[5].empty());
+        assert(send("D/W0605@A\023A@"));
+        assert(send("D/E1") && output[5].substr(5,10)=="HIGH SCORE");
+        assert(output[6][6]==0x13);
+        assert(!send("D/W9900@bad@") && !send("D/W0439@overflow@"));
+        assert(send("D/W1107@SWORD@","") && output[11].find("SWORD")==std::string::npos);
+        assert(send("D/W1107@CREDIT 1@") && output[11].substr(7,8)=="CREDIT 1");
+        assert(send("D/HCL"));
+        for(auto &line:output)assert(line.empty());
+    }
+    if (argc == 4) {
+        const bool euro_ace=!std::strcmp(argv[2],"aceeuro");
+        const bool euro91=!std::strcmp(argv[2],"ace91_euro");
+        std::vector<uint8_t> memory(0x100000,0);
+        FILE *file=std::fopen(argv[1],"rb");assert(file);
+        const unsigned length=euro_ace?40960:65536, origin=euro_ace?0:0xf0000;
+        assert(std::fread(memory.data()+origin,1,length,file)==length);std::fclose(file);
+        arcade_configure_guidance(0,false,false);
+        arcade_prepare_rom_guidance(argv[2],memory.data(),memory.size(),true);
+        ScoreboardState state;
+        assert(arcade_read_scoreboard(memory.data(),memory.size(),state));
+        auto word=[&](unsigned at,unsigned n){memory[at]=n&255;memory[at+1]=n>>8;};
+        if(euro_ace) {
+            memory[0xa247]=2;memory[0xa231]=0x82;memory[0xa239]=0x81;
+            word(0xa232,1234);word(0xa23a,5678);memory[0xa14b]=0x42;
+            assert(arcade_read_scoreboard(memory.data(),memory.size(),state));
+            assert(state.players==2 && state.score[0]==1234 && state.score[1]==5678);
+            assert(state.lives[0]==2 && state.lives[1]==1 && state.credits==42);
+            assert(arcade_m80_observer);
+            arcade_m80_observer(0x1c2d);arcade_m80_observer(0x1c92);
+            for(unsigned skill=0;skill<3;++skill) {
+                memory[0xa2d4]=skill;unsigned level=99;
+                assert(arcade_read_ace_skill(level) && level==skill);
+            }
+            memory[0xa2d4]=3;unsigned level=99;assert(!arcade_read_ace_skill(level));
+            memory[0xa231]=memory[0xa239]=0;
+        } else {
+            assert(arcade_i86_observer);
+            const unsigned shift=euro91?0x280:0, data=0x10000;
+            arcade_i86_observer(data+0xd64,data,0);
+            // Initialization hook runs after the ROM writes the participant ID.
+            for(unsigned i=0;i<2;i++) {
+                const unsigned record=0x1d100+12*i;
+                memory[record+3]=i+1;memory[record+5]=3-i;word(record+6,123+100*i);
+                arcade_i86_observer(data+0xa67,data,record-data);
+            }
+            // A normal first game has no continue flag. It must still display.
+            word(data+0xc026-shift,0);word(data+0xc106-shift,0);word(data+0xc028-shift,42);
+            assert(arcade_read_scoreboard(memory.data(),memory.size(),state));
+            assert(state.players==2 && state.score[0]==123 && state.score[1]==223);
+            assert(state.lives[0]==3 && state.lives[1]==2 && state.credits==42);
+            arcade_i86_observer(data+0xeb7,data,0);
+            assert(arcade_read_scoreboard(memory.data(),memory.size(),state) && state.players==0);
+            arcade_i86_observer(data+0xcb4,data,0);
+            assert(arcade_read_scoreboard(memory.data(),memory.size(),state) && state.players==1);
+            arcade_i86_observer(data+0xd17,data,0);
+        }
+        assert(arcade_read_scoreboard(memory.data(),memory.size(),state) && state.players==0);
+        // A different program with the same name must not enable the adapter.
+        memory[origin+100]^=1;
+        arcade_prepare_rom_guidance(argv[2],memory.data(),memory.size(),true);
+        assert(!arcade_read_scoreboard(memory.data(),memory.size(),state));
+        std::printf("%s: score/lives, participants, game over, guidance-Off and CRC refusal passed\n",argv[2]);
+        return 0;
+    }
     if (argc == 3) {
         const int version=std::atoi(argv[2]);
         std::vector<uint8_t> original(0x100000,0);
@@ -65,6 +145,13 @@ int main(int argc, char **argv) {
         std::copy(original.begin()+0xf0000,original.end(),live.begin()+0x10000);
         assert(arcade_configure_dl2_moves(live.data(),live.size(),true,layout->game,version));
         auto word=[&](unsigned at,unsigned value){live[0x10000+at]=value&255;live[0x10001+at]=value>>8;};
+        ScoreboardState score;
+        word(layout->player-4,2);word(layout->player+2,3);word(layout->player+4,2);
+        word(layout->player+6,12340);word(layout->player+8,56780);word(layout->frame-2,42);
+        const auto unchanged=live;
+        assert(arcade_read_scoreboard(live.data(),live.size(),score));
+        assert(score.players==2 && score.score[0]==1234 && score.score[1]==5678);
+        assert(score.lives[0]==3 && score.lives[1]==2 && score.credits==42 && live==unchanged);
         unsigned checked=0;
         for (unsigned record=0;record<layout->count;++record) {
             const auto *rec=original.data()+0xf0000+layout->table+14*record;

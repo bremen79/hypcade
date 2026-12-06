@@ -19,6 +19,9 @@ from verify_dl2_watch import driver_method
 
 CAPTURE = r'''
 #include "scoreboard_state.h"
+namespace video { namespace android_video {static bool show_skill(){return false;}} static void draw_annunciator(unsigned){} }
+static bool arcade_read_ace_skill(unsigned &){return false;}
+static bool arcade_read_scoreboard(const unsigned char*,unsigned,ScoreboardState &){return false;}
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -139,6 +142,7 @@ def main():
                            'void laireuro::update_android_scoreboard()').replace('laireuro::', 'EuroMachine::')
     source = CAPTURE + '''
 struct EuroMachine {
+    const char *m_shortgamename="laireuro";
     unsigned char m_cpumem[65536]{};
     Capture *m_android_scoreboard=nullptr;
     void update_android_scoreboard();
@@ -151,13 +155,13 @@ struct EuroMachine {
     if not args.roms: return
     build = REPO/'local-tools/euro-moves-build'; euro_moves.build(build)
     prefix=(REPO/'tools/offline-moves/euro_routes.cpp').read_text().split('struct Input {')[0]
-    prefix=prefix.replace('struct EuroMachine {',CAPTURE+'\nstruct EuroMachine {\n Capture *m_android_scoreboard=nullptr;void update_android_scoreboard();')
+    prefix=prefix.replace('struct EuroMachine {',CAPTURE+'\nstruct EuroMachine {\n const char *m_shortgamename="laireuro"; Capture *m_android_scoreboard=nullptr;void update_android_scoreboard();')
     cpp=args.output/'rom-scoreboard.cpp';cpp.write_text(prefix+method+ROM_MAIN)
     binary=args.output/'rom-scoreboard'
     subprocess.run(['c++','-std=c++17','-O3','-I'+str(build),'-I'+str(REPO/'src/scoreboard'),
                     '-I'+str(REPO/'android/app/jni'),'-I'+str(REPO/'tools/offline-moves/vendor/src'),
                     str(cpp),str(build/'z80.o'),str(build/'ldp.o'),'-o',str(binary)],check=True)
-    for game in ('laireuro','lair_ita'):
+    for game in ('laireuro','lair_ita','lair_d2'):
         rom=args.output/(game+'.bin');rom.write_bytes(euro_tables.load(args.roms/(game+'.zip'),game))
         scenarios=[('one-player',1,'-'),('two-player',2,'-')]
         if args.traces:

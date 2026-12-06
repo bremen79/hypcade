@@ -296,9 +296,8 @@ For example:
 Supported GUI flags initialize their switches: fast startup, CRT scanlines,
 smoothing, V-sync and FPS. Hardware decoding is automatic. With a command file,
 missing boolean flags use the native defaults (fast startup is off); without
-one Hypcade enables fast startup for supported games. Score remains enabled
-by default; `-scorebezel` and `-useoverlaysb N` are represented by the GUI's
-score/lives control rather than retained as independent switches.
+one Hypcade enables fast startup for supported games. Score/lives and Space Ace skill displays default to Off. Their native display
+flags are controlled by the GUI rather than retained as independent switches.
 
 GUI changes take priority and are saved. All discovered games are saved,
 including games you have not selected. Rescanning does not reread their command
@@ -474,58 +473,35 @@ scoreboard hardware, raw Linux multi-mouse/lightgun access and extra scoreboard
 windows are unsupported. The app requests neither Internet nor raw Bluetooth
 access; Android-paired controllers use the normal input path.
 
-### Dragon's Lair scoreboards
+### Scores, lives and Space Ace skill
 
-Dragon's Lair I (including European `laireuro` and Italian `lair_ita`) and
-supported Dragon's Lair II revisions offer a dropdown with
-**Off**, **Left**, **Right** and **Top**. Left is the original vertical bezel;
-Right places that same bezel at the right edge. Top uses Hypseus's horizontal
-scoreboard with white, lit-segments-only digits and a transparent background
-across the top of the screen. The default is Left. These displays
-remain sharp when CRT scanlines are enabled. Space Ace A3 and SAE offer
-**Off**, **Left** and **Right**, with the dedicated skill panel opposite the
-score bezel. Games without placement support keep an on/off control.
+Every supported Dragon’s Lair I, Dragon’s Lair II and Space Ace ROM offers
+**Show score and lives: Off / Left / Right / Center**. The default is **Off**;
+saved choices remain authoritative. Left and Right place the vertical scoreboard
+at that screen edge. Center uses the horizontal scoreboard across the upper
+edge, with white digits and a transparent background. All layouts remain sharp
+when CRT scanlines are enabled. Off hides this optional scoreboard; original
+ROM-controlled text and graphics remain visible.
 
-European and Italian Dragon's Lair use a read-only RAM adapter for both players'
-scores and lives and the credit count. Player 2's numbers are hidden in a
-single-player game; both players appear in two-player games, with no lives
-digit for an eliminated player. All player numbers clear at game over.
-The original ROM-controlled text remains unchanged, including when the bezel is
-Off. These layouts reuse the same artwork and renderer as the US versions.
+The display reads both players’ scores and remaining lives, plus credits.
+A single-player game hides Player 2’s numbers. During a two-player match, an
+eliminated player’s score remains visible with their lives blank. Numbers clear
+when the match ends. The artwork supports six score digits, one life digit and
+two credit digits; invalid or unrepresentable values are blank rather than
+truncated. Score display works independently of Show moves and Watch Mode.
 
-**Show score and lives** uses the same graphical scoreboard as Dragon's
-Lair I for the US 3.19 ROM (`lair2`, default revision or `-version 6`). It shows
-the participating players' scores and lives plus the credit count, directly
-from the ROM's state. In a single-player game, Player 2's numbers stay blank;
-the artwork's fixed labels remain. In a two-player game, both scores appear
-from the start. A finished player's score stays visible while the match
-continues, with their lives blank. When the whole match ends, all player
-numbers disappear; final scores are not retained by the overlay.
-Turning it off leaves the game's original video and text unchanged.
-Other DL2 revisions remain disabled because their RAM layouts differ.
-The shared artwork has one digit per life count and two credit digits; values
-outside those display ranges are blank rather than truncated.
+Original Space Ace, its European revision and Enhanced also offer a separate
+**Show skill level: Off / Left / Right** control, defaulting to **Off**. Its
+Cadet/Captain/Ace panel sits in the selected bottom corner, independently of
+scoreboard placement and visibility. Space Ace ’91 has operator difficulty
+levels instead of that three-skill selection.
 
-Implementation notes: US 3.19 (CRC32 `e9453a1b`) copies its data to segment
-`0x1000`. Player life words are at offsets `0x56ac` and `0x56ae`, score words
-at `0x56b0` and `0x56b2`, and credits at `0xa156`. The original player count
-at `0x56a6` controls numeric visibility; unlike `0x56a4`, it remains two when
-one player is eliminated and the other continues. Zero means no active match.
-The ROM's life-display routine
-at `0x13b2`, score display at `0x166a` and credit display at `0x220a` establish
-these fields. Scores are divided by ten, matching the ROM's own display and
-high-score comparison. The adapter only reads RAM and updates the existing
-image scoreboard at the driver's regular display tick. Commercial ROM images
-and laserdisc media are not packaged; ROM-derived move metadata is included.
-
-For the supported European and Italian revisions, both six-digit scores are
-packed BCD at `0xa142` and `0xa145`, lives are at `0xa149` and `0xa14a`, and
-packed-BCD credits are at `0xa14b`. Bit 0 of `0xa001` marks attract/game over;
-`0xa153` selects one player (0) or two (1). The adapter samples these fields at
-the existing 50 Hz display tick. It shares digit formatting and visibility
-handling with DL2; US DL1 continues to feed the same renderer directly from
-its emulated scoreboard registers. Other European-board games and revisions
-remain excluded until their fields are verified.
+DL2 and Space Ace ’91 retain their native player text, including intermittent
+status and high-score screens. Philips text supports the full character page,
+including clearing and hiding/restoring it; it is not restricted to DL2’s move
+prompt. Native score/life counters are read without changing ROM or game RAM.
+The [validation document](VALIDATION.md#component-regression-coverage) records
+coverage and remaining runtime checks.
 
 ### Source and licensing
 

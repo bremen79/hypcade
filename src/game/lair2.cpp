@@ -347,7 +347,7 @@ bool lair2::init()
 {
     cpu::init();
 #ifdef __ANDROID__
-    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem));
+    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem),m_software_scoreboard);
 #endif
     if (m_difficulty_requested) {
         if (m_difficulty < 0 || m_difficulty > 4) {
@@ -373,8 +373,9 @@ bool lair2::init()
 #ifdef __ANDROID__
     if (m_software_scoreboard) {
         // Memory layout below belongs only to the CRC-checked US 3.19 ROM.
-        if (g_dl2_ver != 6 || strcmp(m_shortgamename, "lair2") != 0) {
-            LOGE << "DL2 scoreboard requires the US 3.19 ROM (-version 6)";
+        ScoreboardState state;
+        if (!arcade_read_scoreboard(m_cpumem,sizeof(m_cpumem),state)) {
+            LOGE << "Scoreboard requires a verified DL2 or Space Ace ’91 ROM";
             return false;
         }
         m_android_scoreboard = ScoreboardCollection::GetInstance();
@@ -402,21 +403,8 @@ void lair2::shutdown()
 void lair2::update_android_scoreboard()
 {
     if (!m_android_scoreboard) return;
-    // US 3.19 copies its code/data into segment 0x1000. Read little-endian
-    // words without alignment assumptions. No ROM or RAM values are modified.
-    const auto word = [this](unsigned offset) {
-        return unsigned(m_cpumem[0x10000 + offset]) |
-               (unsigned(m_cpumem[0x10000 + offset + 1]) << 8);
-    };
-    // The original player count survives elimination/continues; 56a4 can
-    // shrink while a two-player match is still in progress. Zero ends a match.
     ScoreboardState state;
-    state.players = word(0x56a6);
-    for (unsigned player = 0; player < 2; ++player) {
-        state.score[player] = word(0x56b0 + player * 2) / 10;
-        state.lives[player] = word(0x56ac + player * 2);
-    }
-    state.credits = word(0xa156);
+    if (!arcade_read_scoreboard(m_cpumem,sizeof(m_cpumem),state)) return;
     update_scoreboard_state(*m_android_scoreboard, state);
 }
 #endif

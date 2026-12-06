@@ -124,52 +124,38 @@ public final class LauncherLogicTest {
                     "Suppress splash exactly once for " + game);
             check(!startup.contains("-fastboot"), "Splash suppression must not enable fast boot for " + game);
         }
-        check(argv.contains("-scorebezel"), "Score/lives default on for supported games");
-        for (String ace : new String[]{"ace", "ace_a", "ace_a2", "sae"}) {
-            check(Arrays.asList(config(ace,"vldp/demo/frames.txt","", "").arguments(root)).contains("-dedannunbezel"),
-                    "Space Ace uses its dedicated skill bezel: " + ace);
-            List<String> custom = Arrays.asList(config(ace,"vldp/demo/frames.txt","", "-annunbezel").arguments(root));
-            check(custom.contains("-annunbezel") && !custom.contains("-dedannunbezel"), "Preserve custom annunciator");
-            LaunchConfig hidden = new LaunchConfig("id", "test", ace, "vldp/demo/frames.txt", "", "", MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
-            check(!Arrays.asList(hidden.arguments(root)).contains("-dedannunbezel"), "Score switch hides Space Ace bezel");
-        }
-        check(!argv.contains("-dedannunbezel"), "Do not add Space Ace artwork to other games");
-        LaunchConfig noScore = new LaunchConfig("id", "test", "lair", "vldp/demo/frames.txt", "", "", MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
-        check(!Arrays.asList(noScore.arguments(root)).contains("-scorebezel") &&
-                Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"), "Off also suppresses the native overlay scoreboard");
-        check(noScore.withId("new").scoreLayout == LaunchConfig.SCORE_OFF, "Preserve disabled score preference");
-        for (String game : new String[]{"lair", "dle11", "dle21", "lair2", "laireuro", "lair_ita",
-                "lair_a", "lair_b", "lair_c", "lair_d", "lair_e", "lair_f"}) {
-            check(LaunchConfig.supportsScorePlacement(game), "DL scoreboard placement: " + game);
-            int defaultLayout = game.equals("laireuro") || game.equals("lair_ita")
-                    ? LaunchConfig.SCORE_OFF : LaunchConfig.SCORE_TOP;
-            check(config(game,"vldp/demo/frames.txt","", "").scoreLayout == defaultLayout,
-                    "Default DL scoreboard placement: " + game);
-            for (int layout = LaunchConfig.SCORE_OFF; layout <= LaunchConfig.SCORE_TOP; layout++) {
-                LaunchConfig placed = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
-                        MoveMode.OFF, false, layout);
-                List<String> launch = Arrays.asList(placed.arguments(root));
-                check(placed.withId("copy").scoreLayout == layout, "Keep scoreboard placement");
-                check(launch.contains("-scorebezel") == (layout != LaunchConfig.SCORE_OFF), "Off hides scoreboard");
-                if (layout != LaunchConfig.SCORE_OFF)
-                    check(launch.get(launch.indexOf("-scorebezel_layout") + 1).equals(
-                            LaunchConfig.SCORE_LAYOUTS[layout].toLowerCase(java.util.Locale.ROOT)), "Selected native layout");
+        check(!argv.contains("-scorebezel"), "Score/lives default off");
+        for (String game : LaunchConfig.GAME_IDS) {
+            check(config(game,"vldp/demo/frames.txt","", "").scoreLayout==LaunchConfig.SCORE_OFF,
+                    "Default score display must be Off: " + game);
+            if (!LaunchConfig.supportsScorePlacement(game)) continue;
+            check(Arrays.equals(LaunchConfig.scoreLayouts(game), new String[]{"Off","Left","Right","Center"}),
+                    "Common score layouts: " + game);
+            for (int layout=0;layout<=LaunchConfig.SCORE_CENTER;layout++) {
+                LaunchConfig placed=new LaunchConfig("id","test",game,"vldp/demo/frames.txt","","",
+                        MoveMode.OFF,false,layout);
+                List<String> launch=Arrays.asList(placed.arguments(root));
+                check(launch.contains("-scorebezel")== (layout!=0), "Score choice: " + game);
+                check(!launch.contains("-dedannunbezel"), "Score must not imply skill artwork");
+                if(layout!=0)check(valueAfter(launch,"-scorebezel_layout").equals(
+                        LaunchConfig.SCORE_LAYOUTS[layout].toLowerCase(java.util.Locale.ROOT)), "Layout argument");
+                check(placed.withId("copy").scoreLayout==layout,"Saved score layout");
             }
         }
-        for (String game : new String[]{"ace", "ace_a", "ace_a2", "sae"}) {
-            check(Arrays.equals(LaunchConfig.scoreLayouts(game), new String[]{"Off", "Left", "Right"}),
-                    "Space Ace offers only vertical scoreboard layouts");
-            for (int layout = LaunchConfig.SCORE_OFF; layout <= LaunchConfig.SCORE_RIGHT; layout++) {
-                LaunchConfig placed = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
-                        MoveMode.OFF, false, layout);
-                List<String> launch = Arrays.asList(placed.arguments(root));
-                check(launch.contains("-scorebezel") == (layout != LaunchConfig.SCORE_OFF), "Space Ace Off hides scoreboard");
-                check(launch.contains("-dedannunbezel") == (layout != LaunchConfig.SCORE_OFF), "Space Ace retains skill artwork");
-                if (layout != LaunchConfig.SCORE_OFF)
-                    check(launch.get(launch.indexOf("-scorebezel_layout") + 1).equals(
-                            LaunchConfig.SCORE_LAYOUTS[layout].toLowerCase(java.util.Locale.ROOT)), "Space Ace native layout");
+        for(String game:new String[]{"ace","ace_a","ace_a2","sae","aceeuro"}) {
+            for(int score=0;score<4;score++)for(int skillDisplay=0;skillDisplay<3;skillDisplay++) {
+                LaunchConfig placed=new LaunchConfig("id","test",game,"vldp/demo/frames.txt","","",
+                        MoveMode.OFF,false,score,-1,0,game,"",skillDisplay);
+                List<String> launch=Arrays.asList(placed.arguments(root));
+                check(launch.contains("-scorebezel")== (score!=0),"Independent score choice");
+                check(launch.contains("-dedannunbezel")== (skillDisplay!=0),"Independent skill choice");
+                if(skillDisplay!=0)check(valueAfter(launch,"-skillbezel_layout").equals(
+                        LaunchConfig.SKILL_LAYOUTS[skillDisplay].toLowerCase(java.util.Locale.ROOT)),"Skill placement");
+                check(placed.withId("copy").skillLayout==skillDisplay,"Saved skill layout");
             }
         }
+        LaunchConfig noScore = new LaunchConfig("id","test","lair","vldp/demo/frames.txt","","",MoveMode.OFF,false,0);
+        check(Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"),"Off suppresses legacy score overlay");
         for (String game : new String[]{"laireuro", "lair_ita"}) {
             check(!LaunchConfig.supportsFastBoot(game), "European score support does not enable fastboot");
             LaunchConfig hidden = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
@@ -177,15 +163,15 @@ public final class LauncherLogicTest {
             check(!Arrays.asList(hidden.arguments(root)).contains("-noscoreboard"), "Preserve European native ROM text");
             String version = game.equals("lair_ita") ? "2" : "1";
             check(LaunchConfig.supportsScore(game, Arrays.asList("-version", version)), "Mapped European revision");
-            check(!LaunchConfig.supportsScore(game, Arrays.asList("-version", "3")), "Unmapped European revision");
+            check(!LaunchConfig.supportsScore(game, Arrays.asList("-version", "99")), "Unknown European revision");
             check(!Arrays.asList(config(game,"vldp/demo/frames.txt","", "-version 3").arguments(root)).contains("-scorebezel"),
                     "Unmapped European revision has no RAM scoreboard");
         }
-        for (String unsupported : new String[]{ "ace91", "singe", "aceeuro", "cliff", "lair_d2"})
+        for (String unsupported : new String[]{ "singe", "cliff"})
             check(!LaunchConfig.supportsScore(unsupported), "No optional scoreboard for " + unsupported);
-        check(Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "").arguments(root)).contains("-scorebezel"),
-                "DL2 US 3.19 enables shared scoreboard");
-        check(!LaunchConfig.supportsScore("lair2", Arrays.asList("-version", "5")), "Do not read 3.19 layout from 3.18");
+        check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "").arguments(root)).contains("-scorebezel"),
+                "DL2 US 3.19 score display defaults off");
+        check(LaunchConfig.supportsScore("lair2", Arrays.asList("-version", "5")), "3.18 has its own scoreboard layout");
         check(LaunchConfig.supportsScore("lair2", Arrays.asList("-version", "6")), "Explicit 3.19 scoreboard");
         check(!LaunchConfig.supportsFastBoot("lair2"), "Score support must not enable unsupported fastboot");
         check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "-version 5").arguments(root)).contains("-scorebezel"),

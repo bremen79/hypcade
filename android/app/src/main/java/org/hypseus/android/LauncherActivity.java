@@ -126,6 +126,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private int scoreLayout = LaunchConfig.defaultScoreLayout("");
     private Button difficultyButton;
     private Button skillButton;
+    private Button skillDisplayButton;
+    private int skillLayout;
     private int difficulty;
     private int skill;
     private Switch showFps;
@@ -338,7 +340,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         showScore = option(advancedSection, "Show score and lives");
         showScore.setOnCheckedChangeListener((button, checked) -> {
             if (!applyingOptions) {
-                scoreLayout = checked ? LaunchConfig.defaultScoreLayout(selectedGame) : LaunchConfig.SCORE_OFF;
+                scoreLayout = checked ? LaunchConfig.SCORE_LEFT : LaunchConfig.SCORE_OFF;
                 rememberCurrent();
                 saveDraft();
             }
@@ -346,6 +348,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         scoreLayoutButton = choiceOption(advancedSection, "Show score and lives", view -> chooseSetting(
                 "Show score and lives", LaunchConfig.scoreLayouts(selectedGame),
                 scoreLayout, value -> scoreLayout = value));
+        skillDisplayButton = choiceOption(advancedSection, "Show skill level", view -> chooseSetting(
+                "Show skill level", LaunchConfig.SKILL_LAYOUTS, skillLayout, value -> skillLayout = value));
         showMovesButton = choiceOption(advancedSection, "Show moves", view -> chooseSetting(
                 "Show moves", MoveMode.labels(selectedGame), moveMode, value -> moveMode = value));
         timingCue = option(advancedSection, "Play move audio cue");
@@ -387,7 +391,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private LaunchConfig readProfile() {
         return new LaunchConfig(currentId, profileName.getText().length() == 0 ? profileTitle() : profileName.getText().toString(), selectedGame,
                 framefile.getText().toString(), script.getText().toString(), selectedOptions(),
-                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill, defaultGame, defaultVersion);
+                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout);
     }
 
     private void applyProfile(LaunchConfig config) {
@@ -402,6 +406,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         extras = config.extraArguments;
         difficulty = config.difficulty;
         skill = config.skill;
+        skillLayout = config.skillLayout;
         List<String> options = safeOptions();
         VideoOptions video = new VideoOptions(options);
         fastBoot.setChecked(video.fastBoot);
@@ -558,6 +563,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             json.put("scoreLayout", config.scoreLayout);
             json.put("difficulty", config.difficulty);
             json.put("skill", config.skill);
+            json.put("skillLayout", config.skillLayout);
             json.put("id", config.id).put("name", config.name).put("game", config.game)
                     .put("framefile", config.framefile).put("script", config.script)
                     .put("extra", config.extraArguments).put("moves", config.moveMode).put("cue", config.timingCue);
@@ -571,7 +577,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         return new LaunchConfig(json.optString("id", ""), json.optString("name", ""), json.optString("game", "lair"),
                 json.optString("framefile", ""), json.optString("script", ""), json.optString("extra", ""),
                 json.optInt("moves", MoveMode.OFF), json.optBoolean("cue", false), json.optInt("scoreLayout", LaunchConfig.defaultScoreLayout(json.optString("game", "lair"))), json.optInt("difficulty", -1), json.optInt("skill", 0),
-                json.optString("defaultGame", ""), json.optString("defaultVersion", ""));
+                json.optString("defaultGame", ""), json.optString("defaultVersion", ""), json.optInt("skillLayout", 0));
     }
 
     private void chooseStorage() {
@@ -1192,6 +1198,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         setGameOption(difficultyButton, levels.length > 1, available);
         if (levels.length > 1) difficultyButton.setText(levels[difficulty]);
         setGameOption(skillButton, GameDifficulty.spaceAce(game), available);
+        setGameOption(skillDisplayButton, LaunchConfig.supportsSkillDisplay(game), available);
+        skillDisplayButton.setText(LaunchConfig.SKILL_LAYOUTS[skillLayout]);
         skillButton.setText(GameDifficulty.SKILLS[skill]);
         setGameOption(watchButton, support.watch, available);
         boolean scoreSupported = LaunchConfig.supportsScore(game, safeOptions());

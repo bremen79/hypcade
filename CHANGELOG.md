@@ -3,6 +3,12 @@
 A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
+## TBD
+
+- Optional score and lives displays for all supported Dragon’s Lair I/II and Space Ace ROMs, off by default.
+- Separate Space Ace skill display in either bottom corner, off by default.
+- Restore native score, status and high-score text.
+
 ## v0.2.1
 
 - Improved user interface.

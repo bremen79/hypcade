@@ -75,6 +75,7 @@ static const Dl2PromptProfile dl2_prompts[] = {
     {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200},
 };
 static const Dl2PromptProfile *verified_dl2 = nullptr;
+static const uint8_t *dl2_memory = nullptr;
 static bool dl2_philips_prompt_ready = false;
 static const Dl2PromptProfile *dl2_profile(int version) {
     for (const auto &profile : dl2_prompts) if (profile.version == version) return &profile;
@@ -173,6 +174,7 @@ void (*arcade_m80_observer)(unsigned)=nullptr;
 static const uint8_t *extra_memory=nullptr;
 static const ArcadeI86Profile *i86_profile=nullptr;
 static unsigned extra_player=0,extra_base=0,extra_scene=0,extra_step=0;
+static unsigned score_players[2] = {}, score_participants = 0;
 static uint32_t extra_epoch=0;
 static bool extra_loading=true,extra_accepted=false,extra_ended=false;
 static bool euro_menu=false,euro_menu_completed=false;
@@ -187,6 +189,15 @@ static uint32_t rom_crc(const uint8_t *memory,size_t size) {
 static void observe_i86(unsigned pc,unsigned base,unsigned si) {
     if((pc>>16)!=1 || !i86_profile || base!=0x10000)return;
     const unsigned off=pc&65535;
+    // The continue flag is not a game-active flag: a first game keeps it zero.
+    if(off==0xa8a) {score_participants=0;score_players[0]=score_players[1]=0;}
+    if(off==0xcb4)score_participants=1;
+    if(off==0xd64)score_participants=2;
+    if(off==0xd02 || off==0xd17 || off==0xeb7)score_participants=0;
+    if(off==0xa67 && base+si+11<0x20000) {
+        const unsigned number=extra_memory[base+si+3];
+        if(number>=1 && number<=2)score_players[number-1]=base+si;
+    }
     if(off==0x831) {
         extra_player=base+si;extra_base=base;
         if(extra_player+8>=0x20000)extra_player=0;
@@ -214,11 +225,13 @@ static void observe_european_ace(unsigned pc) {
     if(pc==0x268d){extra_accepted=true;publish(ArcadeMove{});}
     if(pc==0x23da && extra_scene==24 && extra_step==29){extra_ended=true;publish(ArcadeMove{});}
 }
-void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size) {
+void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size,bool display) {
     arcade_i86_observer=nullptr;arcade_m80_observer=nullptr;i86_profile=nullptr;
+    score_players[0]=score_players[1]=score_participants=0;
+    if(!game || std::strncmp(game,"lair2",5)) {verified_dl2=nullptr;dl2_memory=nullptr;}
     extra_memory=nullptr;extra_player=extra_base=extra_scene=extra_step=extra_epoch=0;
     extra_loading=true;extra_accepted=false;extra_ended=false;euro_menu=euro_menu_completed=false;
-    if(!game || !memory || !arcade_guidance_enabled())return;
+    if(!game || !memory || (!display && !arcade_guidance_enabled()))return;
     if(!strcmp(game,"aceeuro") && size>=0xa400) {
         static const uint32_t chips[]={0x41264d46U,0xbc1c70cfU,0xff3f77c7U,0x8c83ac81U,0x03b58fc3U};
         for(unsigned i=0;i<5;++i)if(rom_crc(memory+i*8192,8192)!=chips[i])return;
@@ -410,12 +423,14 @@ Java_org_hypseus_android_HypseusActivity_nativeTakeWatchMove(JNIEnv *, jclass) {
 bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
                                 const char *game, int version) {
     verified_dl2 = nullptr;
+    dl2_memory = nullptr;
     dl2_philips_prompt_ready = false;
     const auto *profile = dl2_profile(version);
     if (!memory || size < 0x100000 || !game || !profile ||
         (std::strcmp(game,"lair2") && std::strcmp(game,profile->game)) ||
         rom_crc(memory+0xf0000,65536) != profile->crc) return false;
     verified_dl2 = profile;
+    dl2_memory = memory;
     if (!profile->gate) return true; // Older ROMs are read-only guidance sources.
     // Each 3.19 ROM has the same two branches at revision-specific addresses.
     // Bypass difficulty/assistance for On; skip text entirely for Off.
@@ -450,4 +465,54 @@ bool arcade_decode_dl2_philips_text(const uint8_t *command, size_t size, char (&
     dl2_philips_prompt_ready = move;
     if (!arcade_visual_moves_enabled()) text[0]=0;
     return true;
+}
+
+// Share revision pins and player addresses with the live ROM decoder. Reads only.
+bool arcade_read_scoreboard(const uint8_t *memory,size_t size,ScoreboardState &state) {
+    state = ScoreboardState{};
+    if (!memory || size<0xa400) return false;
+    const auto word=[memory](unsigned at){return unsigned(memory[at])|(unsigned(memory[at+1])<<8);};
+    if (verified_dl2 && memory==dl2_memory && size>=0x20000) {
+        const auto &p=*verified_dl2;
+        state.players=word(0x10000+p.player-4);
+        for(unsigned i=0;i<2;++i) {
+            state.lives[i]=word(0x10000+p.player+2+2*i);
+            state.score[i]=word(0x10000+p.player+6+2*i)/10;
+        }
+        state.credits=word(0x10000+p.frame-2);
+        return true;
+    }
+    if (memory!=extra_memory) return false;
+    if (i86_profile) {
+        if(size<0x20000)return false;
+        // SA91 allocates player records on the original ROM stack. Observe their
+        // initialization, rather than assuming fixed stack addresses.
+        state.players=score_participants;
+        for(unsigned i=0;i<2;++i)if(score_players[i]) {
+            state.lives[i]=memory[score_players[i]+5];
+            state.score[i]=word(score_players[i]+6);
+        }
+        state.credits=word(0x10000+i86_profile->credits);
+        return true;
+    }
+    if (arcade_m80_observer) {
+        // European SA's 1E41 routine converts these binary scores to the common
+        // BCD display cells. Read the live counters between those screen updates.
+        if((memory[0xa231]&63) || (memory[0xa239]&63))state.players=memory[0xa247];
+        for(unsigned i=0;i<2;++i) {
+            const unsigned at=0xa230+8*i;
+            state.lives[i]=memory[at+1]&63;
+            state.score[i]=word(at+2)|(unsigned(memory[at+4])<<16);
+        }
+        const unsigned credit=memory[0xa14b];
+        state.credits=(credit>>4)<=9 && (credit&15)<=9 ? (credit>>4)*10+(credit&15) : 100;
+        return true;
+    }
+    return false;
+}
+bool arcade_read_ace_skill(unsigned &level) {
+    if(!extra_memory || !arcade_m80_observer)return false;
+    level=extra_memory[0xa2d4];
+    ScoreboardState state;
+    return level<3 && euro_menu_completed && arcade_read_scoreboard(extra_memory,0x10000,state) && state.players>0 && state.players<=2;
 }

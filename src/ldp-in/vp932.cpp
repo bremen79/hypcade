@@ -29,6 +29,7 @@
 
 #ifdef __ANDROID__
 #include "../../android/app/jni/arcade_guidance.h"
+#include "../../android/app/jni/android_philips_text.h"
 #endif
 
 #include <stdio.h>
@@ -49,6 +50,9 @@ using namespace std;
 namespace vp932
 {
 Uint8 command[MAX_COMMAND_SIZE + 1];
+#ifdef __ANDROID__
+static PhilipsText text_page;
+#endif
 int command_pointer = 0;
 queue<Uint8> status_queue;
 bool g_search_pending = false;
@@ -254,8 +258,10 @@ void process_command()
         } else if (command[1] == '/') {
 #ifdef __ANDROID__
             char text[32];
-            if (arcade_decode_dl2_philips_text(command, command_pointer, text))
-                video::queue_ldp1450_line(2, text, 94, 189);
+            const bool prompt = arcade_decode_dl2_philips_text(command, command_pointer, text);
+            text_page.apply(command, command_pointer, [](unsigned row, const char *line) {
+                video::queue_ldp1450_line(3 + row, line, -11, 13 + 16 * row);
+            }, prompt ? text : nullptr);
 #else
             LOGD << "Text on screen (ignored)";
 #endif

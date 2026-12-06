@@ -65,9 +65,7 @@ public final class ArcadeSetupTest {
         GameScanner.Result found=GameScanner.scan(root.toFile(),Collections.emptyList(),()->false);
         check(found.games.size()==5,"Discover five valid games, ignore bad framefiles and escaped/cyclic links");
         for (LaunchConfig detected : found.games) {
-            int expected = detected.game.equals("ace") ? LaunchConfig.SCORE_LEFT
-                    : detected.game.equals("laireuro") || detected.game.equals("lair_ita")
-                    ? LaunchConfig.SCORE_OFF : LaunchConfig.SCORE_TOP;
+            int expected = LaunchConfig.SCORE_OFF;
             check(detected.scoreLayout == expected, "Default scoreboard layout for " + detected.game);
             check(new VideoOptions(LaunchConfig.splitArguments(detected.extraArguments)).smooth,
                     "New game profiles default to smooth video scaling");

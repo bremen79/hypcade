@@ -98,7 +98,7 @@ namespace cpu {
 }
 static std::string philips_text;
 namespace video {const int OVERLAY_LDP1450_LINE_SPACING=10;template<class... T> void draw_singleline_LDP1450(T...) {}
- void queue_ldp1450_line(unsigned slot,const char *text,int,int) {if(slot==2)philips_text=text;}
+ void queue_ldp1450_line(unsigned slot,const char *text,int,int) {if(slot==14)philips_text=text;}
 }
 
 #include "../../src/cpu/x86/i86.cpp"

@@ -1,0 +1,787 @@
+{
+  "scope": "DL1/DL2/Space Ace score/lives and independent original-Space-Ace skill displays, with revision-pinned host checks and API-25 x86 installed-APK display/menu validation.",
+  "supported_profiles": [
+    "ace",
+    "ace91",
+    "ace91_euro",
+    "ace_a",
+    "ace_a2",
+    "aceeuro",
+    "dle11",
+    "dle21",
+    "lair",
+    "lair2",
+    "lair2_211",
+    "lair2_300",
+    "lair2_314",
+    "lair2_315",
+    "lair2_316_euro",
+    "lair2_318",
+    "lair2_319_euro",
+    "lair2_319_span",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_d2",
+    "lair_e",
+    "lair_f",
+    "lair_ita",
+    "lair_n1",
+    "lair_x",
+    "laireuro",
+    "sae"
+  ],
+  "score_layouts": [
+    "Off",
+    "Left",
+    "Right",
+    "Center"
+  ],
+  "score_default": "Off",
+  "skill_profiles": [
+    "ace",
+    "ace_a",
+    "ace_a2",
+    "sae",
+    "aceeuro"
+  ],
+  "skill_layouts": [
+    "Off",
+    "Left",
+    "Right"
+  ],
+  "skill_default": "Off",
+  "saved_preferences_preserved": true,
+  "dl2_rom_checks": [
+    {
+      "version": 0,
+      "crc32": "13ec0600",
+      "rom_sha256": "99c7efc5ea2237c3a82afd344dab29b4d6847ae67cc7f421ee3ffe91a417432a",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9585,
+          6789
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7281,
+        "frame": 39492,
+        "opens": 39500,
+        "closes": 39494,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 1,
+      "crc32": "9f2660a3",
+      "rom_sha256": "191651e780430e52a2cc8f430f67bf3c1e30baafc6674af0d217453c89756462",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9241
+        ],
+        "record_count": 1192,
+        "count_guard_pc": 9729,
+        "frame": 38244,
+        "opens": 38252,
+        "closes": 38246,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 2,
+      "crc32": "dec4f2e3",
+      "rom_sha256": "08193057286143a38f0a9aea80adf39846984d34c6791d7d9bf77e49f768cd45",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          6711
+        ],
+        "record_count": 1194,
+        "count_guard_pc": 7203,
+        "frame": 37940,
+        "opens": 37948,
+        "closes": 37942,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 3,
+      "crc32": "af92b612",
+      "rom_sha256": "ee1cd35229f38dc7694c738517641fdaf6b83553f2d41978f194843fbbe5f7fc",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9585,
+          6789
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7281,
+        "frame": 39492,
+        "opens": 39500,
+        "closes": 39494,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 5,
+      "crc32": "64706492",
+      "rom_sha256": "ce3bd99b27bee199c968641d3ae90969019dcaf80a8e9f582f25cb8f6c17909c",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9601,
+          6849
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7341,
+        "frame": 40696,
+        "opens": 40704,
+        "closes": 40698,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 6,
+      "crc32": "e9453a1b",
+      "rom_sha256": "f537d7c29569e885816a083cd2dc57eed150232645d4cc5373acb5a64f466d8c",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9948,
+          6895
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7467,
+        "frame": 41304,
+        "opens": 41312,
+        "closes": 41306,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 7,
+      "crc32": "d68f1b13",
+      "rom_sha256": "3f38bf005b74dcaec7b02f0a7a96564b5d929288f77a1a9f68e45cf64862c0e4",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          8809,
+          6057
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 6549,
+        "frame": 39478,
+        "opens": 39486,
+        "closes": 39480,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 8,
+      "crc32": "cc23ad9f",
+      "rom_sha256": "912046d0e5dd5765200278ce0d932438623ac85b78eb6034c1ec5710f6387b07",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9180,
+          6127
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 6699,
+        "frame": 40520,
+        "opens": 40528,
+        "closes": 40522,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    },
+    {
+      "version": 9,
+      "crc32": "4b9a811d",
+      "rom_sha256": "ba130ecf15e8ee270bf34144264fc90cec7bd157386521f2bccafbb428c080b6",
+      "passed": true,
+      "rom_instructions": {
+        "loader_pcs": [
+          9870,
+          6897
+        ],
+        "record_count": 1200,
+        "count_guard_pc": 7389,
+        "frame": 41320,
+        "opens": 41328,
+        "closes": 41322,
+        "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "actionable_records": 550
+      }
+    }
+  ],
+  "space_ace_adapter_checks": [
+    {
+      "game": "aceeuro",
+      "passed": true,
+      "original_cpu_cases": 8,
+      "rom_sha256": "34f13cc76e9462d2019804cea42e34812ad165b35bbfb5e8aa3f192a5325419f"
+    },
+    {
+      "game": "ace91",
+      "passed": true,
+      "original_cpu_cases": 0,
+      "rom_sha256": "83b55bd3768fabb2893bdc8e6e5401c77958173ac1275ab514798a0f143364f8"
+    },
+    {
+      "game": "ace91_euro",
+      "passed": true,
+      "original_cpu_cases": 0,
+      "rom_sha256": "d03fd4f43d4a210a4c80f6063dac4eb840ef4790b7417fb91121511ecec23bcd"
+    }
+  ],
+  "european_dl1_original_cpu_lifecycle": [
+    {
+      "game": "laireuro",
+      "mode": "one-player",
+      "passed": true,
+      "result": "PASS ROM players=1 turns=1 game_over=1 max_score=0 peak_credits=4"
+    },
+    {
+      "game": "laireuro",
+      "mode": "two-player",
+      "passed": true,
+      "result": "PASS ROM players=2 turns=3 game_over=1 max_score=0 peak_credits=4"
+    },
+    {
+      "game": "lair_ita",
+      "mode": "one-player",
+      "passed": true,
+      "result": "PASS ROM players=1 turns=1 game_over=1 max_score=2500 peak_credits=4"
+    },
+    {
+      "game": "lair_ita",
+      "mode": "two-player",
+      "passed": true,
+      "result": "PASS ROM players=2 turns=3 game_over=1 max_score=2500 peak_credits=4"
+    },
+    {
+      "game": "lair_d2",
+      "mode": "one-player",
+      "passed": true,
+      "result": "PASS ROM players=1 turns=1 game_over=1 max_score=0 peak_credits=4"
+    },
+    {
+      "game": "lair_d2",
+      "mode": "two-player",
+      "passed": true,
+      "result": "PASS ROM players=2 turns=3 game_over=1 max_score=0 peak_credits=4"
+    }
+  ],
+  "shared_external_scoreboard_profiles": [
+    "lair",
+    "lair_a",
+    "lair_b",
+    "lair_c",
+    "lair_d",
+    "lair_e",
+    "lair_f",
+    "lair_n1",
+    "lair_x",
+    "dle11",
+    "dle21",
+    "ace",
+    "ace_a",
+    "ace_a2",
+    "sae"
+  ],
+  "external_scoreboard_scope": "Existing original register-driven driver, with common Java layout/default checks; no new per-ROM full-game replay.",
+  "host_checks": {
+    "launcher": true,
+    "dl2_lifecycle_all_nine": true,
+    "philips_page": true,
+    "sony_lowercase_labels": true,
+    "score_skill_independence": true,
+    "bottom_corner_skill_geometry": true,
+    "gles2_and_software": true,
+    "android_java_compile": true,
+    "android_armv7_native_syntax": true,
+    "skill_toggle_preserves_scoreboard_setting": true,
+    "skill_uses_actual_renderer_output_bounds": true
+  },
+  "android_runtime_tested": true,
+  "release_apks_built": true,
+  "limitations": [
+    "DLE 1.1 ROM payload was unavailable for installed-APK validation.",
+    "Installed-APK checks are short startup/lifecycle/layout/menu probes, not a full-game or all-difficulty/skill matrix.",
+    "Runtime checks use API-25 x86 arcade; signed ARMv7/ARM64 builds and package checks do not establish mobile-device runtime behavior or AAudio recovery.",
+    "Singe and other arcade families are outside the requested extension."
+  ],
+  "reproduction": [
+    "python3 android/tests/test_launcher_logic.py",
+    "python3 android/tests/test_dl2_scoreboard.py",
+    "python3 android/tests/test_euro_scoreboard.py --roms ROM_DIRECTORY",
+    "python3 android/tests/test_arcade_guidance.py --dl2-roms DL2_ROM_DIRECTORY --sa-roms SA_ROM_DIRECTORY",
+    "LP_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 android/tests/test_crt_shader.py --native"
+  ],
+  "sources": {
+    "android/app/jni/android_philips_text.h": "a4c60ae79ad8b41765a5c0399ab6f9818db8b998d9ebb6666064f11ea4b36a91",
+    "android/app/jni/android_ldp1450_text.h": "c6965d909ccd1ad1bfc01ea7218f05a3a731eabb9b98419bd0b0ecf6738dfc05",
+    "android/app/jni/arcade_guidance.cpp": "fde4e5837599952c9551e655b52c96c393d74b66b84735e674e7ede1bd00d3ec",
+    "android/app/jni/arcade_guidance.h": "9481da3df272ecab9dac4ab8f2c28494984939e8bfbbb1023963af29b9dc7e93",
+    "android/app/src/main/java/org/hypseus/android/LaunchConfig.java": "c32140d958a5c989347dc28854e5e4eb26dca495e6afc2a750e6e815fc56beb9",
+    "android/app/src/main/java/org/hypseus/android/LauncherActivity.java": "5c39fb0151983121540bcfabc7ae4b153774dbcb69df745ead069f03c96e6691",
+    "android/app/src/main/java/org/hypseus/android/GameCommands.java": "7e7a8439ea3513a024888fe5850ce3c011b1a145d98bcc991d10e0e5614ad7ff",
+    "android/app/src/main/java/org/hypseus/android/GameDifficulty.java": "4ff9d3a0202afabf7a49cf26607f34caa84fe6be33c316c3db5fab74811ccd34",
+    "src/game/lair2.cpp": "b2fb6ecef4a7139dedc7e98e4020dd500bd8dabc712e018db46bdd954f4d53a8",
+    "src/game/laireuro.cpp": "eca764272ca215d4818c7dc54b918018bac892c81dd740b3a574d86a1741ebb7",
+    "src/io/cmdline.cpp": "1486a1885b87fea0148aec028036aeda2d4250f22f2b81d51ac0e253ed80d1d5",
+    "src/ldp-in/vp932.cpp": "03f78305f70cb0a15c603a2a18588643e5941a9ed6ca16d3674e3a10ce4a53b6",
+    "src/video/video.cpp": "5227d1631236622b8f3d7e7b6652d9ef18fc3423568e13dd3f9081ee99d58bf9",
+    "src/video/video_android.cpp": "b05f12b68046dc9b5ec6f50adc5b87fc2927c83fbf1c853e3f6ae4d4c1332de7",
+    "src/video/video_android.h": "97f55aede6e8b3e37ba56eca8812242c74819b678f1930c8d0a00503c98e1bd4",
+    "src/scoreboard/scoreboard_state.h": "ab57d9f3ee9da546b0dfd5cff1c8f3d3ebac28face1ecd2e659950e8ed4ceb0c",
+    "android/tests/arcade_guidance_test.cpp": "64e237c24dfc154558a1bba23263d1611181ff2a92fbcf85ddef0850c092c80b",
+    "android/tests/test_arcade_guidance.py": "0a1c49e13ccd2b480cf8bc181f51957a57efa5d8f5b8192f59e82ac81591f3b1",
+    "android/tests/test_dl2_scoreboard.py": "aa8722c9b091c98d16b45e803912242cf71237b333d4bc4098bca26327e06ba8",
+    "android/tests/test_euro_scoreboard.py": "4d3dd8573a3f4d036edaec993b428e6f47ff22d9b58e67d4adc271131a217da9",
+    "android/tests/LauncherLogicTest.java": "3e4d081ba6bb3ff959e630b651d872c8275d57ff83f0374c6a243f85497f9839",
+    "android/tests/ArcadeSetupTest.java": "11564ec2c76d4383c7f07bc74a70f461852348980e96bdf060f88a4278f6b4cc",
+    "android/tests/crt_frame_test.cpp": "2388fff7c774e7d1ba09960c3cc30da1ef8d7f2f9549b4aeaefbb6c7d2f01f12"
+  },
+  "release_apk_report": "release-apks.json",
+  "android_runtime": {
+    "environment": {
+      "api": 25,
+      "abi": "x86",
+      "flavor": "arcadeEmulatorRelease",
+      "renderer": "opengles2",
+      "guest_ram_mib": 1024,
+      "guest_cpu_cores": 1,
+      "media": "Synthetic black MPEG-2; ROM/video payloads unchanged; RAM observer opens process memory read-only."
+    },
+    "current_apk_sha256": "64d1cd94523465b75bb4ee99592bc3e7f78f794f22668cf7081791f010e69a8e",
+    "startup_panel_matrix": {
+      "tested_roms": [
+        "ace",
+        "ace91",
+        "ace91_euro",
+        "ace_a",
+        "ace_a2",
+        "aceeuro",
+        "dle21",
+        "lair",
+        "lair2",
+        "lair2_211",
+        "lair2_300",
+        "lair2_314",
+        "lair2_315",
+        "lair2_316_euro",
+        "lair2_318",
+        "lair2_319_euro",
+        "lair2_319_span",
+        "lair_a",
+        "lair_b",
+        "lair_c",
+        "lair_d",
+        "lair_d2",
+        "lair_e",
+        "lair_f",
+        "lair_ita",
+        "lair_n1",
+        "lair_x",
+        "laireuro",
+        "sae"
+      ],
+      "passed": 29,
+      "skipped": {
+        "dle11": "ROM payload unavailable"
+      },
+      "checks": [
+        "Original-ROM startup remains running",
+        "Center Player 1/Credits/Player 2 labels visible",
+        "Mapped Exit ends emulator process and retains launcher"
+      ],
+      "apk_sha256": "371ad811a44ab1601f9b53d75a73ef93817f1246ada78ed0eeab6189b97b3189",
+      "scope": "Scoreboard startup; skill anchoring/enablement are covered separately on the current APK."
+    },
+    "current_apk_layout_cases": [
+      {
+        "game": "ace",
+        "score_layout": "off",
+        "skill_layout": "right",
+        "passed": true,
+        "capture_sha256": "37431fe97f562f154eab0c2c19c8d6c9f5a561b9fab240b2e2b57eefbb278ba8"
+      },
+      {
+        "game": "ace",
+        "score_layout": "left",
+        "skill_layout": "off",
+        "passed": true,
+        "capture_sha256": "5602e9d7fb304b2fd987def615bc53c372b63319fd6ff2f5710b63b562e8da41"
+      },
+      {
+        "game": "ace",
+        "score_layout": "right",
+        "skill_layout": "off",
+        "passed": true,
+        "capture_sha256": "e44a52cf6fc18ee79afe8c30890515f3202a87e34d7a5906c7a2913fcb710aa7"
+      },
+      {
+        "game": "ace",
+        "score_layout": "center",
+        "skill_layout": "left",
+        "passed": true,
+        "capture_sha256": "db5c5d58485f036c70c32ad8fb7c34194c13f40784213fc3678e1aad6e3aa75a"
+      },
+      {
+        "game": "aceeuro",
+        "score_layout": "center",
+        "skill_layout": "right",
+        "passed": true,
+        "capture_sha256": "f89fbc1d1fad3f5179c2583d9e1a383faa9a1670c2ca11302b44f0afa932bc94"
+      },
+      {
+        "game": "ace91",
+        "score_layout": "center",
+        "skill_layout": "off",
+        "passed": true,
+        "capture_sha256": "312f39fa69b61d7265ec4c0670e3ecd2ddab517492ef5860bbefed70fd70b3b1"
+      }
+    ],
+    "skill_pixel_checks": [
+      {
+        "game": "ace",
+        "score_layout": "off",
+        "skill_layout": "right",
+        "three_rows_visible": true,
+        "row_pixel_counts": [
+          1325,
+          1362,
+          902
+        ],
+        "capture_sha256": "37431fe97f562f154eab0c2c19c8d6c9f5a561b9fab240b2e2b57eefbb278ba8",
+        "score_off_remains_hidden": true
+      },
+      {
+        "game": "ace",
+        "score_layout": "center",
+        "skill_layout": "left",
+        "three_rows_visible": true,
+        "row_pixel_counts": [
+          1325,
+          1362,
+          902
+        ],
+        "capture_sha256": "db5c5d58485f036c70c32ad8fb7c34194c13f40784213fc3678e1aad6e3aa75a"
+      },
+      {
+        "game": "aceeuro",
+        "score_layout": "center",
+        "skill_layout": "right",
+        "three_rows_visible": true,
+        "row_pixel_counts": [
+          1325,
+          1362,
+          1365
+        ],
+        "capture_sha256": "f89fbc1d1fad3f5179c2583d9e1a383faa9a1670c2ca11302b44f0afa932bc94",
+        "rom_skill": 0,
+        "cadet_highlight_matches_rom": true,
+        "bright_cadet_pixels": 743
+      }
+    ],
+    "menu_checks": [
+      {
+        "game": "ace",
+        "defaults_off": true,
+        "center_label_and_choices": true,
+        "saved_selection_survives_restart": true,
+        "independent_skill": true
+      },
+      {
+        "game": "aceeuro",
+        "defaults_off": true,
+        "center_label_and_choices": true,
+        "saved_selection_survives_restart": true,
+        "independent_skill": true
+      },
+      {
+        "game": "lair",
+        "defaults_off": true,
+        "center_label_and_choices": true,
+        "saved_selection_survives_restart": true,
+        "independent_skill": false
+      },
+      {
+        "game": "lair2",
+        "defaults_off": true,
+        "center_label_and_choices": true,
+        "saved_selection_survives_restart": true,
+        "independent_skill": false
+      },
+      {
+        "game": "ace91",
+        "defaults_off": true,
+        "center_label_and_choices": true,
+        "saved_selection_survives_restart": true,
+        "independent_skill": false
+      }
+    ],
+    "two_player_checks": [
+      {
+        "game": "lair2",
+        "layout": "center",
+        "observed_states": [
+          {
+            "players": 65535,
+            "lives": [
+              65535,
+              65535
+            ],
+            "score": [
+              6553,
+              6553
+            ]
+          },
+          {
+            "players": 0,
+            "lives": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              3,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              2
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              2
+            ],
+            "score": [
+              0,
+              0
+            ]
+          }
+        ],
+        "two_participants_and_life_loss_verified": true
+      },
+      {
+        "game": "laireuro",
+        "layout": "left",
+        "observed_states": [
+          {
+            "players": 0,
+            "lives": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 0,
+            "lives": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              3,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              3,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              2
+            ],
+            "score": [
+              0,
+              0
+            ]
+          }
+        ],
+        "two_participants_and_life_loss_verified": true
+      },
+      {
+        "game": "lair_ita",
+        "layout": "right",
+        "observed_states": [
+          {
+            "players": 0,
+            "lives": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              3,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              3,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              3
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              2
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          {
+            "players": 2,
+            "lives": [
+              2,
+              2
+            ],
+            "score": [
+              0,
+              0
+            ]
+          }
+        ],
+        "two_participants_and_life_loss_verified": true
+      }
+    ],
+    "numeric_score_life_pixel_checks": {
+      "samples": 24,
+      "all_match_read_only_rom_state": true,
+      "profiles": [
+        "ace91",
+        "aceeuro",
+        "lair2"
+      ],
+      "scope": "Center digits compared against the original ROM state in the captured single/two-player lifecycle samples; not a complete-game matrix."
+    },
+    "native_text": {
+      "sony_copyright_visible": true,
+      "european_dl2_prompts_visible_with_optional_scoreboard_off": true,
+      "philips_full_page_and_high_score_cursor": "Host parser/font checks; installed-APK checks sample copyright/status/gameplay text."
+    },
+    "policy_mode": "Max score only for Watch probes; no duplicated Fewest/Max-score replay of the same policy.",
+    "diagnostics": [
+      "European Philips-player ROMs can log an unrecognized 0C58 startup command; the observed games continue to boot/play."
+    ],
+    "complete_game_or_all_settings_replay": false,
+    "mobile_arm_apk_runtime_tested": false
+  }
+}

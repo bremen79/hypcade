@@ -78,12 +78,13 @@ static void checkText(SDL_Renderer *r) {
     SDL_Surface *legacy=SDL_CreateSurface(W,H,SDL_PIXELFORMAT_RGBA32);
     assert(legacy);
     video::Ldp1450Text line;
-    const char *cases[]={"UP", "RIGHT", "BUTTON", "A + B", "0123456789", "\x13", "", "             "};
+    const char *cases[]={"UP", "RIGHT", "BUTTON", "A + B", "0123456789", "Score 123", "3 Lives", "\x13", "", "             "};
     for(auto text:cases)for(int x:{2,-4,110}) {
         assert(SDL_ClearSurface(legacy,0,0,0,0));
         int at=x;
         for(const char *s=text;*s;++s,at+=15) {
             unsigned c=static_cast<unsigned char>(*s);
+            if(c>='a' && c<='z')c-='a'-'A';
             int glyph=c>=0x26 && c<=0x39 ? c-0x25 : c>='A' && c<='Z' ? c-0x2a : c==0x13 ? 0x32 : 0x31;
             SDL_Rect source={glyph*16,0,16,16},dest={at,22,16,16};
             assert(SDL_FillSurfaceRect(legacy,&dest,0));
@@ -247,7 +248,7 @@ IScoreboard *ScoreboardFactory::GetInstance(ScoreboardType type, SDL_Surface *(*
 static void checkScoreboard(SDL_Renderer *renderer) {
     using namespace video::android_video;
     scoreRenderer=renderer;
-    for (const char *layout : {"left","right","top"}) {
+    for (const char *layout : {"left","right","center"}) {
         assert(set_scoreboard_layout(layout));
         const SDL_Point size=scoreboard_size();
         assert(size.x==(horizontal_scoreboard() ? 320 : 340));
@@ -295,6 +296,7 @@ static void scoreboard_placement() {
     SDL_Rect native = {31, 47, 200, 280};
     place_scoreboard(native, 1280);
     assert(native.x == 31 && native.y == 47 && native.w == 200 && native.h == 280);
+    assert(!show_skill());
     for (int width : {960, 1280, 1920}) {
         SDL_Rect rect = {31, 47, width / 6, width / 4};
         assert(set_scoreboard_layout("left"));
@@ -303,11 +305,20 @@ static void scoreboard_placement() {
         assert(set_scoreboard_layout("right"));
         place_scoreboard(rect, width);
         assert(rect.x + rect.w == width && rect.y == 0 && !horizontal_scoreboard());
-        assert(set_scoreboard_layout("top"));
+        assert(set_scoreboard_layout("center"));
         place_scoreboard(rect, width);
         assert(rect.x == 0 && rect.y == 0 && rect.w == width && rect.h == width / 10);
         assert(horizontal_scoreboard());
         assert(!set_scoreboard_layout("invalid") && horizontal_scoreboard());
+        SDL_Rect skill={100,100,120,80};
+        assert(set_skill_layout("left") && show_skill());
+        place_annunciator(skill,width,720);
+        assert(skill.x==0 && skill.y==640);
+        assert(set_skill_layout("right"));
+        assert(set_scoreboard_layout("left")); // Score and skill choices are independent.
+        place_annunciator(skill,width,720);
+        assert(skill.x+skill.w==width && skill.y==640);
+        assert(!set_skill_layout("center"));
     }
     assert(set_scoreboard_layout("left"));
 }
@@ -320,6 +331,15 @@ int main() {
     assert(window);
     SDL_Renderer *r=SDL_CreateRenderer(window,"opengles2");
     if(!r){std::fprintf(stderr,"GLES2 renderer: %s\n",SDL_GetError());return 1;}
+    // The launch resolution can exceed the drawable (for example, system bars).
+    // Both bottom corners must use the actual renderer, retaining the Cadet row.
+    SDL_Rect skill={0,960-80,120,80};
+    assert(video::android_video::set_skill_layout("left"));
+    video::android_video::place_annunciator(skill,r);
+    assert(skill.x==0 && skill.y+skill.h==H);
+    assert(video::android_video::set_skill_layout("right"));
+    video::android_video::place_annunciator(skill,r);
+    assert(skill.x+skill.w==W && skill.y+skill.h==H);
     assert(android_crt_available(r));
     SDL_Texture *target=SDL_CreateTexture(r,SDL_PIXELFORMAT_RGBA32,SDL_TEXTUREACCESS_TARGET,W,H);
     assert(target && SDL_SetTextureBlendMode(target,SDL_BLENDMODE_NONE));

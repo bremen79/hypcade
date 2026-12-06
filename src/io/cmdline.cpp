@@ -956,11 +956,7 @@ bool parse_cmd_line(int argc, char **argv)
 #ifdef __ANDROID__
                 // Final ROM-revision validation happens in lair2::init(), after
                 // all arguments (including -version) have been parsed.
-                supported = supported || (dynamic_cast<lair2 *>(g_game) &&
-                    g_game->get_game_type() == GAME_LAIR2) ||
-                    (dynamic_cast<laireuro *>(g_game) &&
-                     (!strcmp(g_game->get_shortgamename(), "laireuro") ||
-                      !strcmp(g_game->get_shortgamename(), "lair_ita")));
+                supported = supported || dynamic_cast<lair2 *>(g_game) || dynamic_cast<laireuro *>(g_game);
 #endif
                 if (supported && !get_scoreboard()) {
                     video::set_scoreboard_bezel(true);
@@ -971,10 +967,17 @@ bool parse_cmd_line(int argc, char **argv)
                 }
             }
 #ifdef __ANDROID__
+            else if (strcasecmp(s, "-skillbezel_layout") == 0) {
+                get_next_word(s, sizeof(s));
+                if (!video::android_video::set_skill_layout(s)) {
+                    printerror("Skill layout must be left or right");
+                    result = false;
+                }
+            }
             else if (strcasecmp(s, "-scorebezel_layout") == 0) {
                 get_next_word(s, sizeof(s));
                 if (!video::android_video::set_scoreboard_layout(s)) {
-                    printerror("Scoreboard layout must be left, right or top");
+                    printerror("Scoreboard layout must be left, right or center");
                     result = false;
                 }
             }
@@ -1072,7 +1075,11 @@ bool parse_cmd_line(int argc, char **argv)
                              strcasecmp(s, "-annunlamps") == 0) {
                 lair *game_ace = dynamic_cast<ace *>(g_game);
 
-                if (game_ace) {
+                bool skill_supported = game_ace != nullptr;
+#ifdef __ANDROID__
+                skill_supported = skill_supported || !strcmp(g_game->get_shortgamename(), "aceeuro");
+#endif
+                if (skill_supported) {
                     video::set_aux_bezel(true);
                     enable_bannun(true);
                     if (strcasecmp(s, "-dedannunbezel") == 0)

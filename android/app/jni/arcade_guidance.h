@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include "arcade_move_policy.h"
+#include "../../../src/scoreboard/scoreboard_state.h"
 
 void arcade_set_move_policy(int mode);
 void arcade_configure_guidance(int mode, bool cue, bool watch);
@@ -43,5 +44,7 @@ bool arcade_decode_dl2_philips_text(const uint8_t *command, size_t size, char (&
 // Read-only instruction observations, configured only for pinned extra layouts.
 extern void (*arcade_i86_observer)(unsigned pc,unsigned data_base,unsigned si);
 extern void (*arcade_m80_observer)(unsigned pc);
-void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size);
+void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t size,bool display = false);
+bool arcade_read_scoreboard(const uint8_t *memory,size_t size,ScoreboardState &state);
+bool arcade_read_ace_skill(unsigned &level);
 void arcade_guidance_i86(bool playing,bool coin_pending);

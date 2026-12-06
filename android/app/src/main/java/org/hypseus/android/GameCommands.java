@@ -49,9 +49,9 @@ final class GameCommands {
         List<String> kept = new ArrayList<>();
         // Paths, screen geometry and controller configuration belong to Android.
         List<String> oneValue = Arrays.asList("-homedir", "-datadir", "-romdir", "-ramdir",
-                "-framefile", "-script", "-zlua", "-keymapfile", "-config", "-x", "-y",
+                "-framefile", "-script", "-zlua", "-scorebezel_layout", "-skillbezel_layout", "-keymapfile", "-config", "-x", "-y",
                 "-rotate", "-useoverlaysb", "-scanline_shunt", "-scanline_alpha");
-        List<String> flags = Arrays.asList("-scorebezel", "-fullscreen",
+        List<String> flags = Arrays.asList("-scorebezel", "-annunbezel", "-dedannunbezel", "-annunlamps", "-fullscreen",
                 "-gamepad", "-nomanymouse", "-nojoystick", "-tiphat", "-openhat");
         for (int i = 0; i < input.size(); i++) {
             String value = input.get(i), option = value.toLowerCase(Locale.ROOT);

@@ -44,7 +44,8 @@ inline bool draw_singleline_LDP1450(SDL_Renderer *renderer, SDL_Texture *font,
         const float y = viewport.y+(line.y-canvas.y)*sy;
         line.vertices = 0;
         for (size_t i=0; i<length; ++i, x+=15*sx*shrink) {
-            const unsigned c = static_cast<unsigned char>(line.text[i]);
+            unsigned c = static_cast<unsigned char>(line.text[i]);
+            if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
             const int glyph = c>=0x26 && c<=0x39 ? c-0x25
                             : c>='A' && c<='Z' ? c-0x2a : c==0x13 ? 0x32 : 0x31;
             if (glyph == 0x31) continue; // Transparent space, including unknown characters.

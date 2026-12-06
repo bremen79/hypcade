@@ -837,7 +837,7 @@ bool init_display()
                 if (VIDEO_HAS(DED_ANNUN_BEZEL)) {
                     LogicalPosition(&g_logical_rect, &g_aux_rect, 99, 10);
 #ifdef __ANDROID__
-                    android_video::place_annunciator(g_aux_rect, g_logical_rect.w);
+                    android_video::place_annunciator(g_aux_rect, g_logical_rect.w, g_logical_rect.h);
 #endif
                 }
                 else
@@ -1733,7 +1733,9 @@ void set_aux_bezel(bool bEnabled)
      {
          VIDEO_SET(FULLSCREEN);
          VIDEO_SET(SCOREBOARD_BEZEL);
+#ifndef __ANDROID__
          g_game->m_software_scoreboard = true;
+#endif
          VIDEO_SET(SCALE_LINEAR);
      }
      VIDEO_ASSIGN(AUX_BEZEL,bEnabled);
@@ -2749,6 +2751,11 @@ static void vid_render_texture(SDL_Texture *texture, SDL_Rect rect)
 
 static void vid_render_bezels()
 {
+#ifdef __ANDROID__
+    // Android's visible surface can be shorter than the launch resolution.
+    if (g_aux_texture && android_video::show_skill())
+        android_video::place_annunciator(g_aux_rect, g_renderer);
+#endif
     if (!VIDEO_HAS(BEZEL_LOAD))
     {
         if (!g_bezel_file.empty() && !g_bezel_texture)

@@ -45,7 +45,8 @@ def prepare(folder):
     protocol=(REPO/'src/ldp-in/vp932.cpp').read_text()
     for header in ('../game/game.h','vp932.h','../io/conout.h','../ldp-out/ldp.h','../video/video.h'):
         protocol=protocol.replace('#include "'+header+'"','')
-    protocol=protocol.replace('"../../android/app/jni/arcade_guidance.h"','"arcade_guidance.h"')
+    for header in ('arcade_guidance.h','android_philips_text.h'):
+        protocol=protocol.replace('"../../android/app/jni/'+header+'"','"'+header+'"')
     protocol=protocol.replace('    command[command_pointer] = 0;', '    command[command_pointer] = 0; if(getenv("HYPCADE_WATCH_TRACE"))fprintf(stderr,"PHILIPS %s\\n",command);')
     (folder/'dl2_vp932.inc').write_text(protocol)
     (folder/'config.h').write_text('#define USE_I86 1\n')

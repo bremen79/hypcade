@@ -5,6 +5,8 @@
 #include "../../android/app/jni/arcade_guidance.h"
 #include "../scoreboard/scoreboard_collection.h"
 #include "../scoreboard/scoreboard_state.h"
+#include "../video/video_android.h"
+#include "../video/video.h"
 #endif
 /*
  * ____ DAPHNE COPYRIGHT NOTICE ____
@@ -183,11 +185,14 @@ void laireuro::do_nmi()
 bool laireuro::init()
 {
     if (!game::init()) return false;
-    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem));
+    arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem),
+        m_software_scoreboard || video::android_video::show_skill());
     if (m_software_scoreboard) {
-        // Other European-board games/revisions have not been mapped.
-        if (strcmp(m_shortgamename, "laireuro") && strcmp(m_shortgamename, "lair_ita"))
-            return false;
+        ScoreboardState state;
+        const bool ace = !strcmp(m_shortgamename,"aceeuro");
+        if (ace ? !arcade_read_scoreboard(m_cpumem,sizeof(m_cpumem),state)
+                : (strcmp(m_shortgamename,"laireuro") && strcmp(m_shortgamename,"lair_ita") &&
+                   strcmp(m_shortgamename,"lair_d2"))) return false;
         m_android_scoreboard = ScoreboardCollection::GetInstance();
         if (!m_android_scoreboard || !ScoreboardCollection::AddType(
                 m_android_scoreboard, ScoreboardFactory::IMAGE)) return false;
@@ -207,6 +212,20 @@ void laireuro::shutdown()
 
 void laireuro::update_android_scoreboard()
 {
+    if (!strcmp(m_shortgamename,"aceeuro")) {
+        unsigned skill;
+        if (video::android_video::show_skill()) {
+            static unsigned previous=99;
+            unsigned current=arcade_read_ace_skill(skill) ? 3-skill : 0;
+            if (current!=previous) { video::draw_annunciator(current); previous=current; }
+        }
+        if (m_android_scoreboard) {
+            ScoreboardState state;
+            if (arcade_read_scoreboard(m_cpumem,sizeof(m_cpumem),state))
+                update_scoreboard_state(*m_android_scoreboard,state);
+        }
+        return;
+    }
     if (!m_android_scoreboard) return;
     ScoreboardState state;
     // Both CRC-checked revisions use the same fields. A001 bit 0 denotes

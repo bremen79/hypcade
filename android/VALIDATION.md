@@ -53,8 +53,9 @@ records ROM reconstruction and independent certificates for all calculated
 profiles, unchanged complete policy semantics, the host unit suite and
 representative original-machine plays/replays through the shared bundle.
 The [current APK report](moves/verification/release-apks.json) records the
-complete publication selection and ARM package checks. No Android emulator
-was launched for the current rebuild.
+complete publication selection and ARM package checks. Installed-APK display
+coverage is recorded below; the full policy-play matrices were not rerun for
+these display changes.
 
 The [readable ROM policy results](moves/README.md) summarize the
 [one-life min/max dataset](moves/verification/one-life-ranges.json), covering
@@ -220,8 +221,8 @@ are in [the APK report](moves/verification/release-apks.json).
 
 | Flavor | APK bytes | Increase from saved APK |
 | --- | ---: | ---: |
-| ARMv7 arcade | 6,021,309 | +27,924 (0.47%) |
-| ARM64 mobile | 6,337,695 | +29,224 (0.46%) |
+| ARMv7 arcade | 6,024,109 | +30,724 (0.51%) |
+| ARM64 mobile | 6,341,111 | +32,640 (0.52%) |
 
 The 232-test offline suite, native guidance, launcher/control, Watch controller,
 ROM/bundle and APK content checks pass. The new production selectors also pass
@@ -243,8 +244,34 @@ avoids repeating an identical effective policy as Max score and Fewest moves.
 Launcher host checks cover readable labels for every selectable ROM, imported
 revision labels, removal/restoration of `-version`, quoted argument preservation,
 and persistence of discovery defaults across profile copies and rescans. The
-changed model and launcher Activity compile against the Android SDK. No Android
-runtime session was run for this menu change.
+changed model and launcher Activity compile against the Android SDK. Installed-APK
+checks below cover display settings; ROM-default parsing/override semantics retain
+their host-test scope.
+
+Score/lives host checks cover all nine DL2 revisions, European DL1 D1/D2 and
+Italian one/two-player lifecycle runs, and the European Space Ace and both
+Space Ace ’91 adapters with guidance Off, participant visibility, game-over
+clearing and unknown-ROM refusal. Short original-Z80 routines independently
+verify European Space Ace’s binary-to-BCD score and life transfer. Launcher tests
+cover default-Off settings and independent score/skill selections. GLES2/software
+checks cover Center layout, independent bottom-corner skill placement and native
+font output. The changed Android Java and ARMv7 native sources compile.
+This scoreboard/text update passes host checks, signed ARM APK assembly and
+package verification, plus API-25 x86 installed-APK checks. Startup probes cover
+all 29 available ROMs, with Center-panel label pixels and normal game-process
+exit. Targeted current-APK captures verify independent score/skill controls,
+all score layouts, both bottom corners and the complete Cadet row using actual
+renderer bounds. Center digits match read-only ROM state in sampled DL2,
+Space Ace ’91 and European Space Ace lifecycle states. Two-player DL2,
+European DL1 and Italian DL1 runs show both participants and decreasing lives.
+Five representative launcher profiles verify default-Off settings, Center
+choices and persistence across Activity/process restarts.
+
+DLE 1.1's ROM was unavailable. These short checks do not establish complete-game
+play, every operator/skill combination, ARM-device runtime behavior or AAudio
+recovery. European Philips-player ROMs retain a nonfatal unrecognized `0C58`
+startup command in their logs. Exact APK hashes, scope and results are in
+[the scoreboard report](moves/verification/scoreboards.json).
 
 The following host checks provide component coverage beyond the full-play
 matrices. They do not constitute installed-APK or physical-device validation

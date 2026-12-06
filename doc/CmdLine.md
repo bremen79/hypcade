@@ -113,6 +113,8 @@ See also the [bezel and video-position options](Bezels.md).
 | -seek_frames_per_ms \<frames> | The # of frames that we can seek per millisecond (to simulate seek delay). Typical values for real laserdisc players are about 30.0 for 29.97fps discs and 20.0 for 23.976fps discs (dragon's lair and space ace). FLOATING POINT VALUES ARE ALLOWED HERE. Minimum value is 12.0 (5 seconds for 60,000 frames), maximum value is 600.0 (100 milliseconds for 60,000 frames). If you want a value higher than the max, you should just use 0 (as fast as possible). *This option may be replaced by something more accurate in the future.* |
 | -scalefactor \<25-100>            | Scale video display area [25-100]%.                    |
 | -scanlines                      | Simulate scanline effect. See also -scanline_alpha and -scanline_shunt                               |
+| -scorebezel_layout \<left/right/center> | Android: choose the optional scoreboard layout. Use with `-scorebezel`; GUI settings supply these arguments. |
+| -skillbezel_layout \<left/right> | Android: place the original Space Ace skill panel in a bottom corner. Use with `-dedannunbezel`; independent of score/lives. |
 | -scoreboard                      | Enables external Scoreboard.                           |
 | -scoreport \<port>               | Sets which parallel port to use with the scoreboard. 0 correspond to LPT1. *As of v1.0.12, any value over 1 will indicate the address of the parallel port in hexadecimal. So instead of passing in 0, I could pass in 378 which would achieve the same result.* |
 | -screen \<1-254>                 | Defines the screen _hypseus_ should use for display. |

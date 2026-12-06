@@ -78,7 +78,8 @@ final class GameDifficulty {
         return layout == null ? UNAVAILABLE : layout.labels;
     }
     static String[] choices(String game, List<String> options) {
-        return game.equals("lair2") && !LaunchConfig.supportsScore(game, options) ? UNAVAILABLE : choices(game);
+        String version = RomCatalog.version(options);
+        return game.equals("lair2") && !version.isEmpty() && !version.equals("6") ? UNAVAILABLE : choices(game);
     }
     static int selected(String game, int value) {
         return value >= 0 && value < choices(game).length ? value : importedSelection(game, java.util.Collections.emptyList());

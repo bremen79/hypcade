@@ -53,15 +53,16 @@ public final class LaunchConfig {
     public final String extraArguments;
     public final int moveMode;
     public final boolean timingCue;
-    static final int SCORE_OFF = 0, SCORE_LEFT = 1, SCORE_RIGHT = 2, SCORE_TOP = 3;
-    static final String[] SCORE_LAYOUTS = {"Off", "Left", "Right", "Top"};
-    private static final String[] ACE_SCORE_LAYOUTS = {"Off", "Left", "Right"};
+    static final int SCORE_OFF = 0, SCORE_LEFT = 1, SCORE_RIGHT = 2, SCORE_CENTER = 3;
+    static final String[] SCORE_LAYOUTS = {"Off", "Left", "Right", "Center"};
+    static final String[] SKILL_LAYOUTS = {"Off", "Left", "Right"};
+    public final int skillLayout;
     public final int scoreLayout;
     public final int difficulty;
     public final int skill;
 
     private static final Set<String> MANAGED_OPTIONS = new HashSet<>(Arrays.asList(
-            "-homedir", "-datadir", "-romdir", "-ramdir", "-framefile", "-script", "-zlua", "-scorebezel", "-scorebezel_layout", "-useoverlaysb"));
+            "-homedir", "-datadir", "-romdir", "-ramdir", "-framefile", "-script", "-zlua", "-scorebezel", "-scorebezel_layout", "-skillbezel_layout", "-useoverlaysb"));
     private static final Set<String> UNSUPPORTED_OPTIONS = new HashSet<>(Arrays.asList(
             "-manymouse", "-scoreboard", "-scoreport", "-usbscoreboard", "-scorepanel"));
 
@@ -96,6 +97,14 @@ public final class LaunchConfig {
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments, int moveMode, boolean timingCue, int scoreLayout,
                         int difficulty, int skill, String defaultGame, String defaultVersion) {
+        this(id, name, game, framefile, script, extraArguments, moveMode, timingCue,
+                scoreLayout, difficulty, skill, defaultGame, defaultVersion, 0);
+    }
+
+    public LaunchConfig(String id, String name, String game, String framefile, String script,
+                        String extraArguments, int moveMode, boolean timingCue, int scoreLayout,
+                        int difficulty, int skill, String defaultGame, String defaultVersion, int skillLayout) {
+        this.skillLayout = skillLayout >= 0 && skillLayout < SKILL_LAYOUTS.length ? skillLayout : 0;
         this.defaultGame = clean(defaultGame).toLowerCase(Locale.ROOT);
         this.defaultVersion = clean(defaultVersion);
         this.id = clean(id);
@@ -118,12 +127,12 @@ public final class LaunchConfig {
 
     public LaunchConfig withId(String newId) {
         return new LaunchConfig(newId, name, game, framefile, script,
-                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill, defaultGame, defaultVersion);
+                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout);
     }
 
     LaunchConfig withDefault(String detected, String version) {
         return new LaunchConfig(id, name, game, framefile, script, extraArguments,
-                moveMode, timingCue, scoreLayout, difficulty, skill, detected, version);
+                moveMode, timingCue, scoreLayout, difficulty, skill, detected, version, skillLayout);
     }
 
     LaunchConfig discoverDefault(File root) throws IOException {
@@ -138,39 +147,39 @@ public final class LaunchConfig {
         return supportsScore(game) && !game.equals("tq");
     }
 
-    static String[] scoreLayouts(String game) {
-        return GameDifficulty.spaceAce(game) ? ACE_SCORE_LAYOUTS : SCORE_LAYOUTS;
-    }
+    static String[] scoreLayouts(String game) { return SCORE_LAYOUTS; }
 
-    static int defaultScoreLayout(String game) {
-        String id = clean(game).toLowerCase(Locale.ROOT);
-        if (!supportsScore(id) || euroLair(id)) return SCORE_OFF;
-        return supportsScorePlacement(id) && scoreLayouts(id).length > SCORE_TOP ? SCORE_TOP : SCORE_LEFT;
+    static int defaultScoreLayout(String game) { return SCORE_OFF; }
+
+    static boolean supportsSkillDisplay(String game) {
+        return GameDifficulty.spaceAce(game) || game.equals("aceeuro");
     }
 
     static boolean supportsScore(String game) {
         return Arrays.asList("lair", "lair_f", "lair_e", "lair_d", "lair_c", "lair_b", "lair_a",
-                "dle11", "dle21", "ace", "ace_a", "ace_a2", "sae", "tq", "lair2",
+                "lair_n1", "lair_x", "lair_d2", "dle11", "dle21", "ace", "ace_a", "ace_a2", "sae",
+                "aceeuro", "ace91", "ace91_euro", "tq", "lair2", "lair2_211", "lair2_300", "lair2_314",
+                "lair2_315", "lair2_316_euro", "lair2_318", "lair2_319_euro", "lair2_319_span",
                 "laireuro", "lair_ita").contains(game);
     }
 
     private static boolean euroLair(String game) {
-        return game.equals("laireuro") || game.equals("lair_ita");
+        return Arrays.asList("laireuro", "lair_ita", "lair_d2", "aceeuro").contains(game);
     }
 
     static boolean supportsScore(String game, List<String> options) {
-        if (!game.equals("lair2") && !euroLair(game)) return supportsScore(game);
-        String version = game.equals("lair2") ? "6" : game.equals("lair_ita") ? "2" : "1";
-        for (int i = 0; i < options.size(); i++) {
-            if (options.get(i).equalsIgnoreCase("-version")) {
-                if (++i >= options.size() || !options.get(i).equals(version)) return false;
-            }
-        }
-        return true;
+        if (!supportsScore(game)) return false;
+        String version = RomCatalog.version(options);
+        if (game.startsWith("lair2") && !version.isEmpty())
+            return Arrays.asList("0","1","2","3","5","6","7","8","9").contains(version);
+        if (game.startsWith("ace91") && !version.isEmpty()) return version.equals("0") || version.equals("1");
+        if (euroLair(game) && !game.equals("aceeuro") && !version.isEmpty())
+            return Arrays.asList("1","2","3").contains(version);
+        return supportsScore(game);
     }
 
     static boolean supportsFastBoot(String game) {
-        return (supportsScore(game) && !game.equals("tq") && !game.equals("lair2") && !euroLair(game)) ||
+        return (supportsScore(game) && !game.equals("tq") && !game.equals("lair_n1") && !game.equals("lair_x") && !game.startsWith("lair2") && !game.startsWith("ace91") && !euroLair(game)) ||
                 Arrays.asList("cliff", "cliffalt", "cliffalt2", "gtg").contains(game);
     }
 
@@ -232,8 +241,10 @@ public final class LaunchConfig {
             args.add(lua.getPath());
         }
         List<String> inherited = new ArrayList<>(splitArguments(extraArguments));
+        inherited.removeIf(option -> Arrays.asList("-annunbezel","-dedannunbezel","-annunlamps")
+                .contains(option.toLowerCase(Locale.ROOT)));
         // Lair/Ace otherwise fall back to their original overlay scoreboard.
-        if (scoreLayout == SCORE_OFF && supportsScore(game) && !game.equals("lair2") && !game.equals("tq") && !euroLair(game))
+        if (scoreLayout == SCORE_OFF && supportsScore(game) && !game.startsWith("lair2") && !game.startsWith("ace91") && !game.equals("tq") && !euroLair(game))
             args.add("-noscoreboard");
         if (scoreLayout != SCORE_OFF && supportsScore(game, inherited)) {
             args.add("-scorebezel");
@@ -241,12 +252,11 @@ public final class LaunchConfig {
                 args.add("-scorebezel_layout");
                 args.add(SCORE_LAYOUTS[scoreLayout].toLowerCase(Locale.ROOT));
             }
-            // Original Space Ace dedicated bezel and live skill lamps. Respect
-            // an explicitly supplied alternative native annunciator layout.
-            if (Arrays.asList("ace", "ace_a", "ace_a2", "sae").contains(game) &&
-                    inherited.stream().noneMatch(option -> option.equalsIgnoreCase("-annunbezel") ||
-                            option.equalsIgnoreCase("-dedannunbezel") || option.equalsIgnoreCase("-annunlamps")))
-                args.add("-dedannunbezel");
+        }
+        if (skillLayout != 0 && supportsSkillDisplay(game)) {
+            args.add("-dedannunbezel");
+            args.add("-skillbezel_layout");
+            args.add(SKILL_LAYOUTS[skillLayout].toLowerCase(Locale.ROOT));
         }
         inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash"));
         args.addAll(GameDifficulty.arguments(game, difficulty, skill, inherited));
