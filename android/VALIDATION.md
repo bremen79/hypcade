@@ -274,7 +274,7 @@ startup command in their logs. Exact APK hashes, scope and results are in
 [the scoreboard report](moves/verification/scoreboards.json).
 
 The signed ARMv7 and ARM64 APKs pass package checks for OpenSL ES and the
-exclusion of AAudio, ManyMouse and the desktop no-video player modes.
+exclusion of AAudio, SDL disk audio, ManyMouse and the desktop no-video player modes.
 Launcher checks confirm VLDP launch arguments. Installed-device behavior for
 this build is unverified.
 

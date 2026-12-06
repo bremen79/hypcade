@@ -47,6 +47,7 @@ set(SDL_ANDROID_JAR OFF CACHE BOOL "Gradle compiles SDL Java" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "No SDL test library" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "No SDL tests" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "No SDL examples" FORCE)
+set(SDL_DISKAUDIO OFF CACHE BOOL "No audio-to-file test backend" FORCE)
 # The engine uses SDL's 2D GLES renderer, never SDL_GPU or a camera. GLES
 # retains YUV shader conversion and works on both older and newer Android.
 set(SDL_GPU OFF CACHE BOOL "No unused 3D GPU API" FORCE)
