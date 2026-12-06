@@ -139,7 +139,11 @@ superd::superd()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "sdq";
+    select_roms(roms::superd.initial);
+    bind_rom_memory({
+        rom_memory("characters", character),
+        rom_memory("colors", color_prom),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xFF, 4); // fill banks with 0xFF's
     m_video_overlay[m_active_video_overlay] = NULL;
@@ -191,58 +195,18 @@ superd::superd()
     m_sound_name[S_SD_FAIL]        = "sd_fail.wav";
     m_sound_name[S_SDA_SUCCESS_LO] = "sda_success_lo.wav";
     m_sound_name[S_SDA_SUCCESS_HI] = "sda_success_hi.wav";
-
-    // NOTE : this must be static
-    static struct rom_def roms[] = {// main z80 program
-                                    {"sdq-prog.bin", NULL, &m_cpumem[0x0000], 0x4000, 0x96B931E2},
-
-                                    // character tiles
-                                    {"sdq-char.bin", NULL, &character[0x0000], 0x2000, 0x5FB0E440},
-
-                                    // color prom
-                                    {"sdq-cprm.bin", NULL, &color_prom[0x0000], 0x20, 0x96701569},
-                                    {NULL}};
-    m_rom_list = roms;
 }
 
 // superdon (short scenes) constructor
 sdqshort::sdqshort()
 {
-    m_shortgamename = "sdqshort";
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {// main z80 program
-         {"sdq_c45.rom", NULL, &m_cpumem[0x0000], 0x4000, 0x0F4D4832},
-
-         // character tiles
-         {"sdq-char.bin", "sdq", &character[0x0000], 0x2000, 0x5FB0E440},
-
-         // color prom
-         {"sdq-cprm.bin", "sdq", &color_prom[0x0000], 0x20, 0x96701569},
-         {NULL}};
-
-    m_rom_list = roms;
+    select_roms(roms::sdqshort.initial);
 }
 
 // superdon (short scenes alternate) constructor
 sdqshortalt::sdqshortalt()
 {
-    m_shortgamename = "sdqshortalt";
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {// main z80 program
-         {"sdq_c45alt.rom", NULL, &m_cpumem[0x0000], 0x4000, 0xB12CE1F8},
-
-         // character tiles
-         {"sdq-char.bin", "sdq", &character[0x0000], 0x2000, 0x5FB0E440},
-
-         // color prom
-         {"sdq-cprm.bin", "sdq", &color_prom[0x0000], 0x20, 0x96701569},
-         {NULL}};
-
-    m_rom_list = roms;
+    select_roms(roms::sdqshortalt.initial);
 }
 
 bool superd::init()

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
-"""Run the production Java launcher's model checks using JDK 17, without Android."""
+"""Run the launcher model and native ROM lookup with JDK 17, without Android."""
 
 import argparse
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -22,12 +23,27 @@ def main():
         parser.error("JDK 17 is required; use --jdk, JAVA_HOME, or add java/javac to PATH")
     root = Path(__file__).resolve().parents[2]
     with tempfile.TemporaryDirectory(prefix="hypseus-launcher-test-") as directory:
-        compiled = Path(directory) / "classes"
+        work = Path(directory)
+        compiled = work / "classes"
         compiled.mkdir()
+        headers = Path(javac).resolve().parent.parent / "include"
+        platform = "darwin" if sys.platform == "darwin" else "linux"
+        library = "libmain.dylib" if platform == "darwin" else "libmain.so"
+        (work / "config.h").write_text("#define LINUX 1\n")
+        sources = [
+            "android/app/jni/rom_inventory.cpp", "src/game/rom_catalog.cpp",
+            "src/io/rom_reader.cpp", "src/io/mpo_fileio.cpp", "src/io/unzip.cpp",
+        ]
         subprocess.run([
-            javac, "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-d", str(compiled),
+            "c++", "-std=c++11", "-shared", "-fPIC", "-I", str(work),
+            "-I", str(headers), "-I", str(headers / platform),
+            *[str(root / source) for source in sources], "-lz", "-o", str(work / library),
+        ], check=True, timeout=60)
+        subprocess.run([
+            javac, "--release", "17", "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-d", str(compiled),
             str(root / "android/app/src/main/java/org/hypseus/android/LaunchConfig.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/RomCatalog.java"),
+            str(root / "android/app/src/main/java/org/hypseus/android/RomInventory.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/MoveMode.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/MovePolicyCatalog.java"),
             str(root / "android/app/src/main/java/org/hypseus/android/GameDifficulty.java"),
@@ -44,10 +60,11 @@ def main():
             str(root / "android/tests/LauncherLogicTest.java"),
             str(root / "android/tests/GameProfilesTest.java"),
         ], check=True, timeout=60)
-        subprocess.run([
-            java, "-cp", str(compiled), "org.hypseus.android.LauncherLogicTest", directory,
-        ], check=True, timeout=30)
-        subprocess.run([java,"-cp",str(compiled),"org.hypseus.android.ArcadeSetupTest",directory],check=True,timeout=30)
+        for test in ("LauncherLogicTest", "ArcadeSetupTest"):
+            subprocess.run([
+                java, "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={work}", "-cp", str(compiled),
+                f"org.hypseus.android.{test}", directory,
+            ], check=True, timeout=30)
 
 
 if __name__ == "__main__":

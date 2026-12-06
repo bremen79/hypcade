@@ -7,6 +7,10 @@
 -keepclassmembers class org.hypseus.android.HypseusActivity {
     native <methods>;
 }
+-keepnames class org.hypseus.android.RomInventory
+-keepclassmembers class org.hypseus.android.RomInventory {
+    native <methods>;
+}
 
 # Retain useful crash locations; keep mapping.txt with validation artifacts.
 -keepattributes SourceFile,LineNumberTable

@@ -54,7 +54,7 @@ cliff::cliff()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "cliff";
+    select_roms(roms::cliff.initial);
     memset(&cpu, 0, sizeof(struct cpu::def));
     // initialize m_blips
     m_blips       = 0;
@@ -102,23 +102,12 @@ cliff::cliff()
 
     m_nvram_begin = &m_cpumem[0xE000];
     m_nvram_size  = 0x800;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"cliff_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xA86EC38F},
-         {"cliff_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xB8D33B6B},
-         {"cliff_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x75A64CD2},
-         {"cliff_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x906B2AF1},
-         {"cliff_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x5922E710},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // goal to go constructor
 gtg::gtg()
 {
-    m_shortgamename = "gtg";
+    select_roms(roms::gtg.initial);
     m_game_type     = GAME_GTG;
 
     disc_side        = 1; // default to side 1 if no -preset is used
@@ -126,79 +115,37 @@ gtg::gtg()
 
     m_banks[1]       = 0x01;
     m_banks[3]       = 0x1F;
-
-    // this must be static!
-    const static struct rom_def roms[] =
-        {{"gtg.rm0", NULL, &m_cpumem[0x0000], 0x2000, 0xD8EFDDEA},
-         {"gtg.rm1", NULL, &m_cpumem[0x2000], 0x2000, 0x69953D38},
-         {"gtg.rm2", NULL, &m_cpumem[0x4000], 0x2000, 0xB043E205},
-         {"gtg.rm3", NULL, &m_cpumem[0x6000], 0x2000, 0xEC305F5E},
-         {"gtg.rm4", NULL, &m_cpumem[0x8000], 0x2000, 0x9E4C8AA2},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // cliffalt constructor
 cliffalt::cliffalt()
 {
-    m_shortgamename = "cliffalt";
+    select_roms(roms::cliffalt.initial);
     memset(m_banks, 0xFF, sizeof(m_banks)); // clear all dip switches
 
     m_banks[1] = 0x4F;
     m_banks[2] = 0xFF & DIP22_UNKNOWN & DIP23_UNKNOWN;;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"cliff_alt_0.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x27CAA67C},
-         {"cliff_alt_1.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x6E5F1515},
-         {"cliff_alt_2.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x045F895D},
-         {"cliff_alt_3.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x54CDB4A1},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // cliffalt2 constructor - Added by Buzz
 cliffalt2::cliffalt2()
 {
-    m_shortgamename = "cliffalt2";
+    select_roms(roms::cliffalt2.initial);
     memset(m_banks, 0xFF, sizeof(m_banks)); // clear all dip switches
 
     m_banks[1] = 0x4F;
     m_banks[2] = 0xFF & DIP22_UNKNOWN & DIP23_UNKNOWN;;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"cliff_alt2_0.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x598D57FC},
-         {"cliff_alt2_1.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x7BCE618E},
-         {"cliff_alt2_2.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x65D2B984},
-         {"cliff_alt2_3.bin", NULL, &m_cpumem[0x6000], 0x2000, 0xF43A5269},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // cliff_ox constructor V1.1 (2025)
 cliff_ox::cliff_ox()
 {
-    m_shortgamename = "cliff_ox";
+    select_roms(roms::cliff_ox.initial);
     memset(m_banks, 0xFF, sizeof(m_banks)); // clear all dip switches
 
     // Set defaults (+enable dip 27)
     m_banks[1] = 0x4F;
     m_banks[2] = 0x7F & DIP22_UNKNOWN & DIP23_UNKNOWN;;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"cliff-0X_u0.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x8A3DFF2C},
-         {"cliff-0X_u1.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xEC2C00A9},
-         {"cliff-0X_u2.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x3423C748},
-         {"cliff-0X_u3.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x60A8DE46},
-         {"cliff-0X_u4.bin", NULL, &m_cpumem[0x8000], 0x2000, 0xB05438f8},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // resets cliff hanger

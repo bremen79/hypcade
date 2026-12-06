@@ -91,7 +91,6 @@ class lair2 : public game
     bool set_bank(unsigned char, unsigned char);
     void set_version(int);
     void set_preset(int) override;
-    bool handle_cmdline_arg(const char *arg);
     void patch_roms();
     void ldp_fill_buf(); // gets our ldp info and fills DL2 buffer
     void repaint();
@@ -120,11 +119,6 @@ class lair2 : public game
     bool m_serial_int_enabled; // whether serial port should generate interrupts
 
     bool m_sample_trigger; // for triggering our samples
-
-    // If we're going to try to write directly to memory to give the ROM the
-    // serial data,
-    //  rather than generate serial IRQ's
-    bool m_bSerialHack;
 
     // ID returned when soundchip is created
     int m_soundchip_id;

@@ -177,6 +177,7 @@ add_dependencies( sound vldp )
 if(ANDROID)
     add_library(hypseus SHARED hypseus.cpp globals.h
         "${CMAKE_CURRENT_SOURCE_DIR}/../android/app/jni/android_bridge.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../android/app/jni/rom_inventory.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/../android/app/jni/android_clock.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/../android/app/jni/arcade_guidance.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/../android/app/jni/android_video_codec.cpp"

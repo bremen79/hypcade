@@ -52,7 +52,12 @@ esh::esh() : m_needlineblink(false), m_needcharblink(false)
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "esh";
+    select_roms(roms::esh.initial);
+    bind_rom_memory({
+        rom_memory("characters", character),
+        rom_memory("colors", color_prom),
+        rom_memory("misc", miscprom),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xFF, 4); // fill banks with 0xFF's
 
@@ -91,144 +96,13 @@ esh::esh() : m_needlineblink(false), m_needcharblink(false)
 
     m_nvram_begin = &m_cpumem[0xE000];
     m_nvram_size  = 0x800;
-
-    // NOTE : this must be static
-    const static struct rom_def roms[] =
-        {// Z80 program
-         {"h8_is1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x114C912B},
-         {"f8_is2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x0E3B6E62},
-
-         // character (tile) graphics
-         {"m3_a.bin", NULL, &character[0x0000], 0x1000, 0xA04736D8},
-         {"l3_b.bin", NULL, &character[0x1000], 0x1000, 0x9366DDE7},
-         {"k3_c.bin", NULL, &character[0x2000], 0x1000, 0xA936EF01},
-
-         // color lookup prom, video timing proms
-         {"j1_rgb.bin", NULL, &color_prom[0x0000], 0x0200, 0x1E9F795F},
-         {"c5_h.bin", NULL, &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-         {"c6_v.bin", NULL, &miscprom[0x0100], 0x0100, 0x7157BA22},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 void esh::set_version(int version)
 {
-    if (version == 1) {
-        // default version, do nothing
-    } else if (version == 2) // alternate set 1
-    {
-        m_shortgamename = "eshalt";
-
-        // NOTE : this must be static
-        static struct rom_def roms[] =
-            {// Z80 program
-             {"h8_is1.bin", "esh", &m_cpumem[0x0000], 0x2000, 0x114C912B},
-             {"f8_alt1.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x7A562F49},
-             // NOTE : f8 is the only rom that has changed from the default set
-
-             // character (tile) graphics
-             {"m3_a.bin", "esh", &character[0x0000], 0x1000, 0xA04736D8},
-             {"l3_b.bin", "esh", &character[0x1000], 0x1000, 0x9366DDE7},
-             {"k3_c.bin", "esh", &character[0x2000], 0x1000, 0xA936EF01},
-
-             // color lookup prom, video timing proms
-             {"j1_rgb.bin", "esh", &color_prom[0x0000], 0x0200, 0x1E9F795F},
-             {"c5_h.bin", "esh", &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-             {"c6_v.bin", "esh", &miscprom[0x0100], 0x0100, 0x7157BA22},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 3) // alternate set 2
-    {
-        m_shortgamename = "eshalt2";
-
-        // NOTE : this must be static
-        static struct rom_def roms[] =
-            {// Z80 program
-             {"h8_alt2.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x8D27D363},
-             // NOTE : h8 is the only rom that has changed from the default set
-             {"f8_is2.bin", "esh", &m_cpumem[0x2000], 0x2000, 0x0E3B6E62},
-
-             // character (tile) graphics
-             {"m3_a.bin", "esh", &character[0x0000], 0x1000, 0xA04736D8},
-             {"l3_b.bin", "esh", &character[0x1000], 0x1000, 0x9366DDE7},
-             {"k3_c.bin", "esh", &character[0x2000], 0x1000, 0xA936EF01},
-
-             // color lookup prom, video timing proms
-             {"j1_rgb.bin", "esh", &color_prom[0x0000], 0x0200, 0x1E9F795F},
-             {"c5_h.bin", "esh", &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-             {"c6_v.bin", "esh", &miscprom[0x0100], 0x0100, 0x7157BA22},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 4) // stage7 fix
-    {
-        m_shortgamename = "eshfix7";
-
-        // NOTE : this must be static
-        static struct rom_def roms[] =
-            {// Z80 program
-             {"h8_is1.bin", "esh", &m_cpumem[0x0000], 0x2000, 0x114C912B},
-             // frame reference fix in f8_is2.bin
-             {"f8_is2-fixed.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x1F05561D},
-
-             // character (tile) graphics
-             {"m3_a.bin", "esh", &character[0x0000], 0x1000, 0xA04736D8},
-             {"l3_b.bin", "esh", &character[0x1000], 0x1000, 0x9366DDE7},
-             {"k3_c.bin", "esh", &character[0x2000], 0x1000, 0xA936EF01},
-
-             // color lookup prom, video timing proms
-             {"j1_rgb.bin", "esh", &color_prom[0x0000], 0x0200, 0x1E9F795F},
-             {"c5_h.bin", "esh", &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-             {"c6_v.bin", "esh", &miscprom[0x0100], 0x0100, 0x7157BA22},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 5) // stage7 fix for alt1
-    {
-        m_shortgamename = "eshfix7alt";
-
-        // NOTE : this must be static
-        static struct rom_def roms[] =
-            {// Z80 program
-             {"h8_is1.bin", "esh", &m_cpumem[0x0000], 0x2000, 0x114C912B},
-             {"f8_is2-fixed-alt.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x6B681736},
-             // NOTE : f8 is the only rom that has changed from the default set
-
-             // character (tile) graphics
-             {"m3_a.bin", "esh", &character[0x0000], 0x1000, 0xA04736D8},
-             {"l3_b.bin", "esh", &character[0x1000], 0x1000, 0x9366DDE7},
-             {"k3_c.bin", "esh", &character[0x2000], 0x1000, 0xA936EF01},
-
-             // color lookup prom, video timing proms
-             {"j1_rgb.bin", "esh", &color_prom[0x0000], 0x0200, 0x1E9F795F},
-             {"c5_h.bin", "esh", &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-             {"c6_v.bin", "esh", &miscprom[0x0100], 0x0100, 0x7157BA22},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 6) // stage7 fix for alt2
-    {
-        m_shortgamename = "eshfix7alt2";
-
-        // NOTE : this must be static
-        static struct rom_def roms[] =
-            {// Z80 program
-             {"h8_alt2.bin", "eshalt2", &m_cpumem[0x0000], 0x2000, 0x8D27D363},
-             // NOTE : h8 is the only rom that has changed from the default set
-             {"f8_is2-fixed.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x1F05561D},
-
-             // character (tile) graphics
-             {"m3_a.bin", "esh", &character[0x0000], 0x1000, 0xA04736D8},
-             {"l3_b.bin", "esh", &character[0x1000], 0x1000, 0x9366DDE7},
-             {"k3_c.bin", "esh", &character[0x2000], 0x1000, 0xA936EF01},
-
-             // color lookup prom, video timing proms
-             {"j1_rgb.bin", "esh", &color_prom[0x0000], 0x0200, 0x1E9F795F},
-             {"c5_h.bin", "esh", &miscprom[0x0000], 0x0100, 0xABDE5E4B},
-             {"c6_v.bin", "esh", &miscprom[0x0100], 0x0100, 0x7157BA22},
-             {NULL}};
-        m_rom_list = roms;
-    } else {
-        LOGW << "Unsupported -version parameter, ignoring...";
-    }
+    const auto selected = roms::esh.select(*m_rom_set, version);
+    if (selected.supported) select_roms(selected.set);
+    else LOGW << "Unsupported -version parameter, ignoring...";
 }
 
 // does anything special needed to send an IRQ

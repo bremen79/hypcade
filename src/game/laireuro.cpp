@@ -59,7 +59,10 @@ laireuro::laireuro()
 
     memset(&g_ctc, 0, sizeof(ctc_chip));
 
-    m_shortgamename = "laireuro";
+    select_roms(roms::laireuro.initial);
+    bind_rom_memory({
+        rom_memory("characters", m_character),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(m_banks, 0xFF, 4); // m_banks are active low
 
@@ -90,41 +93,15 @@ laireuro::laireuro()
     m_splash   = false;
 
     ctc_init(1000.0 / LAIREURO_CPU_HZ, 0, 0, 2.0 * 1000.0 / LAIREURO_CPU_HZ, 0);
-
-    const static struct rom_def laireuro_roms[] =
-        {// z80 program
-         {"elu45.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x4D3A9EAC},
-         {"elu46.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x8479612B},
-         {"elu47.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x6a66f6b4},
-         {"elu48.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x36575106},
-
-         // character tiles
-         {"elu33.bin", NULL, &m_character[0x0000], 0x2000, 0xe7506d96},
-         {NULL}};
-
-    m_rom_list = laireuro_roms;
 }
 
 aceeuro::aceeuro()
 {
-    m_shortgamename = "aceeuro";
+    select_roms(roms::aceeuro.initial);
 
     m_banks[2] = 0xD6;
     m_banks[3] = 0xF6;
     m_splash   = true;
-
-    const static struct rom_def aceeuro_roms[] =
-        {// z80 program
-         {"sa_u45a.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x41264d46},
-         {"sa_u46a.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xbc1c70cf},
-         {"sa_u47a.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xff3f77c7},
-         {"sa_u48a.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x8c83ac81},
-         {"sa_u49a.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x03b58fc3},
-
-         // character tiles
-         {"sa_u33a.bin", NULL, &m_character[0x0000], 0x2000, 0xa8c14612},
-         {NULL}};
-    m_rom_list = aceeuro_roms;
 }
 
 void laireuro::do_irq(Uint32 which)
@@ -729,44 +706,19 @@ void ctc_update_period(Uint8 channel)
 
 void laireuro::set_version(int version)
 {
-    if (version == 1) {
-        // already loaded, do nothing
-    } else if (version == 2) // italian version
-    {
-        m_shortgamename = "lair_ita";
+    const auto selected = roms::laireuro.select(*m_rom_set, version);
+    select_roms(selected.set);
+    switch (version) {
+    case 2: // Italian cabinet DIP defaults
         m_banks[2] = 0xDF;
         m_banks[3] = 0xEF;
-
-        const static struct rom_def lair_ita_roms[] =
-            {// z80 program
-             {"lair_ita_45.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x2ed85958},
-             {"elu46.bin", "laireuro", &m_cpumem[0x2000], 0x2000, 0x8479612b}, // the same as laireuro
-             {"elu47.bin", "laireuro", &m_cpumem[0x4000], 0x2000, 0x6a66f6b4}, // the same as laireuro
-             {"lair_ita_48.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x0c0b3011},
-
-             // character tiles
-             {"elu33.bin", "laireuro", &m_character[0x0000], 0x2000, 0xe7506d96}, // same as laireuro
-             {NULL}};
-
-        m_rom_list = lair_ita_roms;
-    } else if (version == 3) {
-        m_shortgamename = "lair_d2";
-        m_banks[2] = 0xFF;
-        m_banks[3] = 0xFF;
-
-        const static struct rom_def lair_d2_roms[] =
-            {// z80 program
-             {"elu45_d2.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x329b354a},
-             {"elu46.bin", "laireuro", &m_cpumem[0x2000], 0x2000, 0x8479612B},
-             {"elu47.bin", "laireuro", &m_cpumem[0x4000], 0x2000, 0x6a66f6b4},
-             {"elu48.bin", "laireuro", &m_cpumem[0x6000], 0x2000, 0x36575106},
-
-             // character tiles
-             {"elu33.bin", "laireuro", &m_character[0x0000], 0x2000, 0xe7506d96},
-             {NULL}};
-
-        m_rom_list = lair_d2_roms;
-    } else {
+        break;
+    case 3:
+        m_banks[2] = m_banks[3] = 0xFF;
+        break;
+    case 1:
+        break;
+    default:
         LOGW << "Unsupported -version parameter, ignoring...";
     }
 }

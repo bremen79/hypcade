@@ -101,7 +101,13 @@ interstellar::interstellar()
     struct cpu::def cpu;
     struct sound::chip soundchip;
 
-    m_shortgamename = "interstellar";
+    select_roms(roms::interstellar.initial);
+    bind_rom_memory({
+        rom_memory("sound", m_cpumem2),
+        rom_memory("speech", m_cpumem3),
+        rom_memory("characters", character),
+        rom_memory("colors", color_prom),
+    });
     m_disc_fps      = 29.97;
     m_game_type     = GAME_INTERSTELLAR;
 
@@ -160,34 +166,6 @@ interstellar::interstellar()
     m_cpu1_nmi_enable = false;
     m_cpu2_nmi_enable = false;
     //	bool m_unsticker = false;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {// Z80 #0 program
-         {"rom2.top", NULL, &m_cpumem[0x0000], 0x2000, 0x5d643381},
-         {"rom3.top", NULL, &m_cpumem[0x2000], 0x2000, 0xce5a2b09},
-         {"rom4.top", NULL, &m_cpumem[0x4000], 0x2000, 0x7c2cb1f1},
-         {"rom5.top", NULL, &m_cpumem[0x6000], 0x2000, 0x354377f6},
-         {"rom6.top", NULL, &m_cpumem[0x8000], 0x2000, 0x0319bf40},
-
-         // Z80 #1 program
-         {"rom1.top", NULL, &m_cpumem2[0x0000], 0x2000, 0x4f34fb1d},
-
-         // Z80 #2 program
-         {"rom11.bot", NULL, &m_cpumem3[0x0000], 0x2000, 0x165cbc57},
-
-         // Tiles
-         {"rom7.bot", NULL, &character[0x0000], 0x2000, 0x1447ce3a},
-         {"rom8.bot", NULL, &character[0x2000], 0x2000, 0xe9c9e490},
-         {"rom9.bot", NULL, &character[0x4000], 0x2000, 0x9d79acb6},
-
-         // Color proms
-         {"red6b.bot", NULL, &color_prom[0x000], 0x100, 0x5c52f844},
-         {"green6c.bot", NULL, &color_prom[0x100], 0x100, 0x7d8c845c},
-         {"blue6d.bot", NULL, &color_prom[0x200], 0x100, 0x5ebb81f9},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // does anything special needed to send an IRQ

@@ -52,7 +52,12 @@ bega::bega()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "bega";
+    select_roms(roms::bega.initial);
+    bind_rom_memory({
+        rom_memory("sound", m_cpumem2),
+        rom_memory("characters", character1),
+        rom_memory("characters2", character2),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xFF, 3); // fill banks with 0xFF's
     // turn on diagnostics
@@ -116,97 +121,20 @@ bega::bega()
     sound::set_chip_volume(m_soundchip2_id, 1, 0);
 
     ldp_status = 0x00;
-
-    // default ROM version (ver. 3)
-    const static struct rom_def bega_roms[] =
-        {// main cpu roms
-         {"an05-3", NULL, &m_cpumem[0x4000], 0x2000, 0xc917a283},
-         {"an04-3", NULL, &m_cpumem[0x6000], 0x2000, 0x935b2b0a},
-         {"an03-3", NULL, &m_cpumem[0x8000], 0x2000, 0x79438d80},
-         {"an02-3", NULL, &m_cpumem[0xa000], 0x2000, 0x98ce4ca0},
-         {"an01", NULL, &m_cpumem[0xc000], 0x2000, 0x15f8921d},
-         {"an00-3", NULL, &m_cpumem[0xe000], 0x2000, 0x124a3a36},
-
-         // sound cpu roms
-         {"an06", NULL, &m_cpumem2[0xe000], 0x2000, 0xcbbcd730},
-
-         // roms for the first character/sprite generator
-         {"an0c", NULL, &character1[0x0000], 0x2000, 0x0c127207},
-         {"an0b", NULL, &character1[0x2000], 0x2000, 0x09e4b780},
-         {"an0a", NULL, &character1[0x4000], 0x2000, 0xe429305d},
-
-         // roms for the second character/sprite generator
-         {"an09", NULL, &character2[0x0000], 0x2000, 0xb7375fd7},
-         {"an08", NULL, &character2[0x2000], 0x2000, 0xb5518391},
-         {"an07", NULL, &character2[0x4000], 0x2000, 0x6b8ad735},
-         {NULL}};
-    m_rom_list = bega_roms;
 }
 
 // Bega's supports multiple rom revs
 void bega::set_version(int version)
 {
-    if (version == 1) // rev 3
-    {
-        // already loaded, do nothing
-    } else if (version == 2) // rev 1
-    {
-        m_shortgamename = "begar1";
-
-        const static struct rom_def bega_roms[] =
-            {// main cpu roms
-             {"an05", NULL, &m_cpumem[0x4000], 0x2000, 0x91a05549},
-             {"an04", NULL, &m_cpumem[0x6000], 0x2000, 0x670966fe},
-             {"an03", NULL, &m_cpumem[0x8000], 0x2000, 0xd2d85cdf},
-             {"an02", NULL, &m_cpumem[0xa000], 0x2000, 0x84d13c20},
-             {"an01", "bega", &m_cpumem[0xc000], 0x2000, 0x15f8921d},
-             {"an00", NULL, &m_cpumem[0xe000], 0x2000, 0x184297f3},
-
-             // sound cpu roms
-             {"an06", "bega", &m_cpumem2[0xe000], 0x2000, 0xcbbcd730},
-
-             // roms for the first character/sprite generator
-             {"an0c", "bega", &character1[0x0000], 0x2000, 0x0c127207},
-             {"an0b", "bega", &character1[0x2000], 0x2000, 0x09e4b780},
-             {"an0a", "bega", &character1[0x4000], 0x2000, 0xe429305d},
-
-             // roms for the second character/sprite generator
-             {"an09", "bega", &character2[0x0000], 0x2000, 0xb7375fd7},
-             {"an08", "bega", &character2[0x2000], 0x2000, 0xb5518391},
-             {"an07", "bega", &character2[0x4000], 0x2000, 0x6b8ad735},
-             {NULL}};
-        m_rom_list = bega_roms;
-    } else {
-        LOGW << "Unsupported -version parameter, ignoring...";
-    }
+    const auto selected = roms::bega.select(*m_rom_set, version);
+    if (selected.supported) select_roms(selected.set);
+    else LOGW << "Unsupported -version parameter, ignoring...";
 }
 
 cobra::cobra() // dedicated version of Cobra Command
 {
-    m_shortgamename = "cobra";
+    select_roms(roms::cobra.initial);
     m_game_issues   = "Game has graphic issues";
-
-    const static struct rom_def cobra_roms[] =
-        {// main cpu roms
-         {"au03-2", NULL, &m_cpumem[0x8000], 0x2000, 0x8f0a8fba},
-         {"au02-2", NULL, &m_cpumem[0xa000], 0x2000, 0x7db11acf},
-         {"au01-2", NULL, &m_cpumem[0xc000], 0x2000, 0x523dd8f6},
-         {"au00-2", NULL, &m_cpumem[0xe000], 0x2000, 0x6c0f1f16},
-
-         // sound cpu roms
-         {"au06", NULL, &m_cpumem2[0xe000], 0x2000, 0xccc94eb0},
-
-         // roms for the first character/sprite generator
-         {"au0c", NULL, &character1[0x0000], 0x2000, 0xd00a2762},
-         {"au0b", NULL, &character1[0x2000], 0x2000, 0x92247877},
-         {"au0a", NULL, &character1[0x4000], 0x2000, 0x6aaedcf3},
-
-         // roms for the second character/sprite generator
-         {"au09", NULL, &character2[0x0000], 0x2000, 0x74e93394},
-         {"au08", NULL, &character2[0x2000], 0x2000, 0x63158274},
-         {"au07", NULL, &character2[0x4000], 0x2000, 0xd4bf12a5},
-         {NULL}};
-    m_rom_list = cobra_roms;
 }
 
 // we need to override bega::set_version so we don't load the wrong roms
@@ -217,30 +145,10 @@ void cobra::set_version(int version)
 
 roadblaster::roadblaster() // dedicated version of Cobra Command
 {
-    m_shortgamename = "roadblaster";
+    select_roms(roms::roadblaster.initial);
     banks[2]        = 0xf8; // Disable random start scenes
 
-    const static struct rom_def rb_roms[] =
-        {// main cpu roms
-         {"01.bin", NULL, &m_cpumem[0xc000], 0x2000, 0xe4733c49},
-         {"00.bin", NULL, &m_cpumem[0xe000], 0x2000, 0x084d6ae2},
 
-         // sound cpu roms
-         {"02.bin", NULL, &m_cpumem2[0xe000], 0x2000, 0x6c20335d},
-
-         // NOTE : the roms loaded in these two following sections are the same
-
-         // roms for the first character/sprite generator
-         {"05-08.bin", NULL, &character1[0x0000], 0x2000, 0x4608b516},
-         {"04-07.bin", NULL, &character1[0x2000], 0x2000, 0xda2c84d9},
-         {"03-06.bin", NULL, &character1[0x4000], 0x2000, 0xd1ff5ffb},
-
-         // roms for the second character/sprite generator
-         {"05-08.bin", NULL, &character2[0x0000], 0x2000, 0x4608b516},
-         {"04-07.bin", NULL, &character2[0x2000], 0x2000, 0xda2c84d9},
-         {"03-06.bin", NULL, &character2[0x4000], 0x2000, 0xd1ff5ffb},
-         {NULL}};
-    m_rom_list = rb_roms;
 
     /*
     Road Blaster dip switches, by Mark Broadhead and Brad Oldham

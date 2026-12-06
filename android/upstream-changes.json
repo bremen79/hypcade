@@ -46,8 +46,48 @@
       "upstream_sha256": "361b777bad1f887b1cf2722695bbcf5c78862f14342032acf389d3ae178ba234"
     },
     {
+      "path": "src/game/CMakeLists.txt",
+      "upstream_sha256": "37a6dce8f9fd92e51d2b0605de8925d017582b3dd104b988f3745eddc73c8b96"
+    },
+    {
+      "path": "src/game/astron.cpp",
+      "upstream_sha256": "f69dbbf8769772ede6b708007b8472c24de6d0305e3caa56f30f1ce3e6b84809"
+    },
+    {
+      "path": "src/game/badlands.cpp",
+      "upstream_sha256": "d1fdd841b0fce159d10741746732ee5f857e01f7165cf098e3de35009b108c23"
+    },
+    {
+      "path": "src/game/bega.cpp",
+      "upstream_sha256": "e47bf4b47b810304a2bf15dbbd7785f76a9e61534dae8f20eb6a241210310373"
+    },
+    {
+      "path": "src/game/cliff.cpp",
+      "upstream_sha256": "5fc8eb85cc94502f19a236d13f556b2f19d869be54fc2f2bd7b5c546bbb52c76"
+    },
+    {
+      "path": "src/game/cobraconv.cpp",
+      "upstream_sha256": "adbddc9a09f72cf8f4e32f7300d3636a55902c4f99026eb89985e42e2f256068"
+    },
+    {
+      "path": "src/game/esh.cpp",
+      "upstream_sha256": "c3bd07f8aba0105f3b011c7414da169a5282b9bb41539e7277639eb739e1ef52"
+    },
+    {
+      "path": "src/game/game.cpp",
+      "upstream_sha256": "ac640eb9eebad7ec12b6d7ac98774c013619f2b126c01328cf8030bc20b9afc8"
+    },
+    {
       "path": "src/game/game.h",
       "upstream_sha256": "cfb993c85ff147dafc1f0ad643dec8169b1568a27c551fa53bdb5c4fa630d17b"
+    },
+    {
+      "path": "src/game/gpworld.cpp",
+      "upstream_sha256": "9a1725e8ed77bbc9888d6d1720b93f841aae3c0c42dae40bbb024bdb760ca925"
+    },
+    {
+      "path": "src/game/interstellar.cpp",
+      "upstream_sha256": "35760f27662758237b1a4ef9fe74438f7cdfa7bf68d406d12f2d42e6efbb5908"
     },
     {
       "path": "src/game/lair.cpp",
@@ -68,6 +108,10 @@
     {
       "path": "src/game/laireuro.h",
       "upstream_sha256": "f730dc126138ea7e1b8c46d1ad4bef45878f2328fafef8f4273283222fb0ce1a"
+    },
+    {
+      "path": "src/game/mach3.cpp",
+      "upstream_sha256": "676cd2f178759af0d818871e6557afc7ebd8b513f4b473e5a3df5beb04950481"
     },
     {
       "path": "src/game/singe.cpp",
@@ -100,6 +144,14 @@
     {
       "path": "src/game/singe/singeproxy.cpp",
       "upstream_sha256": "92733ea8dce44bd79fc76052f75bea895ecd5e90b9e8afead16316a84ad74d71"
+    },
+    {
+      "path": "src/game/superd.cpp",
+      "upstream_sha256": "63b2fa57f7819ef17e12e2a25f51bfb70b0852d66e9308f890f75a04c10c8633"
+    },
+    {
+      "path": "src/game/thayers.cpp",
+      "upstream_sha256": "b264ee264049b558dc141b988179348932f3b22bcc3587e746087763117d94ad"
     },
     {
       "path": "src/hypseus.cpp",
@@ -136,6 +188,14 @@
     {
       "path": "src/io/parallel.cpp",
       "upstream_sha256": "42ab557c06d4cd4d109ce7843af6c51390ef207531af06b3f3be1ebf0ca1cbf3"
+    },
+    {
+      "path": "src/io/unzip.cpp",
+      "upstream_sha256": "09342b3397bc5d80b295c0d859991e60abe33b48ebb8ee3d9940e44d1e682650"
+    },
+    {
+      "path": "src/io/unzip.h",
+      "upstream_sha256": "30f5559b8485b3eee82d6d17d121a870b9cdc05956375aaefa667d08bf6aaa7c"
     },
     {
       "path": "src/io/zippp.h",
@@ -274,6 +334,7 @@
     "android/app/jni/mpeg2_packets.h",
     "android/app/jni/mpeg2_replay.cpp",
     "android/app/jni/mpeg2_replay.h",
+    "android/app/jni/rom_inventory.cpp",
     "android/app/lint.xml",
     "android/app/proguard-rules.pro",
     "android/app/src/arcade/AndroidManifest.xml",
@@ -299,6 +360,7 @@
     "android/app/src/main/java/org/hypseus/android/Mpeg2HardwareDecoder.java",
     "android/app/src/main/java/org/hypseus/android/Mpeg2PacketReader.java",
     "android/app/src/main/java/org/hypseus/android/RomCatalog.java",
+    "android/app/src/main/java/org/hypseus/android/RomInventory.java",
     "android/app/src/main/java/org/hypseus/android/SetupSettings.java",
     "android/app/src/main/java/org/hypseus/android/VideoOptions.java",
     "android/app/src/main/java/org/hypseus/android/WatchModeController.java",
@@ -485,6 +547,7 @@
     "android/tests/test_launcher_logic.py",
     "android/tests/test_mpeg2_neon.py",
     "android/tests/test_mpeg2_replay.py",
+    "android/tests/test_rom_reader.py",
     "android/tests/test_sdl_asset_paths.py",
     "android/tests/test_video_indexes.py",
     "android/tests/test_watch_mode.py",
@@ -500,7 +563,26 @@
     "android/upstream-changes.json",
     "doc/UPSTREAM-README.md",
     "sound/hypcade-coin.wav",
+    "src/game/game_drivers.inc",
+    "src/game/rom_catalog.cpp",
+    "src/game/rom_catalog.h",
+    "src/game/roms/astron.inc",
+    "src/game/roms/badlands.inc",
+    "src/game/roms/bega.inc",
+    "src/game/roms/cliff.inc",
+    "src/game/roms/cobraconv.inc",
+    "src/game/roms/esh.inc",
+    "src/game/roms/gpworld.inc",
+    "src/game/roms/interstellar.inc",
+    "src/game/roms/lair.inc",
+    "src/game/roms/lair2.inc",
+    "src/game/roms/laireuro.inc",
+    "src/game/roms/mach3.inc",
+    "src/game/roms/superd.inc",
+    "src/game/roms/thayers.inc",
     "src/io/android_storage.h",
+    "src/io/rom_reader.cpp",
+    "src/io/rom_reader.h",
     "src/io/sdl_path.h",
     "src/scoreboard/scoreboard_state.h",
     "src/video/video_android.cpp",

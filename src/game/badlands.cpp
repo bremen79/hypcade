@@ -45,7 +45,11 @@ badlands::badlands()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "badlands";
+    select_roms(roms::badlands.initial);
+    bind_rom_memory({
+        rom_memory("characters", character),
+        rom_memory("colors", color_prom),
+    });
     memset(banks, 0xFF, 3); // fill banks with 0xFF's
     m_game_type = GAME_BADLANDS;
     m_disc_fps  = 29.97;
@@ -89,25 +93,11 @@ badlands::badlands()
     chary_offset      = 2;
 
     banks[2] = 0x7D;
-
-    // this must be static
-    const static struct rom_def badlands_roms[] =
-        {// main 6809 program
-         {"badlands.a13", NULL, &m_cpumem[0xC000], 0x2000, 0xA44776D6},
-         {"badlands.a14", NULL, &m_cpumem[0xE000], 0x2000, 0x82CB4614},
-
-         // tile graphics
-         {"badlands.c8", NULL, &character[0x0000], 0x2000, 0x590209FE},
-         {"badlands.c4", NULL, &color_prom[0x0000], 0x20, 0x6757BE8D},
-
-         {NULL}};
-
-    m_rom_list = badlands_roms;
 }
 
 badlandp::badlandp()
 {
-    m_shortgamename = "badlandp";
+    select_roms(roms::badlandp.initial);
     irq_on = firq_on = nmi_on = true;
     m_shoot      = 0x01;
     char_base    = 0x2000;
@@ -120,20 +110,6 @@ badlandp::badlandp()
 
     banks[1] = 0xDF;
     banks[2] = 0xFF;
-
-    // this must be static
-    const static struct rom_def badlandp_roms[] =
-        {// main 6809 program
-         {"bl_hit_7a.bin", NULL, &m_cpumem[0xC000], 0x2000, 0xA135E444},
-         {"bl_hit_6a.bin", NULL, &m_cpumem[0xE000], 0x2000, 0x4c287f37},
-
-         // tile graphics
-         {"bl_hit_9c.bin", NULL, &character[0x0000], 0x2000, 0x44C3441E},
-         {"bl_hit_4f.bin", NULL, &color_prom[0x0000], 0x20, 0x226f881},
-
-         {NULL}};
-
-    m_rom_list = badlandp_roms;
 }
 
 void badlands::do_irq(unsigned int which_irq)

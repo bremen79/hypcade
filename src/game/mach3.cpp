@@ -76,7 +76,14 @@
 // mach3 class constructor
 mach3::mach3()
 {
-    m_shortgamename = "mach3";
+    select_roms(roms::mach3.initial);
+    bind_rom_memory({
+        rom_memory("sound", m_cpumem2),
+        rom_memory("speech", m_cpumem3),
+        rom_memory("sprites", sprite),
+        rom_memory("targets", targetdata),
+        rom_memory("characters", character),
+    });
     memset(m_cpumem, 0, sizeof(m_cpumem));
     memset(m_cpumem2, 0, sizeof(m_cpumem2));
     memset(m_cpumem3, 0, sizeof(m_cpumem3));
@@ -226,26 +233,7 @@ mach3::mach3()
     // tracks simulated searches
     m_signal_loss_counter = 0;
 
-    static struct rom_def g_mach3_roms[] =
-        {{"m3rom4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x8bfd5a44},
-         {"m3rom3.bin", NULL, &m_cpumem[0x8000], 0x2000, 0xb1b045af},
-         {"m3rom2.bin", NULL, &m_cpumem[0xA000], 0x2000, 0xfbdfb03d},
-         {"m3rom1.bin", NULL, &m_cpumem[0xC000], 0x2000, 0x3b0ba80b},
-         {"m3rom0.bin", NULL, &m_cpumem[0xE000], 0x2000, 0x70c12bf4},
 
-         {"m3drom1.bin", NULL, &m_cpumem2[0xF000], 0x1000, 0xa6e29212},
-         {"m3yrom1.bin", NULL, &m_cpumem3[0xF000], 0x1000, 0xeddf8872},
-
-         {"mach3fg3.bin", NULL, &sprite[0x0000], 0x2000, 0x472128b4},
-         {"mach3fg2.bin", NULL, &sprite[0x4000], 0x2000, 0x2a59e99e},
-         {"mach3fg1.bin", NULL, &sprite[0x8000], 0x2000, 0x9b88767b},
-         {"mach3fg0.bin", NULL, &sprite[0xc000], 0x2000, 0x0bae12a5},
-         {"m3target.bin", NULL, &targetdata[0x00000000], 971776, 0xa2a9f8e5},
-         {"mach3bg0.bin", NULL, &character[0x0000], 0x1000, 0xea2f5257},
-         {"mach3bg1.bin", NULL, &character[0x1000], 0x1000, 0xf543e4ce},
-         {NULL}};
-
-    m_rom_list = g_mach3_roms;
 
     m_nvram_begin = &m_cpumem[0x0000];
     m_nvram_size  = 0x1000; // battery-backed RAM
@@ -254,41 +242,8 @@ mach3::mach3()
 // Us Vs Them - uvt class constructor
 uvt::uvt()
 {
-    m_shortgamename = "uvt";
+    select_roms(roms::uvt.initial);
     m_game_type     = GAME_UVT;
-
-    // UVT ROMs
-    static struct rom_def g_uvt_roms[] =
-        {{"usvs.rm4", NULL, &m_cpumem[0x6000], 0x2000, 0x0d7a4072},
-         {"usvs.rm3", NULL, &m_cpumem[0x8000], 0x2000, 0x6f32a671},
-         {"usvs.rm2", NULL, &m_cpumem[0xA000], 0x2000, 0x36770716},
-         {"usvs.rm1", NULL, &m_cpumem[0xC000], 0x2000, 0x697bc989},
-         {"usvs.rm0", NULL, &m_cpumem[0xE000], 0x2000, 0x30cf6bd9},
-
-         // no segments for 6502
-         {"usvsdrom.1", NULL, &m_cpumem2[0xE000], 0x2000, 0xc0b5cab0},
-         {"usvsyrom.1", NULL, &m_cpumem3[0xE000], 0x2000, 0xc3d245ca},
-
-         // sometimes UVT accesses the same memory from the E000:xxxx segment
-         // (the mirrored segment code in cpu_mem_read should eliminate the need
-         // for these copies, but it isn't doing so...)
-         {"usvs.rm4", NULL, &m_cpumem[0x000E6000], 0x2000, 0x0d7a4072},
-         {"usvs.rm3", NULL, &m_cpumem[0x000E8000], 0x2000, 0x6f32a671},
-         {"usvs.rm2", NULL, &m_cpumem[0x000EA000], 0x2000, 0x36770716},
-         {"usvs.rm1", NULL, &m_cpumem[0x000EC000], 0x2000, 0x697bc989},
-         {"usvs.rm0", NULL, &m_cpumem[0x000EE000], 0x2000, 0x30cf6bd9},
-
-         {"usvs.fg3", NULL, &sprite[0x0000], 0x4000, 0x98703015},
-         {"usvs.fg2", NULL, &sprite[0x4000], 0x4000, 0xd3990707},
-         {"usvs.fg1", NULL, &sprite[0x8000], 0x4000, 0xa2057430},
-         {"usvs.fg0", NULL, &sprite[0xC000], 0x4000, 0x7734e53f},
-
-         {"usvs.bg0", NULL, &character[0x0000], 0x1000, 0x8a0de09f},
-         {"usvs.bg1", NULL, &character[0x1000], 0x1000, 0x6fb64d3c},
-
-         {NULL}};
-
-    m_rom_list = g_uvt_roms;
 
     m_dipswitches = 0x00; // all switches OFF (1 coin per credit, normal
                           // difficulty)
@@ -297,26 +252,10 @@ uvt::uvt()
 // Cobra Command (for MACH3 hardware)
 cobram3::cobram3()
 {
-    m_shortgamename = "cobram3";
+    select_roms(roms::cobram3.initial);
 
     // Corba Comnad for Mack3
-    static struct rom_def g_cobram3_roms[] =
-        {{"bh03", NULL, &m_cpumem[0x8000], 0x2000, 0x755cbbf5},
-         {"bh02", NULL, &m_cpumem[0xA000], 0x2000, 0x928ef670},
-         {"bh01", NULL, &m_cpumem[0xC000], 0x2000, 0x7d86ab08},
-         {"bh00", NULL, &m_cpumem[0xE000], 0x2000, 0xc19ad038},
 
-         {"bh05", NULL, &sprite[0x0000], 0x2000, 0xd8f49994},
-         {"bh08", NULL, &sprite[0x4000], 0x2000, 0xd6439e2f},
-         {"bh07", NULL, &sprite[0x8000], 0x2000, 0xf94668d2},
-         {"bh06", NULL, &sprite[0xC000], 0x2000, 0xab6c7cf1},
-
-         {"bh09", NULL, &character[0x0000], 0x1000, 0x8c5dfac0},
-         {"bh0a", NULL, &character[0x1000], 0x1000, 0x8b8da8dc},
-
-         {NULL}};
-
-    m_rom_list = g_cobram3_roms;
 
     m_dipswitches = 0x07; // reasonable defaults (1 coin 3 lives, regular
                           // difficulty, bonuses at 20,000/40,000

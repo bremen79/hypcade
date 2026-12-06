@@ -359,23 +359,29 @@ public final class LauncherLogicTest {
         check(dl2 >= 0 && menu.subList(dl2, dl2 + 9).equals(Arrays.asList("lair2", "lair2_318", "lair2_315",
                 "lair2_314", "lair2_300", "lair2_211", "lair2_319_euro", "lair2_316_euro", "lair2_319_span")),
                 "DL2 revisions are grouped by region and newest first");
-        for (String id : menu)
+        for (String id : menu) {
             check(RomCatalog.label(id).endsWith("(" + id + ")"), "Missing readable ROM label: " + id);
+            check(RomCatalog.effectiveGame(id, java.util.Collections.emptyList()).equals(id),
+                    "Picker entry must resolve to its native ROM set: " + id);
+        }
         check(!RomCatalog.isSelectable("dle20") && RomCatalog.label("dle21", "0").contains("(dle20)"),
                 "Imported DLE 2.0 remains available through its version argument");
         check(RomCatalog.label("ace").equals("Space Ace A3 (ace)"), "Default Space Ace revision");
         check(RomCatalog.label("ace", "2").equals("Space Ace A2 (ace_a2)"), "Imported revision label");
         check(RomCatalog.label("lair2", "5").contains("US 3.18"), "Imported DL2 revision label");
         check(RomCatalog.label("ace", "999").contains("version 999"), "Unknown revisions remain visible");
+        check(RomCatalog.label("lair_f", "3").contains("(lair_f)"), "F alias ignores a second revision");
+        check(RomCatalog.label("ace_a2", "1").contains("(ace_a2)"), "Version 1 leaves the Space Ace alias active");
+        check(RomCatalog.label("esh", "4").endsWith("eshfix7"), "Native-only Esh revisions resolve");
         List<String> options = Arrays.asList("-VERSION", "2", "-linear_scale", "-tag", "space and \"quotes\"", "path\\file");
-        check(RomCatalog.checkedMenuIndex(choices, "ace", options, "ace", "2") == 0,
+        check(RomCatalog.checkedMenuIndex(choices, "ace_a2", true, true) == 0,
                 "An active imported default checks the Default entry");
-        check(RomCatalog.checkedMenuIndex(choices, "ace_a2", Arrays.asList("-linear_scale"), "ace", "2")
+        check(RomCatalog.checkedMenuIndex(choices, "ace_a2", true, false)
                 == menu.indexOf("ace_a2") + 1, "An explicit override checks its own row even when the ROM matches Default");
-        check(RomCatalog.checkedMenuIndex(choices, "ace", options, "", "") == menu.indexOf("ace_a2"),
+        check(RomCatalog.checkedMenuIndex(choices, "ace_a2", false, false) == menu.indexOf("ace_a2"),
                 "A version argument checks the effective revision");
-        check(RomCatalog.checkedMenuIndex(choices, "ace", Arrays.asList("-version", "999"), "ace", "2") == -1,
-                "An unrecognized revision checks no row");
+        check(RomCatalog.checkedMenuIndex(new String[]{"singe", "ace_a2"}, "ace", false, false) == -1,
+                "A missing or unvalidated revision checks no row");
         List<String> explicit = LaunchConfig.splitArguments(RomCatalog.arguments(options, ""));
         check(explicit.equals(options.subList(2, options.size())), "Override removes only version and preserves quoted arguments");
         List<String> restored = LaunchConfig.splitArguments(RomCatalog.arguments(explicit, "2"));
@@ -411,6 +417,29 @@ public final class LauncherLogicTest {
         LaunchConfig recovered = GameScanner.scan(root.toFile(), Arrays.asList(missingDefault), () -> false).games.get(0);
         check(recovered.defaultGame.equals("ace") && recovered.defaultVersion.equals("3"), "Initialize absent default from discovery inputs");
         check(recovered.game.equals("ace_a") && recovered.extraArguments.equals(overridden.extraArguments), "Initializing default must preserve saved choices");
+        installedRoms(root);
+    }
+
+    private static void installedRoms(Path root) throws IOException {
+        Path program = root.resolve("roms/lair2/dl2_319.bin");
+        Files.createDirectories(program.getParent());
+        byte[] chip = new byte[0x10000];
+        // Synthetic bytes with the expected checksum of DL2 US 3.19.
+        byte[] suffix = {0x23, 0x55, (byte)0xab, 0x2f};
+        System.arraycopy(suffix, 0, chip, chip.length - suffix.length, suffix.length);
+        Files.write(program, chip);
+
+        String[] choices = {"lair2", "lair2_211", "singe"};
+        RomInventory available = RomInventory.scan(root.toFile(), choices, "lair2_211", "6", "lair2", "");
+        check(Arrays.equals(available.games, new String[]{"lair2", "singe"})
+                && available.active.equals("lair2") && available.detected.equals("lair2"),
+                "Inventory uses the effective native revision and includes installed sets");
+
+        chip[0] = 1;
+        Files.write(program, chip);
+        RomInventory invalid = RomInventory.scan(root.toFile(), choices, "lair2", "", "lair2", "");
+        check(Arrays.equals(invalid.games, new String[]{"singe"})
+                && invalid.active.isEmpty() && invalid.detected.isEmpty(), "A wrong CRC hides the revision and Default");
     }
 
     private static void savedDl2Difficulty(Path temporary) throws IOException {

@@ -13,6 +13,7 @@ set( LIB_SOURCES
     lair2.cpp
     laireuro.cpp
     mach3.cpp
+    rom_catalog.cpp
     superd.cpp
     thayers.cpp
 )
@@ -33,6 +34,7 @@ set( LIB_HEADERS
     lair.h
     lair_util.h
     mach3.h
+    rom_catalog.h
     superd.h
     thayers.h
 )

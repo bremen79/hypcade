@@ -85,12 +85,12 @@ enum {
 //////////////////////////////////
 
 #include <SDL3/SDL.h>
+#include <cstddef>
+#include <vector>
+#include "rom_catalog.h"
 #include "../sound/sound.h"
 #include "../cpu/cpu.h"  // for cpu::MEM_SIZE
 #include "../io/input.h" // for SWITCH definitions, most/all games need them
-
-typedef void *unzFile; // because including the unzip header file gives some
-                       // compiler error
 
 // structure for the cpu debugger... a memory address and its corresponding name
 // This is so when debugging, you can have function names instead of numbers (it
@@ -102,7 +102,7 @@ struct addr_name {
 
 void g_cpu_break(char *);
 
-// each game can define an array of these to faciliate ROM loading
+// ROM loading for optional desktop drivers and CPU diagnostics.
 struct rom_def {
     const char *filename; // name of the rom to be loaded
     const char *dir; // name of the subdirectory where rom is (NULL means to use
@@ -246,6 +246,8 @@ class game
                                                       // be parsed
     void disable_crc();       // skips CRC check on ROM load
     virtual bool load_roms(); // load roms into memory
+#ifdef __ANDROID__
+#endif
     bool verify_required_file(const char *filename, const char *gamedir,
                               Uint32 filecrc32); // verifies existence of a
                                                  // required file (such as a
@@ -317,8 +319,32 @@ class game
     bool m_game_paused;          // whether the game is paused or not
     const char *m_shortgamename; // a one-word name for this game (ie "lair"
                                  // "ace" "dle", etc)
-    const struct rom_def *m_rom_list; // pointer to a null-terminated array of
-                                      // roms to be loaded
+    const rom_def *m_rom_list = nullptr;
+    const RomSet *m_rom_set = nullptr;
+    void select_roms(const RomSet &roms)
+    {
+        m_rom_set = &roms;
+        m_shortgamename = roms.id;
+    }
+
+    struct RomMemory {
+        const char *region;
+        Uint8 *bytes;
+        std::size_t size;
+    };
+
+    template <std::size_t Size>
+    static RomMemory rom_memory(const char *region, Uint8 (&bytes)[Size])
+    {
+        return {region, bytes, Size};
+    }
+
+    void bind_rom_memory(std::initializer_list<RomMemory> memory)
+    {
+        m_rom_memory.assign(memory);
+    }
+
+    std::vector<RomMemory> m_rom_memory;
     Uint8 m_cpumem[cpu::MEM_SIZE]; // generic buffer that most 16-bit addressing
                                    // cpu's can use
     unsigned int m_uDiscFPKS; // frames per kilosecond of the game's laserdisc
@@ -400,11 +426,6 @@ class game
     struct addr_name *addr_names;
 #endif
 
-  private:
-    bool load_rom(const char *filename, Uint8 *buf, Uint32 size);
-    bool load_rom(const char *filename, const char *directory, Uint8 *bif, Uint32 size);
-    bool load_compressed_rom(const char *filename, unzFile opened_zip_file,
-                             Uint8 *buf, Uint32 size);
 };
 
 extern game *g_game; // our global game class.  Instead of having every .cpp

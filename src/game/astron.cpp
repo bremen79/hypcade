@@ -55,7 +55,14 @@ astron::astron()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "astronp";
+    select_roms(roms::astron.initial);
+    bind_rom_memory({
+        rom_memory("banks", rombank),
+        rom_memory("characters", character),
+        rom_memory("sprites", sprite),
+        rom_memory("bank_prom", bankprom),
+        rom_memory("misc", miscprom),
+    });
 
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xFF, 4);        // fill banks with 0xFF's
@@ -92,42 +99,11 @@ astron::astron()
     m_sound_name[S_AB_ALARM2]      = "ab_alarm2.wav";
     m_sound_name[S_AB_ALARM3]      = "ab_alarm3.wav";
     m_sound_name[S_AB_ALARM4]      = "ab_alarm4.wav";
-
-    // (this must be static!)
-    const static struct rom_def astron_roms[] =
-        {// main z80 program
-         {"abp-ic03.bin", NULL, &m_cpumem[0x0000], 0x4000, 0xfd0dcfc9},
-         {"abp-ic10.bin", NULL, &m_cpumem[0x4000], 0x4000, 0xa3746393},
-
-         // bank switching roms
-         {"5284", "astron", &rombank[0x0000], 0x4000, 0xeec6db27},
-         {"5284", "astron", &m_cpumem[0x8000], 0x4000, 0xeec6db27},
-         {"5285", "astron", &rombank[0x4000], 0x4000, 0x820e154e},
-
-         // tile graphics
-         {"5280", "astron", &character[0x0000], 0x0800, 0x583af1ff},
-         {"5281", "astron", &character[0x0800], 0x0800, 0x7b5c820c},
-
-         // sprites
-         {"5286", "astron", &sprite[0x0000], 0x4000, 0x8eb1c28e},
-         {"5338", "astron", &sprite[0x8000], 0x4000, 0x94ca5f9a},
-
-         // color lookup prom
-         {"5279", "astron", &bankprom[0x000], 0x200, 0x8716aeb5},
-
-         // misc (unused) proms
-         {"pr-5278.bin", "astron", &miscprom[0x000], 0x100, 0xe81613da},
-         {"pr-5277.bin", "astron", &miscprom[0x100], 0x100, 0xbf2c33ab},
-         {"pr-5276.bin", "astron", &miscprom[0x200], 0x20, 0x91267e8a},
-         {"pr-5275.bin", "astron", &miscprom[0x220], 0x20, 0x0c872a9b},
-         {NULL}};
-
-    m_rom_list = astron_roms;
 }
 
 blazer::blazer()
 {
-    m_shortgamename                 = "blazer";
+    select_roms(roms::blazer.initial);
     m_game_type                     = GAME_GALAXY;
     m_num_sounds                    = 8;
     m_sound_name[S_GR_FIRE]         = "gr_fire.wav";
@@ -140,42 +116,12 @@ blazer::blazer()
     m_sound_name[S_GR_ALARM4]       = "gr_alarm4.wav";
 
     // THIS MUST BE STATIC
-    const static struct rom_def blazer_roms[] =
-        {// main z80 program
-         {"epr-5590.bin", NULL, &m_cpumem[0x0000], 0x4000, 0xc06e41bb},
-         {"epr-5591.bin", NULL, &m_cpumem[0x4000], 0x4000, 0xb179d18c},
 
-         // bank switching roms
-         {"gr5592.bin", "galaxy", &rombank[0x0000], 0x4000, 0xd13715f8},
-         {"gr5592.bin", "galaxy", &m_cpumem[0x8000], 0x4000, 0xd13715f8},
-         {"gr5593.bin", "galaxy", &rombank[0x4000], 0x4000, 0xb0a557aa},
-
-         // sprites
-         {"gr5594.bin", "galaxy", &sprite[0x0000], 0x4000, 0x4403ef5a},
-         {"gr5611.bin", "galaxy", &sprite[0x4000], 0x4000, 0xb16bdfe4},
-         {"gr5595.bin", "galaxy", &sprite[0x8000], 0x4000, 0xccbaec4f},
-         {"gr5612.bin", "galaxy", &sprite[0xc000], 0x4000, 0xe312d080},
-
-         // tile graphics
-         {"5280", "astron", &character[0x0000], 0x0800, 0x583af1ff},
-         {"5281", "astron", &character[0x0800], 0x0800, 0x7b5c820c},
-
-         // color lookup prom
-         {"5279", "astron", &bankprom[0x000], 0x200, 0x8716aeb5},
-
-         // misc (unused) proms
-         {"pr-5278.bin", "astron", &miscprom[0x000], 0x100, 0xe81613da},
-         {"pr-5277.bin", "astron", &miscprom[0x100], 0x100, 0xbf2c33ab},
-         {"pr-5276.bin", "astron", &miscprom[0x200], 0x20, 0x91267e8a},
-         {"pr-5275.bin", "astron", &miscprom[0x220], 0x20, 0x0c872a9b},
-         {NULL}};
-
-    m_rom_list = blazer_roms;
 }
 
 galaxyp::galaxyp()
 {
-    m_shortgamename                 = "galaxyp";
+    select_roms(roms::galaxyp.initial);
     m_game_type                     = GAME_GALAXY;
     m_num_sounds                    = 8;
     m_sound_name[S_GR_FIRE]         = "gr_fire.wav";
@@ -188,82 +134,21 @@ galaxyp::galaxyp()
     m_sound_name[S_GR_ALARM4]       = "gr_alarm4.wav";
 
     // THIS MUST BE STATIC
-    const static struct rom_def galaxyp_roms[] =
-        {// main z80 program
-         {"epr-5613.bin", NULL, &m_cpumem[0x0000], 0x4000, 0x6617e702},
-         {"epr-5614.bin", NULL, &m_cpumem[0x4000], 0x4000, 0x73ad8932},
 
-         // bank switching roms
-         {"gr5592.bin", "galaxy", &rombank[0x0000], 0x4000, 0xd13715f8},
-         {"gr5592.bin", "galaxy", &m_cpumem[0x8000], 0x4000, 0xd13715f8},
-         {"gr5593.bin", "galaxy", &rombank[0x4000], 0x4000, 0xb0a557aa},
-
-         // sprites
-         {"gr5594.bin", "galaxy", &sprite[0x0000], 0x4000, 0x4403ef5a},
-         {"gr5611.bin", "galaxy", &sprite[0x4000], 0x4000, 0xb16bdfe4},
-         {"gr5595.bin", "galaxy", &sprite[0x8000], 0x4000, 0xccbaec4f},
-         {"gr5612.bin", "galaxy", &sprite[0xc000], 0x4000, 0xe312d080},
-
-         // tile graphics
-         {"5280", "astron", &character[0x0000], 0x0800, 0x583af1ff},
-         {"5281", "astron", &character[0x0800], 0x0800, 0x7b5c820c},
-
-         // color lookup prom
-         {"5279", "astron", &bankprom[0x000], 0x200, 0x8716aeb5},
-
-         // misc (unused) proms
-         {"pr-5278.bin", "astron", &miscprom[0x000], 0x100, 0xe81613da},
-         {"pr-5277.bin", "astron", &miscprom[0x100], 0x100, 0xbf2c33ab},
-         {"pr-5276.bin", "astron", &miscprom[0x200], 0x20, 0x91267e8a},
-         {"pr-5275.bin", "astron", &miscprom[0x220], 0x20, 0x0c872a9b},
-         {NULL}};
-
-    m_rom_list = galaxyp_roms;
 }
 
 astronh::astronh()
 {
-    m_shortgamename = "astron";
+    select_roms(roms::astronh.initial);
 
     cpu::change_nmi(0, 2.0); // change the NMI period for cpu #0
     // we'll use this to clock the 8251
     rxrdy = txrdy = false;
-
-    // (this must be static!)
-    const static struct rom_def astronh_roms[] =
-        {// main z80 program
-         {"5473c", NULL, &m_cpumem[0x0000], 0x4000, 0xf24baaa},
-         {"5474a", NULL, &m_cpumem[0x4000], 0x4000, 0x5d44603d},
-
-         // bank switching roms
-         {"5284", NULL, &rombank[0x0000], 0x4000, 0xeec6db27},
-         {"5284", NULL, &m_cpumem[0x8000], 0x4000, 0xeec6db27},
-         {"5285", NULL, &rombank[0x4000], 0x4000, 0x820e154e},
-
-         // tile graphics
-         {"5280", NULL, &character[0x0000], 0x0800, 0x583af1ff},
-         {"5281", NULL, &character[0x0800], 0x0800, 0x7b5c820c},
-
-         // sprites
-         {"5286", NULL, &sprite[0x0000], 0x4000, 0x8eb1c28e},
-         {"5338", NULL, &sprite[0x8000], 0x4000, 0x94ca5f9a},
-
-         // color lookup prom
-         {"5279", NULL, &bankprom[0x000], 0x200, 0x8716aeb5},
-
-         // misc (unused) proms
-         {"pr-5278.bin", NULL, &miscprom[0x000], 0x100, 0xe81613da},
-         {"pr-5277.bin", NULL, &miscprom[0x100], 0x100, 0xbf2c33ab},
-         {"pr-5276.bin", NULL, &miscprom[0x200], 0x20, 0x91267e8a},
-         {"pr-5275.bin", NULL, &miscprom[0x220], 0x20, 0x0c872a9b},
-         {NULL}};
-
-    m_rom_list = astronh_roms;
 }
 
 galaxy::galaxy()
 {
-    m_shortgamename                 = "galaxy";
+    select_roms(roms::galaxy.initial);
     m_game_type                     = GAME_GALAXY;
     m_num_sounds                    = 8;
     m_sound_name[S_GR_FIRE]         = "gr_fire.wav";
@@ -274,71 +159,14 @@ galaxy::galaxy()
     m_sound_name[S_GR_ALARM2]       = "gr_alarm2.wav";
     m_sound_name[S_GR_ALARM3]       = "gr_alarm3.wav";
     m_sound_name[S_GR_ALARM4]       = "gr_alarm4.wav";
-
-    const static struct rom_def galaxy_roms[] =
-        {// main z80 program ...
-         {"gr5633.bin", NULL, &m_cpumem[0x0000], 0x4000, 0x398f6b23},
-         {"gr5634.bin", NULL, &m_cpumem[0x4000], 0x4000, 0x2c5be1b7},
-
-         // bank switching roms
-         {"gr5592.bin", NULL, &rombank[0x0000], 0x4000, 0xd13715f8},
-         {"gr5592.bin", NULL, &m_cpumem[0x8000], 0x4000, 0xd13715f8},
-         {"gr5593.bin", NULL, &rombank[0x4000], 0x4000, 0xb0a557aa},
-
-         // sprites
-         {"gr5594.bin", NULL, &sprite[0x0000], 0x4000, 0x4403ef5a},
-         {"gr5611.bin", NULL, &sprite[0x4000], 0x4000, 0xb16bdfe4},
-         {"gr5595.bin", NULL, &sprite[0x8000], 0x4000, 0xccbaec4f},
-         {"gr5612.bin", NULL, &sprite[0xc000], 0x4000, 0xe312d080},
-
-         // tile graphics
-         {"5280", "astron", &character[0x0000], 0x0800, 0x583af1ff},
-         {"5281", "astron", &character[0x0800], 0x0800, 0x7b5c820c},
-
-         // color lookup prom
-         {"5279", "astron", &bankprom[0x000], 0x200, 0x8716aeb5},
-
-         // misc (unused) proms
-         {"pr-5278.bin", "astron", &miscprom[0x000], 0x100, 0xe81613da},
-         {"pr-5277.bin", "astron", &miscprom[0x100], 0x100, 0xbf2c33ab},
-         {"pr-5276.bin", "astron", &miscprom[0x200], 0x20, 0x91267e8a},
-         {"pr-5275.bin", "astron", &miscprom[0x220], 0x20, 0x0c872a9b},
-         {NULL}};
-
-    m_rom_list = galaxy_roms;
 }
 
 cobraab::cobraab()
 {
-    m_shortgamename = "cobraab";
+    select_roms(roms::cobraab.initial);
     //banks[3]        = 0xfb;
 
     m_video_row_offset = 8; // shift video up by 16 pixels (8 rows)
-
-    const static struct rom_def cobraab_roms[] = {
-
-        {"ic-1.bin", NULL, &m_cpumem[0x0000], 0x4000, 0x079783C7},
-        {"ic-2.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x40C0b825},
-
-        // tile graphics
-        {"ic-11.bin", NULL, &character[0x0000], 0x0800, 0x5A2E8F4E},
-        {"ic-12.bin", NULL, &character[0x0800], 0x0800, 0x4B89D7Ed},
-
-        // sprites
-        {"ic-7.bin", NULL, &sprite[0x0000], 0x2000, 0x9E12B19C},
-        {"ic-8.bin", NULL, &sprite[0x8000], 0x2000, 0x201041C0},
-
-        // color lookup prom
-        {"ic-13.bin", NULL, &bankprom[0x000], 0x200, 0x3547a14c},
-
-        // misc (unused) proms
-        {"pr-5278.bin", "astron", &miscprom[0x000], 0x100, 0xe81613da},
-        {"pr-5277.bin", "astron", &miscprom[0x100], 0x100, 0xbf2c33ab},
-        {"pr-5276.bin", "astron", &miscprom[0x200], 0x20, 0x91267e8a},
-        {"pr-5275.bin", "astron", &miscprom[0x220], 0x20, 0x0c872a9b},
-        {NULL}};
-
-    m_rom_list = cobraab_roms;
 }
 
 // does anything special needed to send an IRQ

@@ -115,115 +115,15 @@ struct addr_name lair2_319_addr_names[] =
 
 #endif
 
-////////////////////////////////////////////////////////////////////////////
-// Rom structs
-
-// Dragons Lair 2   v2.11
-static struct rom_def g_lair2_211_roms[] = {{"dl2_211.bin", NULL, 0, 0x10000, 0x9f2660a3},
-                                            {NULL}};
-
-// Dragons Lair 2   v3.00
-static struct rom_def g_lair2_300_roms[] = {{"dl2_300.bin", NULL, 0, 0x10000, 0xdec4f2e3},
-                                            {NULL}};
-
-// Dragons Lair 2   v3.14
-static struct rom_def g_lair2_314_roms[] = {{"dl2_314.bin", NULL, 0, 0x10000, 0xaf92b612},
-                                            {NULL}};
-
-// Dragons Lair 2   v3.15
-static struct rom_def g_lair2_315_roms[] = {{"dl2_315.bin", NULL, 0, 0x10000, 0x13ec0600},
-                                            {NULL}};
-
-// MPO : NOTE : v3.17 has the same CRC as v3.19 therefore it is the same ROM
-//  This either means there is no v3.17, or we have the wrong v3.17 :)
-// Dragons Lair 2   v3.17
-// static struct rom_def g_lair2_317_roms[] =
-//{
-//	{ "dl2_317.bin", NULL, 0, 0x10000, 0xe9453a1b },
-//	{ NULL }
-//};
-
-// Dragons Lair 2   v3.18
-static struct rom_def g_lair2_318_roms[] = {{"dl2_318.bin", NULL, 0, 0x10000, 0x64706492},
-                                            {NULL}};
-
-// Dragons Lair 2   v3.19
-static struct rom_def g_lair2_319_roms[] = {{"dl2_319.bin", NULL, 0, 0x10000, 0xe9453a1b},
-                                            {NULL}};
-
-// Dragons Lair 2   v3.16 Euro
-static struct rom_def g_lair2_316e_roms[] = {{"lair2_316_euro.bin", NULL, 0, 0x10000, 0xd68f1b13},
-                                             {NULL}};
-
-// Dragons Lair 2   v3.19 Euro
-static struct rom_def g_lair2_319e_roms[] = {{"dl2euro3.19.bin", NULL, 0, 0x10000, 0xcc23ad9f},
-                                             {NULL}};
-
-// Dragons Lair 2   v3.19 Spanish
-static struct rom_def g_lair2_319es_roms[] = {{"lair2_319_span.bin", NULL, 0, 0x10000, 0x4b9a811d},
-                                              {NULL}};
-
-// Space Ace 91
-static struct rom_def g_ace91_roms[] = {{"ace91.bin", NULL, 0, 0x10000, 0xde93a213}, {NULL}};
-
-// Space Ace 91 Euro
-static struct rom_def g_ace91e_roms[] = {{"sa91euro1.3.bin", NULL, 0, 0x10000, 0x27dd0486},
-                                         {NULL}};
-
-//  soundhook
-
-// Dragons Lair 2  v211
-int g_dl2vars_211[] = {0x14CD0};
-
-// Dragons Lair 2  v300
-int g_dl2vars_300[] = {0x14BCE};
-
-// Dragons Lair 2  v314
-int g_dl2vars_314[] = {0x150FA};
-
-// Dragons Lair 2  v315
-int g_dl2vars_315[] = {0x15106};
-
-// Dragons Lair 2  v317
-// int g_dl2vars_317[] =
-//{ 0x156c2
-//};
-
-// Dragons Lair 2  v318
-int g_dl2vars_318[] = {0x154ca};
-
-// Dragons Lair 2  v319
-int g_dl2vars_319[] = {0x156c2};
-
-// Dragons Lair 2  v316 Euro
-int g_dl2vars_316e[] = {0x1509e};
-
-// Dragons Lair 2  v319 Euro
-int g_dl2vars_319e[] = {0x153aa};
-
-// Dragons Lair 2  v319 Euro Spanish
-int g_dl2vars_319es[] = {0x15666};
-
-// Space Ace 91  (not complete)
-int g_ace91vars[] = {0x1be1a};
-
-// Space Ace 91 Euro  (not complete)
-int g_ace91evars[] = {0x1bb94};
-
-int *g_Dv      = NULL;
-int g_dl2_ver  = 0;
-int g_dl2_euro = 0;
-
-//////////////////////////////////////////////////////////////////////////
+static int g_dl2_ver = 0;
+static bool g_dl2_euro = false;
 
 // lair2 class constructor (default the 3.19 roms)
 lair2::lair2()
-    : m_uSerialBufSize(0),         // the serial buffer starts off being empty
-      m_serial_int_enabled(false), // serial interrupts start off disabled
-      // serial hack isn't proper emulation, so it is disabled by default
-      m_bSerialHack(false)
+    : m_uSerialBufSize(0),
+      m_serial_int_enabled(false)
 {
-    m_shortgamename = "lair2";
+    select_roms(roms::lair2.initial);
     memset(m_cpumem, 0, cpu::MEM_SIZE);
     memset(EEPROM_9536, 0, sizeof(EEPROM_9536));
     m_uCoinCount[0] = m_uCoinCount[1] = 0;
@@ -292,15 +192,6 @@ lair2::lair2()
     set_version(6); // v3.19 is the newest DL2 rom so it makes sense to have
                     // that as default
 
-    // set mem (yes, we load in at 0xF0000 because the program entry point is at
-    // 0xFFFF0)
-    g_lair2_211_roms[0].buf = g_lair2_300_roms[0].buf =
-        g_lair2_314_roms[0].buf = g_lair2_315_roms[0].buf =
-            /*g_lair2_317_roms[0].buf  = */ g_lair2_318_roms[0].buf =
-                g_lair2_319_roms[0].buf = g_lair2_316e_roms[0].buf =
-                    g_lair2_319e_roms[0].buf = g_lair2_319es_roms[0].buf =
-                        g_ace91_roms[0].buf = g_ace91e_roms[0].buf = &m_cpumem[0xF0000];
-
     // ldp1450 text stuff
     memset(&ldp1000::g_LDP1450_TextControl, 0, sizeof(ldp1000::ldp_text_control));
 
@@ -315,32 +206,21 @@ lair2::lair2()
 // Space Ace 91 class constructor
 ace91::ace91()
 {
-    m_shortgamename  = "ace91";
+    select_roms(roms::ace91.initial);
     m_nvram_filename = "ace91";
     m_game_type      = GAME_ACE91;
 
-    m_rom_list = g_ace91_roms;
-    g_dl2_euro = 0;
-    g_Dv       = g_ace91vars;
-
+    g_dl2_euro = false;
 }
 
 void ace91::set_version(int version)
 {
-    {
-        switch (version) {
-        case 0:
-            break;
-        case 1:
-            m_shortgamename  = "ace91_euro";
-            m_nvram_filename = "ace91_euro";
-            m_rom_list       = g_ace91e_roms;
-            g_dl2_euro       = 1;
-            g_Dv             = g_ace91evars;
-            break;
-        }
-        g_dl2_ver = version;
+    select_roms(roms::ace91.select(*m_rom_set, version).set);
+    if (version == 1) {
+        m_nvram_filename = m_shortgamename;
+        g_dl2_euro = true;
     }
+    g_dl2_ver = version;
 }
 
 bool lair2::init()
@@ -411,104 +291,22 @@ void lair2::update_android_scoreboard()
 
 void lair2::set_version(int version)
 {
-    {
-        switch (version) {
-        case 0: // 315
-            m_nvram_filename = m_shortgamename = "lair2_315";
-            m_rom_list = g_lair2_315_roms;
-            g_Dv       = g_dl2vars_315;
-            g_dl2_euro = 0;
-            break;
-        case 1: // 211
-            m_nvram_filename = m_shortgamename = "lair2_211";
-            m_rom_list = g_lair2_211_roms;
-            g_Dv       = g_dl2vars_211;
-            g_dl2_euro = 0;
-            break;
-        case 2: // 300
-            m_nvram_filename = m_shortgamename = "lair2_300";
-            m_rom_list = g_lair2_300_roms;
-            g_Dv       = g_dl2vars_300;
-            g_dl2_euro = 0;
-            break;
-        case 3: // 314
-            m_nvram_filename = m_shortgamename = "lair2_314";
-            m_rom_list = g_lair2_314_roms;
-            g_Dv       = g_dl2vars_314;
-            g_dl2_euro = 0;
-            break;
-        //		case	4:		//317
-        //			m_nvram_filename = m_shortgamename = "lair2_317";
-        //			m_rom_list = g_lair2_317_roms;
-        //			g_Dv = g_dl2vars_317;
-        //			g_dl2_euro = 0;
-        //			break;
-        case 5: // 318
-            m_nvram_filename = m_shortgamename = "lair2_318";
-            m_rom_list = g_lair2_318_roms;
-            g_Dv       = g_dl2vars_318;
-            g_dl2_euro = 0;
-            break;
-        default: // 319 (version 6 and the default)
-            m_nvram_filename = "lair2_319";
-            m_shortgamename  = "lair2"; // default version, so it gets the
-                                        // default name
-            m_rom_list = g_lair2_319_roms;
-            g_Dv       = g_dl2vars_319;
-            g_dl2_euro = 0;
+    const auto &revision = roms::dl2_revision(version);
+    select_roms(revision.set);
+    g_dl2_euro = revision.uses_philips_player;
+    g_dl2_ver = version;
+
+    const bool us_319 = &revision.set == &roms::lair2.initial;
+    m_nvram_filename = us_319 ? "lair2_319" : m_shortgamename;
 #ifdef CPU_DEBUG
-            addr_names = lair2_319_addr_names;
+    if (us_319) addr_names = lair2_319_addr_names;
 #endif
-            break;
-        case 7: // 316 Euro
-            m_nvram_filename = m_shortgamename = "lair2_316_euro";
-            m_rom_list = g_lair2_316e_roms;
-            g_Dv       = g_dl2vars_316e;
-            g_dl2_euro = 1;
-            break;
-        case 8: // 319 Euro
-            m_nvram_filename = m_shortgamename = "lair2_319_euro";
-            m_rom_list = g_lair2_319e_roms;
-            g_Dv       = g_dl2vars_319e;
-            g_dl2_euro = 1;
-            break;
-        case 9: // 319 Spanish
-            m_nvram_filename = m_shortgamename = "lair2_319_span";
-            m_rom_list = g_lair2_319es_roms;
-            g_Dv       = g_dl2vars_319es;
-            g_dl2_euro = 0;
-            break;
-        }
-        g_dl2_ver = version;
-    }
 }
 
 void lair2::set_preset(int preset)
 {
     m_difficulty = preset;
     m_difficulty_requested = true;
-}
-
-// game-specific command line arguments handled here
-bool lair2::handle_cmdline_arg(const char *arg)
-{
-    bool bResult = true;
-
-    // Instead of generating serial port IRQ's, manually store serial data into
-    // the memory
-    // (requires knowing memory locations in the ROM, so this probably will only
-    // be
-    // supported on v3.19)
-    if (strcasecmp(arg, "-serialhack") == 0) {
-        // make sure we're using the right rom version to be able to handle this
-        // ...
-        if (g_Dv == g_dl2vars_319) {
-            m_bSerialHack = true;
-        }
-    } else
-        bResult = false;
-
-    return bResult;
 }
 
 void lair2::patch_roms()
@@ -708,23 +506,6 @@ void lair2::do_irq(unsigned int which_irq)
             g_ldp->get_status() == LDP_PLAYING, g_dl2_ver, m_uCoinCount[0] > 0);
     }
 #endif
-    if (m_bSerialHack) {
-#if SDL_BYTEORDER == SDL_LIL_ENDIAN
-        while (ldp1000::result_ready()) {
-            // NOTE : only works on little endian!
-            unsigned char u8Val   = ldp1000::read();
-            unsigned char *ccbuf2 = &m_cpumem[0x1A050];
-            Sint16 *p_endbuf2     = (Sint16 *)&m_cpumem[0x1596E];
-            Sint16 *p_RxCnt2      = (Sint16 *)&m_cpumem[0x1596A];
-
-            // this code modeled after dragon's lair 2 rom source code
-            ccbuf2[*p_endbuf2] = u8Val;
-            *p_endbuf2 = (*p_endbuf2 + 1) % 0x100;
-            ++(*p_RxCnt2);
-        }
-#endif
-    }
-
     // cpu timer IRQ
     if (which_irq == 0) {
         g_dl2_irq_val = 0x1C; // the value of the TIMER_INT
@@ -733,7 +514,7 @@ void lair2::do_irq(unsigned int which_irq)
     }
 
     // serial port IRQ (COM 2)
-    else if ((which_irq == 1) && (!m_bSerialHack)) {
+    else if (which_irq == 1) {
         // if we have room in our buffer to receive more stuff
         if (m_uSerialBufSize < DL2_BUF_SIZE) {
             int serial_val = 0;

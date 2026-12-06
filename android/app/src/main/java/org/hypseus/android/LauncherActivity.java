@@ -48,6 +48,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.Future;
 
 /** Small platform-only launcher. There is no WebView, account, or network dependency. */
 public final class LauncherActivity extends Activity implements GameData.Listener {
@@ -1181,33 +1182,78 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void chooseGame() {
-        boolean hasDefault = !defaultGame.isEmpty();
+        if (!setupComplete() || work.busy || emulatorOpen) return;
+        File home = work.home;
+        String game = selectedGame;
+        String version = RomCatalog.version(safeOptions());
+        String detectedGame = defaultGame;
+        String detectedVersion = defaultVersion;
+        AlertDialog checking = dialogBuilder().setTitle("Checking ROM files…")
+                .setNegativeButton("Cancel", null).show();
+        Future<?> scan = scanner.submit(() -> {
+            try {
+                RomInventory inventory = RomInventory.scan(home, GAME_IDS, game, version, detectedGame, detectedVersion);
+                if (inventory == null) return;
+                runOnUiThread(() -> {
+                    if (isDestroyed() || isFinishing() || !checking.isShowing()) return;
+                    checking.dismiss();
+                    if (!home.equals(work.home) || !game.equals(selectedGame)
+                            || !detectedGame.equals(defaultGame) || !detectedVersion.equals(defaultVersion)
+                            || !version.equals(RomCatalog.version(safeOptions()))) return;
+                    showGameChoices(inventory.games, inventory.active, inventory.detected);
+                });
+            } catch (IOException | LinkageError error) {
+                android.util.Log.w("Hypcade", "Could not check ROM files", error);
+                runOnUiThread(() -> {
+                    if (isDestroyed() || isFinishing() || !checking.isShowing()) return;
+                    checking.dismiss();
+                    showError("Could not check the ROM files in this game folder.");
+                });
+            }
+        });
+        checking.setOnCancelListener(dialog -> scan.cancel(true));
+        checking.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(view -> checking.cancel());
+    }
+
+    private void showGameChoices(String[] games, String currentRom, String defaultRom) {
+        boolean hasDefault = !defaultRom.isEmpty();
+        if (!hasDefault && games.length == 1 && games[0].equals("singe")) {
+            dialogBuilder().setTitle("No validated ROMs")
+                    .setMessage("Check the ROM files in the game folder’s roms directory.")
+                    .setNeutralButton("Use Singe", (dialog, which) -> applyGameChoice("singe", "", currentRom, "singe"))
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
         int offset = hasDefault ? 1 : 0;
-        List<String> options = safeOptions();
-        String currentRom = RomCatalog.effectiveGame(selectedGame, options);
-        int checked = RomCatalog.checkedMenuIndex(GAME_IDS, selectedGame, options, defaultGame, defaultVersion);
-        String[] labels = new String[GAME_IDS.length + offset];
-        if (hasDefault) labels[0] = "Default — " + RomCatalog.label(defaultGame, defaultVersion);
-        for (int i = 0; i < GAME_IDS.length; i++) labels[i + offset] = RomCatalog.label(GAME_IDS[i]);
+        boolean defaultSelected = !currentRom.isEmpty() && selectedGame.equals(defaultGame)
+                && RomCatalog.version(safeOptions()).equals(defaultVersion);
+        int checked = RomCatalog.checkedMenuIndex(games, currentRom, hasDefault, defaultSelected);
+        String[] labels = new String[games.length + offset];
+        if (hasDefault) labels[0] = "Default — " + RomCatalog.label(defaultRom);
+        for (int i = 0; i < games.length; i++) labels[i + offset] = RomCatalog.label(games[i]);
         dialogBuilder().setTitle(selectedGame.isEmpty()
                         ? "Game not detected — choose ROM version" : "Override game / ROM version")
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
                     if (which == checked) return;
                     boolean restore = hasDefault && which == 0;
-                    selectedGame = restore ? defaultGame : GAME_IDS[which - offset];
-                    extras = RomCatalog.arguments(options, restore ? defaultVersion : "");
-                    boolean changedRom = currentRom.isEmpty() || !currentRom.equals(effectiveGame());
-                    if (changedRom) {
-                        scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
-                        difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
-                        skill = 0;
-                        moveMode = MoveMode.OFF;
-                        profileName.setText(profileTitle());
-                    }
-                    updateGameOptions();
-                    saveManualSelection();
+                    String nextRom = restore ? defaultRom : games[which - offset];
+                    applyGameChoice(restore ? defaultGame : nextRom, restore ? defaultVersion : "", currentRom, nextRom);
                 }).setNegativeButton("Cancel", null).show();
+    }
+
+    private void applyGameChoice(String game, String version, String currentRom, String nextRom) {
+        selectedGame = game;
+        extras = RomCatalog.arguments(safeOptions(), version);
+        if (!currentRom.equals(nextRom)) {
+            scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
+            difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
+            skill = 0;
+            moveMode = MoveMode.OFF;
+            profileName.setText(profileTitle());
+        }
+        updateGameOptions();
+        saveManualSelection();
     }
 
     private void updateGameOptions() {

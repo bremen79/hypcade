@@ -210,6 +210,8 @@ extern int ZEXPORT unzOpenCurrentFile OF((unzFile file));
 */
 
 extern int ZEXPORT unzCloseCurrentFile OF((unzFile file));
+/* Hypcade (2026-12-06): also return the CRC of the bytes that were read. */
+extern int ZEXPORT unzCloseCurrentFileWithCrc OF((unzFile file, uLong *crc));
 /*
   Close the file in zip opened with unzOpenCurrentFile
   Return UNZ_CRCERROR if all the file was read but the CRC is not good

@@ -25,11 +25,15 @@ are hidden, and the help text describes the available controls.
 Multiple-choice settings place their label on the left and a separate selector
 on the right. New game profiles default to smooth video scaling; saved settings
 and imported command-file settings retain their selected behavior.
-The ROM selector pins the framefile’s Default choice when available and lists
-games alphabetically by title, with their revisions together. Menu entries
-show the revision name and ROM identifier. The selector marks the active
-choice and preserves its settings when reselected. Newly discovered profiles
-use the same revision names. See [game selection](README.md#find-and-launch-games).
+The ROM selector checks the game folder’s ROM files for the expected names,
+sizes and CRC32 values when supplied by the driver. The picker and game launch
+share the native ROM definitions, revision selection and file reader.
+Driver memory and hardware are initialized when the game launches.
+The picker pins a valid framefile Default at the top, then lists the
+validated revisions alphabetically by game. Singe remains available for
+scripts. The selector marks the active choice and preserves its settings
+when reselected. Newly discovered profiles use the same revision names. See
+[game selection](README.md#find-and-launch-games).
 
 Directory selection and controller setup are shared by all games. The arcade
 build requires a configured controller before allowing play. The setup wizard

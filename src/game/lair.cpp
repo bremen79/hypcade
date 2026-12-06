@@ -64,7 +64,7 @@ bool g_bBootLog = true;
 // lair class constructor (default the rev F2 roms)
 lair::lair() : m_bUseAnnunciator(false), m_pScoreboard(NULL)
 {
-    m_shortgamename = "lair";
+    select_roms(roms::lair.initial);
     memset(m_cpumem, 0, cpu::MEM_SIZE);
     m_switchA      = 0x22;
     m_switchB      = 0xD8;
@@ -118,50 +118,13 @@ lair::lair() : m_bUseAnnunciator(false), m_pScoreboard(NULL)
     m_sound_name[S_DL_CREDIT] = "dl_credit.wav";
     m_sound_name[S_DL_ACCEPT] = "dl_accept.wav";
     m_sound_name[S_DL_BUZZ]   = "dl_buzz.wav";
-
-    // ROM images for Dragon's Lair (this must be static!)
-    const static struct rom_def lair_roms[] =
-        {{"dl_f2_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xF5EA3B9D},
-         {"dl_f2_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xDCC1DFF2},
-         {"dl_f2_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xAB514E5B},
-         {"dl_f2_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0xF5EC23D2},
-         {NULL}};
-
-    m_rom_list = lair_roms;
 }
 
 void lair::set_version(int version)
 {
-    // Since other game classes are derived from this one,
-    // we need to make sure the right game is loaded for these
-    // alternate rom versions
-    if (strcasecmp(m_shortgamename, "lair") == 0) {
-        if (version == 1) // rev F2
-        {
-            // rev F2 is already loaded, do nothing
-        } else if (version == 2) // rev F
-        {
-            m_shortgamename = "lair_f";
-            const static struct rom_def roms[] =
-                {{"dl_f_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x06fc6941},
-                 {"dl_f2_u2.bin", "lair", &m_cpumem[0x2000], 0x2000, 0xdcc1dff2}, // same as rev F2
-                 {"dl_f2_u3.bin", "lair", &m_cpumem[0x4000], 0x2000, 0xab514e5b}, // same as rev F2
-                 {"dl_f_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0xa817324e},
-                 {NULL}};
-            m_rom_list = roms;
-        } else if (version == 3) // rev E
-        {
-            m_shortgamename = "lair_e";
-            static struct rom_def roms[] =
-                {{"dl_e_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x02980426},
-                 {"dl_e_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x979d4c97},
-                 {"dl_e_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x897bf075},
-                 {"dl_e_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x4ebffba5},
-                 {NULL}};
-            m_rom_list = roms;
-        }
+    if (m_rom_set == &roms::lair.initial) {
+        select_roms(roms::lair.select(*m_rom_set, version).set);
     } else {
-        // call the generic non-functional method instead
         game::set_version(version);
     }
 }
@@ -177,18 +140,8 @@ void lair::patch_roms()
 // dragon's lair enhanced class constructor
 dle11::dle11()
 {
-    m_shortgamename = "dle11";
+    select_roms(roms::dle11.initial);
     m_game_type     = GAME_DLE1;
-
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"dle11u1l.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x9E65B33D},
-         {"dle11u2l.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xF16FA36F},
-         {"dle11u3l.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xB8D07A16},
-         {"dle11u4l.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x20FC79B7},
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 void dle11::patch_roms()
@@ -224,38 +177,14 @@ dle2::dle2()
     // It is known not to work with DLE v2
     m_game_type = GAME_DLE2;
 
-    m_shortgamename = "dle21";
-
-    // NOTE : this must be static
-    static struct rom_def roms[] = {{"DLE21_U1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x4F8AF481},
-                                    {"DLE21_U2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x5FCA04C5},
-                                    {"DLE21_U3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xC14F36B3},
-                                    {NULL}};
-
-    m_rom_list = roms;
+    select_roms(roms::dle2.initial);
 }
 
 void dle2::set_version(int version)
 {
-
-    if (version == 1) // rev 2.1
-    {
-        // rev 2.1 is already loaded, do nothing
-    } else if (version == 0) // rev 2.0
-    {
-        m_shortgamename = "dle20";
-
-        static struct rom_def roms[] =
-            {{"DLE20_U1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x0ACA15B4},
-             {"DLE20_U2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x1CEA7622},
-             {"DLE20_U3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x21A7E7CA},
-             {"DLE20_U4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x4AE26073},
-             {NULL}};
-
-        m_rom_list = roms;
-    } else {
-        LOGW << "Unsupported -version parameter, ignoring...";
-    }
+    const auto selected = roms::dle2.select(*m_rom_set, version);
+    if (selected.supported) select_roms(selected.set);
+    else LOGW << "Unsupported -version parameter, ignoring...";
 }
 
 // DLE v2.x test to make sure readme20.txt file is present and unaltered
@@ -289,74 +218,29 @@ void dle2::patch_roms()
 // Space Ace class constructor
 ace::ace()
 {
-    m_shortgamename = "ace";
+    select_roms(roms::ace.initial);
     m_game_type     = GAME_ACE;
     m_switchA       = 0x3D; // 2 coins/credit, attract mode audio always on
     m_switchB       = 0xFE; // 5 lives
-
-    // NOTE : this must be static
-    const static struct rom_def ace_roms[] =
-        {{"sa_a3_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x427522D0},
-         {"sa_a3_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x18D0262D},
-         {"sa_a3_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x4646832D},
-         {"sa_a3_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x57DB2A79},
-         {"sa_a3_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x85CBCDC4},
-         {NULL}};
-
-    m_rom_list = ace_roms;
 }
 
 // ace supports multiple rom revs
 void ace::set_version(int version)
 {
-    if (version == 1) // rev A3
-    {
-        // rev A3 is already loaded, do nothing
-    } else if (version == 2) // rev A2
-    {
-        m_shortgamename = "ace_a2";
-        const static struct rom_def ace_roms[] =
-            {{"sa_a2_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x71b39e27},
-             {"sa_a3_u2.bin", "ace", &m_cpumem[0x2000], 0x2000, 0x18D0262D},
-             {"sa_a3_u3.bin", "ace", &m_cpumem[0x4000], 0x2000, 0x4646832D},
-             {"sa_a3_u4.bin", "ace", &m_cpumem[0x6000], 0x2000, 0x57DB2A79},
-             {"sa_a3_u5.bin", "ace", &m_cpumem[0x8000], 0x2000, 0x85CBCDC4},
-             {NULL}};
-        m_rom_list = ace_roms;
-    } else if (version == 3) // rev A
-    {
-        m_shortgamename = "ace_a";
-        const static struct rom_def ace_roms[] =
-            {{"sa_a_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x8eb1889e},
-             {"sa_a3_u2.bin", "ace", &m_cpumem[0x2000], 0x2000, 0x18D0262D},
-             {"sa_a3_u3.bin", "ace", &m_cpumem[0x4000], 0x2000, 0x4646832D},
-             {"sa_a3_u4.bin", "ace", &m_cpumem[0x6000], 0x2000, 0x57DB2A79},
-             {"sa_a3_u5.bin", "ace", &m_cpumem[0x8000], 0x2000, 0x85CBCDC4},
-             {NULL}};
-        m_rom_list = ace_roms;
-    } else {
+    const auto selected = roms::ace.select(*m_rom_set, version);
+    if (!selected.supported && &selected.set == m_rom_set) {
         LOGW << "Unsupported -version parameter, ignoring...";
     }
+    select_roms(selected.set);
 }
 
 // Space Ace class constructor
 sae::sae()
 {
-    m_shortgamename = "sae";
+    select_roms(roms::sae.initial);
     m_game_type     = GAME_SAE;
     m_switchA       = 0x66;
     m_switchB       = 0x98;
-
-    // NOTE : this must be static
-    const static struct rom_def sae_roms[] =
-        {{"sae10_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xCBC5E425},
-         {"sae10_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x71A26F47},
-         {"sae10_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xBAC5CDD8},
-         {"sae10_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0xE18380F9},
-         {"sae10_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x8A536CB0},
-         {NULL}};
-
-    m_rom_list = sae_roms;
 }
 
 void ace::patch_roms()
@@ -398,19 +282,10 @@ void sae::patch_roms()
 
 lairalt::lairalt()
 {
-    m_shortgamename = "lair_a";
+    select_roms(roms::lairalt.initial);
     m_uses_pr7820   = true;
 
-    // NOTE : this must be static
-    static struct rom_def roms[] =
-        {{"dl_a_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xd76e83ec},
-         {"dl_a_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xa6a723d8},
-         {"dl_a_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x52c59014},
-         {"dl_a_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x924d12f2},
-         {"dl_a_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x6ec2f9c1},
-         {NULL}};
 
-    m_rom_list = roms;
     // cpu.nmi_period = 0 // dragon's lair has no NMI, and the PR-7820 has
     // no strobes to keep track of.
     // FIXME:  How can we disable the NMI for lairalt()?
@@ -422,71 +297,8 @@ lairalt::lairalt()
 // for lairalt, we support multiple rom revs
 void lairalt::set_version(int version)
 {
-    if (version == 1) // rev A
-    {
-        // rev A is already loaded, do nothing
-    } else if (version == 2) // rev B
-    {
-        m_shortgamename = "lair_b";
-        const static struct rom_def roms[] =
-            {{"dl_a_u1.bin", "lair_a", &m_cpumem[0x0000], 0x2000, 0xd76e83ec}, // same as rev a
-             {"dl_b_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x6751103d},
-             {"dl_a_u3.bin", "lair_a", &m_cpumem[0x4000], 0x2000, 0x52c59014}, // same as rev a
-             {"dl_a_u4.bin", "lair_a", &m_cpumem[0x6000], 0x2000, 0x924d12f2}, // same as rev a
-             {"dl_a_u5.bin", "lair_a", &m_cpumem[0x8000], 0x2000, 0x6ec2f9c1}, // same as rev a
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 3) // rev C
-    {
-        m_shortgamename = "lair_c";
-
-        static struct rom_def roms[] =
-            {{"dl_c_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xcebfe26a},
-             {"dl_b_u2.bin", "lair_b", &m_cpumem[0x2000], 0x2000, 0x6751103d}, // same as rev B
-             {"dl_a_u3.bin", "lair_a", &m_cpumem[0x4000], 0x2000, 0x52c59014}, // same as rev A
-             {"dl_a_u4.bin", "lair_a", &m_cpumem[0x6000], 0x2000, 0x924d12f2}, // same as rev A
-             {"dl_a_u5.bin", "lair_a", &m_cpumem[0x8000], 0x2000, 0x6ec2f9c1}, // same as rev A
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 4) // rev D
-    {
-        m_uses_pr7820   = false; // also LD-V1000?
-        m_shortgamename = "lair_d";
-
-        static struct rom_def roms[] =
-            {{"dl_d_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0x0b5ab120},
-             {"dl_d_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x93ebfffb},
-             {"dl_d_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x22e6591f},
-             {"dl_d_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x5f7212cb},
-             {"dl_d_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x2b469c89},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 5) // this set is from the DL machine with serial # 1
-    {
-        m_shortgamename = "lair_n1";
-
-        static struct rom_def roms[] =
-            {{"dl_n1_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xa1856eac},
-             {"dl_n1_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0x1b34406f},
-             {"dl_n1_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0xcf3f4d3c},
-             {"dl_n1_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0xa98880c5},
-             {"dl_n1_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x17b7336b},
-             {NULL}};
-        m_rom_list = roms;
-    } else if (version == 6) // an early set with an unknown revision
-                             // designation
-    {
-        m_shortgamename = "lair_x";
-
-        static struct rom_def roms[] =
-            {{"dl_x_u1.bin", NULL, &m_cpumem[0x0000], 0x2000, 0xEA6D5498},
-             {"dl_x_u2.bin", NULL, &m_cpumem[0x2000], 0x2000, 0xFFE84A95},
-             {"dl_x_u3.bin", NULL, &m_cpumem[0x4000], 0x2000, 0x6363FD84},
-             {"dl_x_u4.bin", NULL, &m_cpumem[0x6000], 0x2000, 0x84CABB86},
-             {"dl_x_u5.bin", NULL, &m_cpumem[0x8000], 0x2000, 0x8CC8F073},
-             {NULL}};
-        m_rom_list = roms;
-    }
+    select_roms(roms::lairalt.select(*m_rom_set, version).set);
+    if (version == 4) m_uses_pr7820 = false;
 }
 
 // lairalt old revs don't use the LDV1000, so there are no strobe -presets

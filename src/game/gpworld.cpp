@@ -55,7 +55,12 @@ gpworld::gpworld()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "gpworld";
+    select_roms(roms::gpworld.initial);
+    bind_rom_memory({
+        rom_memory("characters", character),
+        rom_memory("sprites", sprite),
+        rom_memory("misc", miscprom),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xff, 7); // fill banks with 0xFF's
     banks[5] = 0x00;
@@ -97,35 +102,6 @@ gpworld::gpworld()
     m_sound_name[S_GP_COIN]    = "dl_credit.wav";
     m_sound_name[S_GP_DINK]    = "dl2_bad.wav";
     m_sound_name[S_GP_GEAR]    = "gr_alarm4.wav";
-
-    const static struct rom_def gpworld_roms[] =
-        {// main z80 rom
-         {"gpw_6162a.bin", NULL, &m_cpumem[0x0000], 0x4000, 0},
-         {"gpw_6163.bin", NULL, &m_cpumem[0x4000], 0x4000, 0},
-         {"gpw_6164.bin", NULL, &m_cpumem[0x8000], 0x4000, 0},
-
-         // character graphics
-         {"gpw_6148.bin", NULL, &character[0x0000], 0x1000, 0},
-
-         // sprites
-         {"gpw_6149.bin", NULL, &sprite[0x0000], 0x4000, 0},
-         {"gpw_6150.bin", NULL, &sprite[0x8000], 0x4000, 0},
-         {"gpw_6151.bin", NULL, &sprite[0x4000], 0x4000, 0},
-         {"gpw_6152.bin", NULL, &sprite[0xc000], 0x4000, 0},
-         {"gpw_6153.bin", NULL, &sprite[0x10000], 0x4000, 0},
-         {"gpw_6154.bin", NULL, &sprite[0x18000], 0x4000, 0},
-         {"gpw_6155.bin", NULL, &sprite[0x14000], 0x4000, 0},
-         {"gpw_6156.bin", NULL, &sprite[0x1c000], 0x4000, 0},
-         {"gpw_6157.bin", NULL, &sprite[0x20000], 0x4000, 0},
-         {"gpw_6158.bin", NULL, &sprite[0x28000], 0x4000, 0},
-
-         // misc proms (unused)
-         {"gpw_6146.bin", NULL, &miscprom[0x000], 0x20, 0},
-         {"gpw_6147.bin", NULL, &miscprom[0x020], 0x100, 0},
-         {"gpw_5501.bin", NULL, &miscprom[0x120], 0x100, 0},
-         {NULL}};
-
-    m_rom_list = gpworld_roms;
 }
 
 // does anything special needed to send an IRQ

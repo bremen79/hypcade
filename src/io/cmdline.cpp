@@ -263,239 +263,55 @@ bool parse_subsystems() {
     return result;
 }
 
-// parses the game type from the command line and allocates g_game
-// returns true if successful or false of failed
+// Allocates the selected driver and applies any version encoded in its name.
+template <typename Driver>
+static game *create_game()
+{
+    return new Driver();
+}
+
+static bool select_game_type(const char *id, bool &check_name)
+{
+    static constexpr struct {
+        const char *id;
+        game *(*create)();
+        int version;
+        bool check_name;
+    } entries[] = {
+#define GAME_DRIVER(name, driver, revision, check) {name, create_game<driver>, revision, check},
+#define ROM_DRIVER GAME_DRIVER
+#include "../game/game_drivers.inc"
+#undef ROM_DRIVER
+#undef GAME_DRIVER
+    };
+    for (const auto &entry : entries) {
+        if (strcasecmp(id, entry.id) != 0) continue;
+        g_game = entry.create();
+        if (entry.version >= 0) g_game->set_version(entry.version);
+        check_name = entry.check_name;
+        return true;
+    }
+    return false;
+}
+
 bool parse_game_type()
 {
     bool result = true;
-
-    // whether SGN (short game name) should match game name from command-line
-    // (it almost always should according to agreed-upon developer convention)
-    // Exception is for a 'base' game name such as 'dle2' which doesn't specify
-    // 2.0, or 2.1 version
     bool bSGNMatches = true;
-    char s[81]       = {0};
-    char e[128];
-
-    // first thing we need to get from the command line is the game type
+    char s[81] = {};
     get_next_word(s, sizeof(s));
 
-    if (strcasecmp(s, "ace") == 0) {
-        g_game = new ace();
-    } else if (strcasecmp(s, "ace_a2") == 0) {
-        g_game = new ace();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "ace_a") == 0) {
-        g_game = new ace();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "ace91") == 0) {
-        g_game = new ace91();
-    } else if (strcasecmp(s, "ace91_euro") == 0) {
-        g_game = new ace91();
-        g_game->set_version(1);
-    } else if (strcasecmp(s, "aceeuro") == 0) {
-        g_game = new aceeuro();
-    } else if (strcasecmp(s, "astron") == 0) {
-        g_game = new astronh();
-    } else if (strcasecmp(s, "astronp") == 0) {
-        g_game = new astron();
-    } else if (strcasecmp(s, "badlandp") == 0) {
-        g_game = new badlandp();
-    } else if (strcasecmp(s, "badlands") == 0) {
-        g_game = new badlands();
-    } else if (strcasecmp(s, "bega") == 0) {
-        g_game = new bega();
-    } else if (strcasecmp(s, "begar1") == 0) {
-        g_game = new bega();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "blazer") == 0) {
-        g_game = new blazer();
-    } else if (strcasecmp(s, "cliff") == 0) {
-        g_game = new cliff();
-    } else if (strcasecmp(s, "cliffalt") == 0) {
-        g_game = new cliffalt();
-    }
-    // Added by Buzz
-    else if (strcasecmp(s, "cliffalt2") == 0) {
-        g_game = new cliffalt2();
-    } else if (strcasecmp(s, "cliff_ox") == 0) {
-        g_game = new cliff_ox();
-    } else if (strcasecmp(s, "cobra") == 0) {
-        g_game = new cobra();
-    } else if (strcasecmp(s, "cobraab") == 0) {
-        g_game = new cobraab();
-    } else if (strcasecmp(s, "cobraconv") == 0) {
-        g_game = new cobraconv();
-    } else if (strcasecmp(s, "cobram3") == 0) {
-        g_game = new cobram3();
-    } else if (strcasecmp(s, "dle11") == 0) {
-        g_game = new dle11();
-    } else if (strcasecmp(s, "dle2") == 0) {
-        bSGNMatches = false; // shortgame name will be dle20, dle21, etc
-        g_game      = new dle2();
-    }
-    // alias with version included
-    else if (strcasecmp(s, "dle20") == 0) {
-        g_game = new dle2();
-        g_game->set_version(0); // set to DLE2.0
-    }
-    // alias with version included
-    else if (strcasecmp(s, "dle21") == 0) {
-        g_game = new dle2();
-        g_game->set_version(1); // set to DLE2.0
-    } else if (strcasecmp(s, "esh") == 0) {
-        g_game = new esh();
-    } else if (strcasecmp(s, "eshalt") == 0) {
-        g_game = new esh();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "eshalt2") == 0) {
-        g_game = new esh();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "eshfix7") == 0) {
-        g_game = new esh();
-        g_game->set_version(4);
-    } else if (strcasecmp(s, "eshfix7alt") == 0) {
-        g_game = new esh();
-        g_game->set_version(5);
-    } else if (strcasecmp(s, "eshfix7alt2") == 0) {
-        g_game = new esh();
-        g_game->set_version(6);
-    } else if (strcasecmp(s, "galaxy") == 0) {
-        g_game = new galaxy();
-    } else if (strcasecmp(s, "galaxyp") == 0) {
-        g_game = new galaxyp();
-    } else if (strcasecmp(s, "gpworld") == 0) {
-        g_game = new gpworld();
-    } else if (strcasecmp(s, "gtg") == 0) {
-        g_game = new gtg();
-    } else if (strcasecmp(s, "interstellar") == 0) {
-        g_game = new interstellar();
-    } else if (strcasecmp(s, "lair") == 0) {
-        g_game = new lair();
-    } else if (strcasecmp(s, "lair_f") == 0) {
-        g_game = new lair();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "lair_e") == 0) {
-        g_game = new lair();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "lair_d") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(4);
-
-    } else if (strcasecmp(s, "lair_c") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "lair_b") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "lair_a") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(1); // this is default, but what the heck
-    } else if (strcasecmp(s, "lair_n1") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(5);
-    } else if (strcasecmp(s, "lair_x") == 0) {
-        g_game = new lairalt();
-        g_game->set_version(6);
-    } else if (strcasecmp(s, "lairalt") == 0) {
-        g_game = new lairalt();
-    } else if (strcasecmp(s, "laireuro") == 0) {
-        g_game = new laireuro();
-    } else if (strcasecmp(s, "lair_ita") == 0) {
-        g_game = new laireuro();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "lair_d2") == 0) {
-        g_game = new laireuro();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "lair2") == 0) {
-        g_game = new lair2();
-    } else if (strcasecmp(s, "lair2_319_euro") == 0) {
-        g_game = new lair2();
-        g_game->set_version(8);
-    } else if (strcasecmp(s, "lair2_319_span") == 0) {
-        g_game = new lair2();
-        g_game->set_version(9);
-    } else if (strcasecmp(s, "lair2_318") == 0) {
-        g_game = new lair2();
-        g_game->set_version(5);
-    } else if (strcasecmp(s, "lair2_316_euro") == 0) {
-        g_game = new lair2();
-        g_game->set_version(7);
-    } else if (strcasecmp(s, "lair2_315") == 0) {
-        g_game = new lair2();
-        g_game->set_version(0);
-    } else if (strcasecmp(s, "lair2_314") == 0) {
-        g_game = new lair2();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "lair2_300") == 0) {
-        g_game = new lair2();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "lair2_211") == 0) {
-        g_game = new lair2();
-        g_game->set_version(1);
-    } else if (strcasecmp(s, "mach3") == 0) {
-        g_game = new mach3();
-    } else if (strcasecmp(s, "roadblaster") == 0) {
-        g_game = new roadblaster();
-    } else if (strcasecmp(s, "sae") == 0) {
-        g_game = new sae();
-    }
-#ifdef DEFUNC
-    } else if (strcasecmp(s, "benchmark") == 0) {
-        g_game = new benchmark();
-    } else if (strcasecmp(s, "cputest") == 0) {
-        g_game = new cputest();
-    } else if (strcasecmp(s, "firefox") == 0) {
-        g_game = new firefox();
-    } else if (strcasecmp(s, "firefoxa") == 0) {
-        g_game = new firefoxa();
-    } else if (strcasecmp(s, "ffr") == 0) {
-        g_game = new ffr();
-    } else if (strcasecmp(s, "lgp") == 0) {
-        g_game = new lgp();
-    } else if (strcasecmp(s, "mcputest") == 0) {
-        g_game = new mcputest();
-    } else if (strcasecmp(s, "releasetest") == 0) {
-        bSGNMatches = false;
-        g_game = new releasetest();
-    } else if (strcasecmp(s, "seektest") == 0) {
-        g_game = new seektest();
-    } else if (strcasecmp(s, "speedtest") == 0) {
-        g_game = new speedtest();
-    } else if (strcasecmp(s, "starrider") == 0) {
-        g_game = new starrider();
-    } else if (strcasecmp(s, "timetrav") == 0) {
-        g_game = new timetrav();
-    } else if (strcasecmp(s, "test_sb") == 0) {
-        g_game = new test_sb();
-    }
-#endif // DEFUNC
-// singe has a bunch of extra deps so we make it optional to build
-#ifdef BUILD_SINGE
-    else if (strcasecmp(s, "singe") == 0) {
-        g_game = new singe();
-    }
-#endif // BUILD_SINGE
-    else if (strcasecmp(s, "sdq") == 0) {
-        g_game = new superd();
-    } else if (strcasecmp(s, "sdqshort") == 0) {
-        g_game = new sdqshort();
-    } else if (strcasecmp(s, "sdqshortalt") == 0) {
-        g_game = new sdqshortalt();
-    } else if (strcasecmp(s, "superdon") == 0) // left in for old times' sake
-    {
-        bSGNMatches = false;
-        g_game = new superd();
-    } else if (strcasecmp(s, "tq") == 0) {
-        g_game = new thayers();
-    } else if (strcasecmp(s, "tq_alt") == 0) {
-        g_game = new thayers();
-        g_game->set_version(2);
-    } else if (strcasecmp(s, "tq_swear") == 0) {
-        g_game = new thayers();
-        g_game->set_version(3);
-    } else if (strcasecmp(s, "uvt") == 0) {
-        g_game = new uvt();
+    if (select_game_type(s, bSGNMatches)) {
+        if (bSGNMatches && strcasecmp(s, g_game->get_shortgamename()) != 0) {
+            printerror("Developer ERROR : short game name does not match "
+                       "command-line game name and it should!");
+            string msg = "Cmdline Game name is: ";
+            msg += s;
+            msg += "; short game name is: ";
+            msg += g_game->get_shortgamename();
+            printline(msg.c_str());
+            result = false;
+        }
     } else if (strcasecmp(s, "-apiversion") == 0) {
         std::fwrite(hypseus_VERSION, 1, sizeof(hypseus_VERSION) - 1, stdout);
         std::fflush(stdout);
@@ -522,35 +338,14 @@ bool parse_game_type()
         result = true;
         exit(0);
     } else {
+        char e[128];
         snprintf(e, sizeof(e), "ERROR: Unknown game type specified : %s", s);
         printerror(e);
         printusage();
         result = false;
     }
 
-    // safety check
-    if (!g_game) {
-        result = false;
-    }
-
-    // else if the Short Game Name should match the game name passed in via
-    // command-line,
-    //  then return an error if it doesn't, to force developers to follow this
-    //  convention.
-    else if (bSGNMatches) {
-        if (strcasecmp(s, g_game->get_shortgamename()) != 0) {
-            printerror("Developer ERROR : short game name does not match "
-                      "command-line game name and it should!");
-            string msg = "Cmdline Game name is: ";
-            msg += s;
-            msg += "; short game name is: ";
-            msg += g_game->get_shortgamename();
-            printline(msg.c_str());
-            result = false;
-        }
-    }
-
-    return (result);
+    return result && g_game;
 }
 
 // parses the LDP type from the command line and allocates g_ldp

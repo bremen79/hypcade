@@ -46,7 +46,10 @@ thayers::thayers() : m_pScoreboard(NULL)
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "tq";
+    select_roms(roms::thayers.initial);
+    bind_rom_memory({
+        rom_memory("cop", coprom),
+    });
     memset(&cpu, 0, sizeof(struct cpu::def));
     memset(banks, 0xFF, 2); // fill banks with 0xFF's
     banks[0]    = 0x0;      // put it on free play
@@ -92,15 +95,6 @@ thayers::thayers() : m_pScoreboard(NULL)
                                        // enabled from cmd line
     m_num_sounds = 1;
     m_sound_name[0] = "gr_alarm4.wav";
-
-    // default ROM images for TQ (this must be static!)
-    const static struct rom_def tq_roms[] =
-        {{"tq_u33.bin", NULL, &m_cpumem[0x0000], 0x8000, 0x82df5d89},
-         {"tq_u1.bin", NULL, &m_cpumem[0xc000], 0x2000, 0xe8e7f566},
-         {"tq_cop.bin", NULL, &coprom[0x0000], 0x0400, 0x6748e6b3},
-         {NULL}};
-
-    m_rom_list = tq_roms;
 }
 
 // this is necessary so that we can use it as a function pointer
@@ -240,37 +234,9 @@ void thayers::shutdown()
 // TQ supports multiple rom revs
 void thayers::set_version(int version)
 {
-    if (version == 1) // standard set
-    {
-        // already loaded, do nothing
-    } else if (version == 2) // alternate
-    {
-        // this might be an older version - it contains secret 'warps' like
-        // pressing '1' when
-        // druce asks you where to begin
-
-        m_shortgamename = "tq_alt";
-        const static struct rom_def tq_roms[] =
-            {{"tq_u33.bin", "tq", &m_cpumem[0x0000], 0x8000, 0x82df5d89},
-             {"tq_u1.bin", NULL, &m_cpumem[0xc000], 0x2000,
-              0x33817e25}, // this is the changed ROM
-             {"tq_cop.bin", "tq", &coprom[0x0000], 0x0400, 0x6748e6b3},
-             {NULL}};
-
-        m_rom_list = tq_roms;
-    } else if (version == 3) // JnK's swearing hack
-    {
-        m_shortgamename = "tq_swear";
-        const static struct rom_def tq_roms[] =
-            {{"tq_u33_mod.bin", NULL, &m_cpumem[0x0000], 0x8000, 0x7be981df}, // this is the changed ROM
-             {"tq_u1.bin", "tq", &m_cpumem[0xc000], 0x2000, 0xe8e7f566},
-             {"tq_cop.bin", "tq", &coprom[0x0000], 0x0400, 0x6748e6b3},
-             {NULL}};
-
-        m_rom_list = tq_roms;
-    } else {
-        LOGI << "TQ:  Unsupported -version parameter, ignoring...";
-    }
+    const auto selected = roms::thayers.select(*m_rom_set, version);
+    if (selected.supported) select_roms(selected.set);
+    else LOGI << "TQ:  Unsupported -version parameter, ignoring...";
 }
 
 // TQ's IRQ isn't raised by a clock, so this function actually isn't applicable

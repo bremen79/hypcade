@@ -26,6 +26,7 @@
 #include "config.h"
 
 #include <zlib.h>      // for CRC checking
+#include <algorithm>
 #include <string>      // STL strings, useful to prevent buffer overrun
 #include <plog/Log.h>
 #include "../hypseus.h" // for get_quitflag()
@@ -33,6 +34,7 @@
 #include "../io/conout.h"
 #include "../io/error.h"
 #include "../io/unzip.h"
+#include "../io/rom_reader.h"
 #include "../io/mpo_fileio.h"
 #include "../io/mpo_mem.h" // for better malloc
 #include "../io/numstr.h"
@@ -118,7 +120,6 @@ game::game()
     m_nvram_size  = 0; // no nvram by default
     m_EEPROM_9536 = false;
 
-    m_rom_list       = NULL;
     m_crc_disabled   = false;
     m_prefer_samples = false; // default to emulated sound
     m_fastboot       = false;
@@ -631,140 +632,68 @@ bool game::handle_cmdline_arg(const char *arg)
 // useful when testing new ROMs
 void game::disable_crc() { m_crc_disabled = true; }
 
-// routine to load roms
-// returns true if there were no errors
+// Load each required chip into the driver's memory and report checksum mismatches.
 bool game::load_roms()
 {
-    bool result = true; // we must assume result is true in case the game has no
-                        // roms to load at all
-
-    // if a rom list has been defined, then begin loading roms
-    if (m_rom_list) {
-        int index                 = 0;
-        const struct rom_def *rom = &m_rom_list[0];
-        string opened_zip_name    = ""; // the name of the zip file that we
-                                        // currently have open (if we have one
-                                        // open)
-        unzFile zip_file = NULL; // pointer to open zip file (NULL if file is
-                                 // closed)
-
-        // go until we get an error or we run out of roms to load
-        do {
-            string path, zip_path = "";
-            unsigned int crc      = crc32(0L, Z_NULL, 0);
-
-            // if this game explicitely specifies a subdirectory
-            if (rom->dir) {
-                path     = rom->dir;
-                zip_path = path + ".zip"; // append zip extension ...
+    if (!m_rom_set && !m_rom_list) return true;
+    RomReader reader([](const string &path) { return g_homedir.get_romfile(path); });
+    auto load = [&](const char *filename, const char *archive, unsigned size,
+                    Uint32 crc, Uint8 *destination) {
+        const char *directory = archive ? archive : m_shortgamename;
+        const bool check_crc = !m_crc_disabled && crc != 0;
+        const auto result = reader.load(directory, filename, size, destination, check_crc);
+        if (!result.loaded) {
+            const string dir = g_homedir.get_romdir();
+            LOGW << "ROM " << filename << " couldn't be found in "
+                 << (dir.empty() ? "roms" : dir) << "/" << directory << "/, or in "
+                 << g_homedir.get_romfile(string(directory) + ".zip");
+            if (archive) {
+                LOGW << "This ROM belongs to " << archive << ". That game's ROM files are also required.";
             }
-
-            // otherwise use shortgamename by default
-            else {
-                path     = m_shortgamename;
-                zip_path = path + ".zip"; // append zip extension ...
-            }
-
-            // Use homedir to locate the compressed rom
-            zip_path = g_homedir.get_romfile(zip_path);
-
-            // if we have not opened a ZIP file, or if we need to open a new zip
-            // file ...
-            if ((!zip_file) || (zip_path.compare(opened_zip_name) != 0)) {
-                // if we need to open a zip file ...
-                if (!zip_file) {
-                    zip_file = unzOpen(zip_path.c_str());
-                }
-
-                // we need to open a different zip file ...
-                else {
-                    //					string s = "Closing " + opened_zip_name + " and
-                    //attempting to open " + zip_path;	// just for debugging to
-                    //make sure this is behaving properly
-                    unzClose(zip_file);
-                    zip_file = unzOpen(zip_path.c_str());
-                }
-
-                // if we successfully opened the file ...
-                if (zip_file) {
-                    opened_zip_name = zip_path;
-                }
-            }
-
-            result = false;
-            // if we have a zip file open, try to load the ROM from this file
-            // first ...
-            if (zip_file) {
-                result = load_compressed_rom(rom->filename, zip_file, rom->buf, rom->size);
-            }
-
-            // if we were unable to open the rom from a zip file, try to open it
-            // as an uncompressed file
-            if (!result) {
-                result = load_rom(rom->filename, path.c_str(), rom->buf, rom->size);
-            }
-
-            // if file was loaded and was proper length, check CRC
-            if (result) {
-                if (!m_crc_disabled) // skip if user doesn't care
-                {
-                    crc = crc32(crc, rom->buf, rom->size);
-                    if (rom->crc32 == 0) // skip if crc is set to 0 (game driver
-                                         // doesn't care)
-                    {
-                        crc = 0;
-                    }
-                    // if CRC's don't match
-                    if (crc != rom->crc32) {
-                        char s[160];
-                        snprintf(s, sizeof(s), "ROM CRC checked failed for %s, expected "
-                                   "%x, got %x",
-                                rom->filename, rom->crc32, crc);
-                        LOGW << s;
-                    }
-                }
-            }
-
-            // if ROM could not be loaded
-            else {
-                string s = "ROM ";
-                s += rom->filename;
-                string dir = g_homedir.get_romdir();
-                s += " couldn't be found in " + (dir.empty() ? "roms" : dir) + "/";
-                s += path;
-                s += "/, or in ";
-                s += zip_path;
-		LOGW << s;
-                // if this game borrows roms from another game, point that out
-                // to the user to help
-                // them troubleshoot
-                if (rom->dir) {
-                    s = "NOTE : this ROM comes from the folder '";
-                    s += rom->dir;
-                    s += "', which belongs to another game.";
-                    LOGW << s;
-                    s = "You also NEED to get the ROMs for the game that uses "
-                        "the directory '";
-                    s += rom->dir;
-                    s += "'.";
-                    LOGW << s;
-                }
-            }
-
-            index++;
-            rom = &m_rom_list[index]; // move to next entry
-        } while (result && rom->filename);
-
-        // if we had a zip file open, close it now
-        if (zip_file) {
-            unzClose(zip_file);
-            zip_file = NULL;
+            return false;
         }
 
-        patch_roms();
-    }
+        LOGI << "Loaded ROM " << filename << ", " << size << " bytes read into memory.";
+        if (check_crc && !result.matches_checksum(crc)) {
+            char message[160];
+            snprintf(message, sizeof(message), "ROM CRC checked failed for %s, expected %x, got %x",
+                     filename, crc, result.crc);
+            LOGW << message;
+        }
+        return true;
+    };
 
-    return (result);
+    bool loaded = true;
+    if (m_rom_set) {
+        for (const auto &group : m_rom_set->groups) {
+            RomMemory memory = rom_memory("program", m_cpumem);
+            if (strcmp(group.region, memory.region) != 0) {
+                const auto match = std::find_if(m_rom_memory.begin(), m_rom_memory.end(),
+                    [&](const RomMemory &candidate) { return strcmp(group.region, candidate.region) == 0; });
+                if (match == m_rom_memory.end()) {
+                    LOGE << "Missing ROM memory region " << group.region << " for " << m_shortgamename;
+                    return false;
+                }
+                memory = *match;
+            }
+            for (const auto &chip : group.chips) {
+                if (chip.offset > memory.size || chip.size > memory.size - chip.offset) {
+                    LOGE << "ROM " << chip.filename << " exceeds memory region " << group.region;
+                    return false;
+                }
+                loaded = load(chip.filename, chip.archive, chip.size, chip.crc, memory.bytes + chip.offset);
+                if (!loaded) break;
+            }
+            if (!loaded) break;
+        }
+    } else {
+        for (const auto *rom = m_rom_list; rom->filename; ++rom) {
+            loaded = load(rom->filename, rom->dir, rom->size, rom->crc32, rom->buf);
+            if (!loaded) break;
+        }
+    }
+    patch_roms();
+    return loaded;
 }
 
 // returns true if the file in question exists, and has the proper CRC32
@@ -834,95 +763,6 @@ bool game::verify_required_file(const char *filename, const char *gamedir, Uint3
     }
 
     return passed_test;
-}
-
-// loads size # of bytes from filename into buf
-// returns true if successful, or false if there was an error
-bool game::load_rom(const char *filename, Uint8 *buf, Uint32 size)
-{
-    struct mpo_io *F;
-    MPO_BYTES_READ bytes_read = 0;
-    bool result               = false;
-    string fullpath           = g_homedir.get_romfile(filename); // pathname to roms
-                                                                 // directory
-    string s = "Loading " + fullpath + " ... ";
-
-    F = mpo_open(fullpath.c_str(), MPO_OPEN_READONLY);
-
-    // if file was opened successfully
-    if (F) {
-        mpo_read(buf, size, &bytes_read, F);
-
-        // if we read in the # of bytes we expected to
-        if (bytes_read == size) {
-            result = true;
-        }
-        // notify the user what the problem is
-        else {
-            s += "error in rom_load: expected " + numstr::ToStr(size) +
-                " but only read " + numstr::ToStr((unsigned int)bytes_read);
-        }
-        mpo_close(F);
-    }
-
-    s += numstr::ToStr((unsigned int)bytes_read) + " bytes read into memory";
-    LOGI << s;
-
-    return (result);
-}
-
-// transition function ...
-bool game::load_rom(const char *filename, const char *directory, Uint8 *buf, Uint32 size)
-{
-    string full_path = directory;
-    full_path += "/";
-    full_path += filename;
-    return load_rom(full_path.c_str(), buf, size);
-}
-
-// similar to load_rom except this function loads a rom image from a .zip file
-// the previously-opened zip file is indicated by 'opened_zip_file'
-// true is returned only if the rom was loaded, and it was the expected length
-bool game::load_compressed_rom(const char *filename, unzFile opened_zip_file,
-                               Uint8 *buf, Uint32 size)
-{
-    bool result = false;
-
-    string s = "Loading compressed ROM image ";
-    s.append(filename);
-    s += " ... ";
-
-    // try to locate requested rom file inside .ZIP archive and proceed if
-    // successful
-    // (the '2' indicates case-insensitivity)
-    if (unzLocateFile(opened_zip_file, filename, 2) == UNZ_OK) {
-        // try to open the current file that we've located
-        if (unzOpenCurrentFile(opened_zip_file) == UNZ_OK) {
-            // read this file
-            Uint32 bytes_read = (Uint32)unzReadCurrentFile(opened_zip_file, buf, size);
-            unzCloseCurrentFile(opened_zip_file);
-
-            // if we read what we expected to read ...
-            if (bytes_read == size) {
-                s += numstr::ToStr(bytes_read) + " bytes read.";
-                result = true;
-            } else {
-                s += "unexpected read result!";
-            }
-        } else {
-            s += "could not open current file!";
-        }
-    } else {
-        s += "file not found in .ZIP archive!";
-    }
-
-    if (result) {
-    	LOGI << s;
-    } else {
-        LOGW << s;
-    }
-
-    return result;
 }
 
 // modify roms (apply cheats, for example) after they are loaded

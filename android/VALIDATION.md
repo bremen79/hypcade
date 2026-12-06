@@ -280,6 +280,13 @@ assets. The SDL libraries are unchanged and still include both audio backends.
 No installed-APK run was performed for this selection change; the results above
 retain their recorded APK hashes and audio setup.
 
+The signed API-25 x86 APK verified the ROM picker with a valid archive, a
+loose ROM, a wrong checksum and a revision that needs shared chips. Reopening
+the picker after removing files hid both the affected revision and an
+unavailable Default. The empty result offered Singe. With the shared native
+reader, the signed APK verified the filtered picker and loaded the 64 KiB
+Dragon’s Lair II US 3.19 ROM into memory when launched through the app.
+
 The following host checks provide component coverage beyond the full-play
 matrices. They do not constitute installed-APK or physical-device validation
 of every feature, and the final policy integration did not rerun every component
@@ -291,6 +298,7 @@ scenario.
 | Move decoder and publication | `tests/test_arcade_guidance.py`: acceptance boundaries, supported ROM layouts and guidance state |
 | Watch and move audio | `tests/test_watch_mode.py`: startup delay, credit/Start acknowledgment, stale events, held-input release and ready-event cue behavior |
 | Launcher and controls | `tests/test_launcher_logic.py` checks launch arguments, controller mappings, flavor policies, effective ROM revisions and separate library preferences |
+| ROM inventory and loading | `tests/test_launcher_logic.py` exercises the production native inventory and revision resolver with a synthetic ROM. `tests/test_rom_reader.py` covers ZIP and loose ROMs, shared chips, checksums, size differences, per-scan reuse and fresh reads into game memory |
 | Clock | `tests/test_android_clock.py`: background-aware timing and shutdown timing |
 | Scoreboards | `tests/test_dl2_scoreboard.py` and `tests/test_euro_scoreboard.py`: production RAM adapters, player visibility, score/lives formatting and lifecycle boundaries |
 | CRT and text | `tests/test_crt_shader.py --native`: production GLES2/software rendering, shared bitmap-font output, game-layer filtering, unfiltered overlays and fallback behavior |

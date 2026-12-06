@@ -36,7 +36,9 @@ jobs:
       - name: Check suspend and resume clock
         run: python3 android/tests/test_android_clock.py
       - name: Check launcher arguments and file validation
-        run: python3 android/tests/test_launcher_logic.py
+        run: |
+          python3 android/tests/test_launcher_logic.py
+          python3 android/tests/test_rom_reader.py
       - name: Check move strategies, optimality and replay helpers
         run: |
           python3 -m unittest discover -s tools/offline-moves -p 'test_*.py'

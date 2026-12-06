@@ -12,6 +12,8 @@ describes the current differences from upstream Hypseus Singe.
 - Fix Watch Mode startup and play for European and Italian Dragon’s Lair.
 - Show clearer ROM names in alphabetical game groups, use the selected revision for game options, and keep saved profiles separate by game folder.
 - Mark the active ROM and retain its settings when reselected.
+- Show installed ROMs that pass the emulator’s file checks in the ROM picker.
+- Remove the legacy `-serialhack` option for Dragon’s Lair II.
 - Add optional score/lives layouts and a separate Space Ace skill panel, all off by default.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
 - Make GitHub builds more reliable and update the move-policy documentation.

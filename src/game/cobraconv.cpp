@@ -50,7 +50,13 @@ cobraconv::cobraconv()
 {
     struct cpu::def cpu;
 
-    m_shortgamename = "cobraconv";
+    select_roms(roms::cobraconv.initial);
+    bind_rom_memory({
+        rom_memory("sound", m_cpumem2),
+        rom_memory("characters2", character2),
+        rom_memory("colors", color_prom),
+        rom_memory("misc", miscprom),
+    });
     memset(banks, 0xFF, 4); // fill banks with 0xFF's
 
     //	m_game_type = GAME_BEGA;
@@ -101,33 +107,6 @@ cobraconv::cobraconv()
 
     // the catch-all!
     m_game_issues = "This game has major issues.";
-
-    // NOTE : this must be static
-    const static struct rom_def roms[] =
-        {// main cpu roms
-         {"bd00", NULL, &m_cpumem[0xe000], 0x2000, 0x8d9ad777},
-         {"bd01", NULL, &m_cpumem[0xc000], 0x2000, 0x1b4db507},
-         {"bd02", NULL, &m_cpumem[0xa000], 0x2000, 0x3d802707},
-         {"bd03", NULL, &m_cpumem[0x8000], 0x2000, 0xf1b9df77},
-
-         // sound cpu roms
-         {"bd07", NULL, &m_cpumem2[0xe000], 0x2000, 0x584d714a},
-
-         // roms for the character/sprite generator (conv board only has one)
-         {"bd06", NULL, &character2[0x0000], 0x2000, 0xb1340125},
-         {"bd05", NULL, &character2[0x2000], 0x2000, 0x98412178},
-         {"bd04", NULL, &character2[0x4000], 0x2000, 0x33013cc2},
-
-         // color lookup prom
-         {"vd0-c.bpr", NULL, &color_prom[0x0000], 0x0020, 0x2c27aa0},
-
-         // unused video timing prom(?), misc. PLD
-         {"vd0-t.bpr", NULL, &miscprom[0x0000], 0x0020, 0x78449942},
-         {"lp4-2.pld", NULL, &miscprom[0x0100], 0x022A, 0x4bc65ab0},
-
-         {NULL}};
-
-    m_rom_list = roms;
 }
 
 // clocks screen updates and vblank timing

@@ -4,14 +4,14 @@
 set( LIB_SOURCES
     cmdline.cpp conout.cpp error.cpp fileparse.cpp homedir.cpp input.cpp
     toolbox.cpp mpo_fileio.cpp parallel.cpp keycodes.cpp serialib.cpp
-    network.cpp numstr.cpp sram.cpp zippp.cpp unzip.cpp
+    network.cpp numstr.cpp rom_reader.cpp sram.cpp zippp.cpp unzip.cpp
     
 )
 
 set( LIB_HEADERS
     cmdline.h conout.h configfile.h error.h fileparse.h homedir.h
     input.h limits.h mpo_fileio.h mpo_mem.h my_stdio.h keycodes.h
-    serialib.h network.h numstr.h parallel.h sram.h unzip.h zippp.h sdl_path.h
+    serialib.h network.h numstr.h parallel.h rom_reader.h sram.h unzip.h zippp.h sdl_path.h
 )
 
 find_package(ZLIB REQUIRED)

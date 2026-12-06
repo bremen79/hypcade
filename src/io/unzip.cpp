@@ -3,6 +3,7 @@
 
    Read unzip.h for more info
 */
+/* Hypcade modification notice (2026-12-06): expose the computed CRC of a ROM read. */
 
 #include "config.h"
 
@@ -1103,6 +1104,11 @@ extern int ZEXPORT unzGetLocalExtrafield(unzFile file, voidp buf, unsigned len)
 */
 extern int ZEXPORT unzCloseCurrentFile(unzFile file)
 {
+    return unzCloseCurrentFileWithCrc(file, NULL);
+}
+
+extern int ZEXPORT unzCloseCurrentFileWithCrc(unzFile file, uLong *crc)
+{
     int err = UNZ_OK;
 
     unz_s *s;
@@ -1112,6 +1118,8 @@ extern int ZEXPORT unzCloseCurrentFile(unzFile file)
     pfile_in_zip_read_info = s->pfile_in_zip_read;
 
     if (pfile_in_zip_read_info == NULL) return UNZ_PARAMERROR;
+
+    if (crc) *crc = pfile_in_zip_read_info->crc32;
 
     if (pfile_in_zip_read_info->rest_read_uncompressed == 0) {
         if (pfile_in_zip_read_info->crc32 != pfile_in_zip_read_info->crc32_wait)

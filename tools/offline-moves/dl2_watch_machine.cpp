@@ -47,7 +47,7 @@ static int g_dl2_irq_val=0;
 class Dl2Machine { public:
  uint8_t (&m_cpumem)[1<<20]=ram;
  const char *m_shortgamename="lair2";
- bool m_bSerialHack=false,m_video_overlay_needs_update=false,m_game_uses_video_overlay=false;
+ bool m_video_overlay_needs_update=false,m_game_uses_video_overlay=false;
  void update_android_scoreboard() {}
  uint8_t banks[2]={255,1};
  unsigned m_uSerialBufSize=0,m_uCoinCount[2]={0,0};
