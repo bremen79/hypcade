@@ -5,9 +5,15 @@ describes the current differences from upstream Hypseus Singe.
 
 ## TBD
 
-- Optional score and lives displays for all supported Dragon’s Lair I/II and Space Ace ROMs, off by default.
-- Separate Space Ace skill display in either bottom corner, off by default.
-- Restore native score, status and high-score text.
+- Default to OpenSL ES audio on all Android devices for better compatibility.
+- Expand Dragon’s Lair I/Space Ace move guidance, including Space Ace ’91, and add hints for all nine supported DL2 revisions.
+- Improve move strategies to account for later scenes, with timings read from the ROM.
+- Offer only Max score when Fewest moves saves at most one input.
+- Fix Watch Mode startup and play for European and Italian Dragon’s Lair.
+- Show clearer ROM names and let Default restore the detected game and revision.
+- Add optional score/lives layouts and a separate Space Ace skill panel, all off by default.
+- Fix two-player score/lives displays and restore native score, status and high-score text.
+- Make GitHub builds more reliable and update the move-policy documentation.
 
 ## v0.2.1
 

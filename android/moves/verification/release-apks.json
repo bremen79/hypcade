@@ -1,5 +1,5 @@
 {
-  "scope": "Current signed ARM APKs with default-Off DL1/DL2/Space Ace score/lives, independent original-Space-Ace skill controls using actual drawable bounds, and full Philips text-page handling. Installed-APK API-25 x86 display/menu coverage and limitations are recorded in scoreboards.json; full policy-play matrices are retained separately.",
+  "scope": "Current signed ARM APKs default to OpenSL ES before SDL initialization. Score/lives, independent Space Ace skill layouts, full Philips text and all published move policies are preserved. Recorded API-25 x86 display/menu checks in scoreboards.json retain their tested APK hashes; the audio-selection rebuild has not had an installed-APK run.",
   "profiles": [
     "ace",
     "ace91",
@@ -27,16 +27,16 @@
       "flavor": "arcade",
       "abi": "armeabi-v7a",
       "filename": "hypcade-arcade-armeabi-v7a-release.apk",
-      "apk_bytes": 6024109,
-      "sha256": "79801eca53564b80c5240ba7c5f000a7347e7f749fd68f7834079a9407bc132a",
+      "apk_bytes": 6024057,
+      "sha256": "bfd9082fd091e28e123f9396152cad30f916074c28a0f3bae70d2f9ecb848f5c",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
       "baseline_apk_bytes": 5993385,
       "baseline_apk_sha256": "cc3df77542854e9a6d4e6560896c0d9bf2c07c02dbb45f14064db546f9c24b54",
-      "apk_increase_bytes": 30724,
-      "apk_increase_percent": 0.5126318432738761,
-      "libmain_bytes": 2787872,
+      "apk_increase_bytes": 30672,
+      "apk_increase_percent": 0.511764220052608,
+      "libmain_bytes": 2787904,
       "baseline_libmain_bytes": 2664768,
-      "libmain_compressed_bytes": 1499896,
+      "libmain_compressed_bytes": 1499844,
       "baseline_libmain_compressed_bytes": 1472997,
       "profiles": [
         "ace",
@@ -79,22 +79,22 @@
       ],
       "all_dl2_aliases_present_in_dex": true,
       "prior_twenty_profile_apk_bytes": 6016805,
-      "increase_from_prior_twenty_profile_apk_bytes": 7304
+      "increase_from_prior_twenty_profile_apk_bytes": 7252
     },
     {
       "flavor": "mobile",
       "abi": "arm64-v8a",
       "filename": "hypcade-mobile-arm64-v8a-release.apk",
-      "apk_bytes": 6341111,
-      "sha256": "8a963e8a8baf22cbea525abaf69e189f176e74bbc8cceec19ced8f06eff0cb34",
+      "apk_bytes": 6341135,
+      "sha256": "3411f15528b9541c475166fac39dfa7d11137490926bcc12b7f6b19951c234a0",
       "certificate_sha256": "1e323dd0366b4af419d063861b00525b8c1b09acb9b87470f0a4d7b64f16dd15",
       "baseline_apk_bytes": 6308471,
       "baseline_apk_sha256": "77ad71e559e1dd6876a5905f920087f89c31666bb8a443d3f59e34392ef4edc3",
-      "apk_increase_bytes": 32640,
-      "apk_increase_percent": 0.5173995410298312,
-      "libmain_bytes": 3937552,
+      "apk_increase_bytes": 32664,
+      "apk_increase_percent": 0.5177799818688237,
+      "libmain_bytes": 3937584,
       "baseline_libmain_bytes": 3806120,
-      "libmain_compressed_bytes": 1679020,
+      "libmain_compressed_bytes": 1679044,
       "baseline_libmain_compressed_bytes": 1650818,
       "profiles": [
         "ace",
@@ -137,7 +137,7 @@
       ],
       "all_dl2_aliases_present_in_dex": true,
       "prior_twenty_profile_apk_bytes": 6332055,
-      "increase_from_prior_twenty_profile_apk_bytes": 9056
+      "increase_from_prior_twenty_profile_apk_bytes": 9080
     }
   ],
   "raw_rule_index_payload": {
@@ -384,25 +384,34 @@
     "android/tests/arcade_guidance_test.cpp": "64e237c24dfc154558a1bba23263d1611181ff2a92fbcf85ddef0850c092c80b",
     "android/tests/test_euro_scoreboard.py": "4d3dd8573a3f4d036edaec993b428e6f47ff22d9b58e67d4adc271131a217da9",
     "android/tests/test_dl2_scoreboard.py": "aa8722c9b091c98d16b45e803912242cf71237b333d4bc4098bca26327e06ba8",
-    "android/tests/test_arcade_guidance.py": "0a1c49e13ccd2b480cf8bc181f51957a57efa5d8f5b8192f59e82ac81591f3b1"
+    "android/tests/test_arcade_guidance.py": "0a1c49e13ccd2b480cf8bc181f51957a57efa5d8f5b8192f59e82ac81591f3b1",
+    "src/hypseus.cpp": "643d102b7d8d0464e99fd142b148495f0c86f792eb65ea229927dc114d83671e"
   },
   "bundle_manifest_sha256": "e5762276c521f077544eb1b2366d1b87abc88299d05590e652f840e9cc6246da",
   "move_text_check": "ace91-text.json",
-  "source_commit": "df082bf9b7ff8453c1db8706bf3c523e62a58089",
+  "source_commit": "af1e0ca98498352c86f405b1bd265c3dde65ffde",
   "performed_for_this_build": [
-    "signed ARM release assembly",
-    "release vital lint",
-    "release certificate",
-    "ABI and manifest/flavor separation",
-    "all 25 immutable policy arrays in both native libraries",
-    "score/skill layout labels and arguments in DEX",
-    "nine DL2 Java aliases",
-    "49 unchanged lossless WAV assets and ZIP integrity",
-    "skill/score enablement independence regression",
-    "actual drawable skill-panel bounds regression",
-    "API-25 x86 installed-APK score/skill layouts, ROM lifecycle and launcher preferences"
+    "signed ARM release assembly and vital lint",
+    "official release certificate",
+    "ABI, application version and SDK declarations",
+    "OpenSL ES default literal in both engine libraries",
+    "unchanged SDL libraries",
+    "all 25 immutable policy arrays in both engine libraries",
+    "49 unchanged lossless WAV assets and ZIP integrity"
   ],
-  "retained_host_evidence_scope": "Production policy replays retain their recorded scope. Current score/text host and installed-APK display validation is recorded in scoreboards.json.",
+  "retained_host_evidence_scope": "Policy replays, scoreboard host checks and API-25 x86 display/menu runs retain their recorded source/APK scope. They were not rerun for the Android audio backend selection.",
   "working_tree_modified": true,
-  "emulator_display_report": "scoreboards.json"
+  "emulator_display_report": "scoreboards.json",
+  "audio_backend": {
+    "default": "openslES",
+    "flavors": [
+      "arcade",
+      "mobile"
+    ],
+    "selected_before_sdl_init": true,
+    "aaudio_removed_from_build": false,
+    "sdl_libraries_unchanged": true,
+    "armv7_arm64_startup_hint_syntax_checked": true,
+    "apk_runtime_tested": false
+  }
 }

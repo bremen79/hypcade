@@ -221,8 +221,8 @@ are in [the APK report](moves/verification/release-apks.json).
 
 | Flavor | APK bytes | Increase from saved APK |
 | --- | ---: | ---: |
-| ARMv7 arcade | 6,024,109 | +30,724 (0.51%) |
-| ARM64 mobile | 6,341,111 | +32,640 (0.52%) |
+| ARMv7 arcade | 6,024,057 | +30,672 (0.51%) |
+| ARM64 mobile | 6,341,135 | +32,664 (0.52%) |
 
 The 232-test offline suite, native guidance, launcher/control, Watch controller,
 ROM/bundle and APK content checks pass. The new production selectors also pass
@@ -272,6 +272,13 @@ play, every operator/skill combination, ARM-device runtime behavior or AAudio
 recovery. European Philips-player ROMs retain a nonfatal unrecognized `0C58`
 startup command in their logs. Exact APK hashes, scope and results are in
 [the scoreboard report](moves/verification/scoreboards.json).
+
+The OpenSL ES default precedes SDL audio initialization and passes ARMv7/ARM64
+startup-hint compilation, signed APK assembly and package checks. Both APKs
+contain the new default, all 25 immutable policy arrays and 49 unchanged WAV
+assets. The SDL libraries are unchanged and still include both audio backends.
+No installed-APK run was performed for this selection change; the results above
+retain their recorded APK hashes and audio setup.
 
 The following host checks provide component coverage beyond the full-play
 matrices. They do not constitute installed-APK or physical-device validation

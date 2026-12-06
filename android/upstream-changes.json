@@ -2,8 +2,8 @@
   "schema": 1,
   "upstream": "https://github.com/DirtBagXon/hypseus-singe",
   "revision": "a16e2521ee3233ef20c44e562008c47f4b4293df",
-  "notice_date": "2026-12-05",
-  "scope": "Public source compared with pinned Hypseus Singe; Android launcher and common cost-plus-future ROM policies, including relocated European Space Ace and i86 Space Ace 91 runtime adapters with read-only observations. Complete inventories, ranked alternatives and engine-specific proofs are retained. CRC-guarded DL2 runtime guidance covers all nine upstream-supported revisions: native 3.19 Sony/Philips prompts and read-only overlays for the six older ROMs. Current publication, size and validation scope are in android/moves/README.md and android/VALIDATION.md. Build outputs and private files are excluded. Independent score/lives and Space Ace skill layouts default Off; read-only adapters cover supported DL1, DL2 and Space Ace revisions, with full Philips character-page rendering.",
+  "notice_date": "2026-12-06",
+  "scope": "Public source compared with pinned Hypseus Singe; Android launcher and common cost-plus-future ROM policies, including relocated European Space Ace and i86 Space Ace 91 runtime adapters with read-only observations. Complete inventories, ranked alternatives and engine-specific proofs are retained. CRC-guarded DL2 runtime guidance covers all nine upstream-supported revisions: native 3.19 Sony/Philips prompts and read-only overlays for the six older ROMs. Current publication, size and validation scope are in android/moves/README.md and android/VALIDATION.md. Build outputs and private files are excluded. Independent score/lives and Space Ace skill layouts default Off; read-only adapters cover supported DL1, DL2 and Space Ace revisions, with full Philips character-page rendering. Android startup explicitly selects the OpenSL ES audio backend in both flavors.",
   "modified": [
     {
       "path": ".gitignore",

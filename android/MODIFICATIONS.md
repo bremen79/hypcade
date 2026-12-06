@@ -294,6 +294,8 @@ keep Android changes separate from desktop behavior where practical. A lost
 graphics device currently ends the game cleanly; relaunching recreates it.
 
 The build retains SDL for rendering, sound, input and lifecycle integration.
+Both Android flavors select SDL's OpenSL ES audio backend before initialization,
+including on newer Android versions where SDL would otherwise prefer AAudio.
 It uses optimized native code, link-time optimization, Java code shrinking and
 resource shrinking. Separate APKs contain only the ABI and interface appropriate
 to their target. Unused MIDI synthesis and its SoundFont, CPU-test ROM assets,

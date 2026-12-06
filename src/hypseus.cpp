@@ -192,6 +192,8 @@ int main(int argc, char **argv)
     // initialize SDL with audio and video subsystems
     SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
 #ifdef __ANDROID__
+    // Use the same audio backend on phones and arcades; avoid AAudio device issues.
+    SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "openslES");
     // OpenGL ES 2 is available across the Android 8 device range; avoid
     // choosing a desktop-only backend or relying on early Vulkan drivers.
     SDL_SetHint(SDL_HINT_RENDER_DRIVER, "opengles2");
