@@ -4,9 +4,11 @@ package org.hypseus.android;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-/** ROM menu labels and revision selection, independent of Android views. */
+/** Launcher ROM names, capabilities and revision selection. */
 final class RomCatalog {
     private RomCatalog() {}
 
@@ -16,6 +18,129 @@ final class RomCatalog {
     private static final String[] LAIR_EURO = {"", "", "lair_ita", "lair_d2"};
     private static final String[] DL2 = {"lair2_315", "lair2_211", "lair2_300", "lair2_314", "",
             "lair2_318", "lair2", "lair2_316_euro", "lair2_319_euro", "lair2_319_span"};
+
+    private static final int SCOREBOARD = 1;
+    private static final int SCORE_PLACEMENT = 1 << 1;
+    private static final int DEFAULT_SCOREBOARD = 1 << 2;
+    private static final int FAST_BOOT = 1 << 3;
+    private static final int SKILL_SELECTION = 1 << 4;
+    private static final int SKILL_DISPLAY = 1 << 5;
+    private static final int DL2_WATCH = 1 << 6;
+    private static final int UNLISTED = 1 << 7;
+
+    private static final int PLACED_SCOREBOARD = SCOREBOARD | SCORE_PLACEMENT;
+    private static final int CLASSIC_SCOREBOARD = PLACED_SCOREBOARD | DEFAULT_SCOREBOARD;
+    private static final int CLASSIC_ACE = CLASSIC_SCOREBOARD | FAST_BOOT | SKILL_SELECTION | SKILL_DISPLAY;
+
+    private static final class Rom {
+        final String name;
+        final int capabilities;
+
+        Rom(String name, int capabilities) {
+            this.name = name;
+            this.capabilities = capabilities;
+        }
+    }
+
+    // The ROM selector follows this order. Keep game titles alphabetical and their revisions together.
+    private static final Map<String, Rom> ROMS = new LinkedHashMap<>();
+    static {
+        add("astron", "Astron Belt");
+        add("astronp", "Astron Belt");
+        add("badlands", "Badlands");
+        add("badlandp", "Badlands");
+        add("bega", "Bega’s Battle");
+        add("begar1", "Bega’s Battle (revision 1)");
+        add("cliff", "Cliff Hanger", FAST_BOOT);
+        add("cliffalt", "Cliff Hanger (alternate)", FAST_BOOT);
+        add("cliffalt2", "Cliff Hanger (alternate 2)", FAST_BOOT);
+        add("cobra", "Cobra Command");
+        add("cobraab", "Cobra Command");
+        add("cobraconv", "Cobra Command");
+        add("cobram3", "Cobra Command");
+
+        add("lair", "Dragon’s Lair F2", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_f", "Dragon’s Lair F", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_e", "Dragon’s Lair E", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_d", "Dragon’s Lair D", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_c", "Dragon’s Lair C", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_b", "Dragon’s Lair B", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_a", "Dragon’s Lair A", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair_n1", "Dragon’s Lair serial no. 1", CLASSIC_SCOREBOARD);
+        add("lair_x", "Dragon’s Lair early revision", CLASSIC_SCOREBOARD);
+        add("laireuro", "Dragon’s Lair European", PLACED_SCOREBOARD);
+        add("lair_d2", "Dragon’s Lair European D2", PLACED_SCOREBOARD);
+        add("lair_ita", "Dragon’s Lair Italian", PLACED_SCOREBOARD);
+        add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | FAST_BOOT | UNLISTED);
+        add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD | FAST_BOOT);
+
+        add("lair2", "Dragon’s Lair II US 3.19", PLACED_SCOREBOARD | DL2_WATCH);
+        add("lair2_318", "Dragon’s Lair II US 3.18", PLACED_SCOREBOARD);
+        add("lair2_315", "Dragon’s Lair II US 3.15", PLACED_SCOREBOARD);
+        add("lair2_314", "Dragon’s Lair II US 3.14", PLACED_SCOREBOARD);
+        add("lair2_300", "Dragon’s Lair II US 3.00", PLACED_SCOREBOARD);
+        add("lair2_211", "Dragon’s Lair II US 2.11", PLACED_SCOREBOARD);
+        add("lair2_319_euro", "Dragon’s Lair II European 3.19", PLACED_SCOREBOARD | DL2_WATCH);
+        add("lair2_316_euro", "Dragon’s Lair II European 3.16", PLACED_SCOREBOARD);
+        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD);
+
+        add("esh", "Esh’s Aurunmilla");
+        add("eshalt", "Esh’s Aurunmilla (alternate)");
+        add("eshalt2", "Esh’s Aurunmilla (alternate 2)");
+        add("galaxy", "Galaxy Ranger");
+        add("galaxyp", "Galaxy Ranger");
+        add("gtg", "Goal to Go", FAST_BOOT);
+        add("gpworld", "GP World");
+        add("interstellar", "Inter Stellar");
+        add("mach3", "MACH 3");
+        add("roadblaster", "Road Blaster");
+        add("singe", "Singe");
+
+        add("ace", "Space Ace A3", CLASSIC_ACE);
+        add("ace_a2", "Space Ace A2", CLASSIC_ACE);
+        add("ace_a", "Space Ace A", CLASSIC_ACE);
+        add("aceeuro", "Space Ace European", PLACED_SCOREBOARD | SKILL_DISPLAY);
+        add("sae", "Space Ace Enhanced", CLASSIC_ACE);
+        add("ace91", "Space Ace ’91 US", PLACED_SCOREBOARD);
+        add("ace91_euro", "Space Ace ’91 European", PLACED_SCOREBOARD);
+
+        add("blazer", "Star Blazer");
+        add("sdq", "Super Don Quix-ote");
+        add("sdqshort", "Super Don Quix-ote");
+        add("tq", "Thayer’s Quest", SCOREBOARD);
+        add("uvt", "Us vs. Them");
+    }
+
+    private static void add(String id, String name) { add(id, name, 0); }
+
+    private static void add(String id, String name, int capabilities) {
+        ROMS.put(id, new Rom(name, capabilities));
+    }
+
+    private static boolean has(String game, int capability) {
+        Rom rom = ROMS.get(game);
+        return rom != null && (rom.capabilities & capability) != 0;
+    }
+
+    static boolean isSelectable(String game) {
+        Rom rom = ROMS.get(game);
+        return rom != null && (rom.capabilities & UNLISTED) == 0;
+    }
+
+    static String[] selectableGames() {
+        List<String> games = new ArrayList<>();
+        for (String game : ROMS.keySet()) if (isSelectable(game)) games.add(game);
+        return games.toArray(new String[0]);
+    }
+
+    static boolean supportsScore(String game) { return has(game, SCOREBOARD); }
+    static boolean supportsScorePlacement(String game) { return has(game, SCORE_PLACEMENT); }
+    static boolean usesDefaultScoreboard(String game) { return has(game, DEFAULT_SCOREBOARD); }
+    static boolean supportsFastBoot(String game) { return has(game, FAST_BOOT); }
+    static boolean supportsSkillSelection(String game) { return has(game, SKILL_SELECTION); }
+    static boolean supportsSkillDisplay(String game) { return has(game, SKILL_DISPLAY); }
+    static boolean supportsDl2Watch(String game) { return has(game, DL2_WATCH); }
 
     static boolean isDl2(String game) {
         return !game.isEmpty() && Arrays.asList(DL2).contains(game);
@@ -74,72 +199,14 @@ final class RomCatalog {
         return version < revisions.length ? revisions[version] : "";
     }
 
+    static String name(String game) {
+        Rom rom = ROMS.get(game);
+        return rom == null ? game : rom.name;
+    }
+
     static String label(String game) {
-        String name;
-        switch (game) {
-            case "lair": name = "Dragon’s Lair F2"; break;
-            case "lair_f": name = "Dragon’s Lair F"; break;
-            case "lair_e": name = "Dragon’s Lair E"; break;
-            case "lair_d": name = "Dragon’s Lair D"; break;
-            case "lair_c": name = "Dragon’s Lair C"; break;
-            case "lair_b": name = "Dragon’s Lair B"; break;
-            case "lair_a": name = "Dragon’s Lair A"; break;
-            case "lair_n1": name = "Dragon’s Lair serial no. 1"; break;
-            case "lair_x": name = "Dragon’s Lair early revision"; break;
-            case "laireuro": name = "Dragon’s Lair European"; break;
-            case "lair_ita": name = "Dragon’s Lair Italian"; break;
-            case "lair_d2": name = "Dragon’s Lair European D2"; break;
-            case "dle11": name = "Dragon’s Lair Enhanced 1.1"; break;
-            case "dle20": name = "Dragon’s Lair Enhanced 2.0"; break;
-            case "dle21": name = "Dragon’s Lair Enhanced 2.1"; break;
-            case "ace": name = "Space Ace A3"; break;
-            case "ace_a2": name = "Space Ace A2"; break;
-            case "ace_a": name = "Space Ace A"; break;
-            case "aceeuro": name = "Space Ace European"; break;
-            case "ace91": name = "Space Ace ’91 US"; break;
-            case "ace91_euro": name = "Space Ace ’91 European"; break;
-            case "sae": name = "Space Ace Enhanced"; break;
-            case "singe": name = "Singe"; break;
-            case "lair2": name = "Dragon’s Lair II US 3.19"; break;
-            case "lair2_211": name = "Dragon’s Lair II US 2.11"; break;
-            case "lair2_300": name = "Dragon’s Lair II US 3.00"; break;
-            case "lair2_314": name = "Dragon’s Lair II US 3.14"; break;
-            case "lair2_315": name = "Dragon’s Lair II US 3.15"; break;
-            case "lair2_316_euro": name = "Dragon’s Lair II European 3.16"; break;
-            case "lair2_318": name = "Dragon’s Lair II US 3.18"; break;
-            case "lair2_319_euro": name = "Dragon’s Lair II European 3.19"; break;
-            case "lair2_319_span": name = "Dragon’s Lair II Spanish 3.19"; break;
-            case "astron": name = "Astron Belt"; break;
-            case "astronp": name = "Astron Belt"; break;
-            case "badlands": name = "Badlands"; break;
-            case "badlandp": name = "Badlands"; break;
-            case "bega": name = "Bega’s Battle"; break;
-            case "begar1": name = "Bega’s Battle (revision 1)"; break;
-            case "blazer": name = "Star Blazer"; break;
-            case "cliff": name = "Cliff Hanger"; break;
-            case "cliffalt": name = "Cliff Hanger (alternate)"; break;
-            case "cliffalt2": name = "Cliff Hanger (alternate 2)"; break;
-            case "cobra": name = "Cobra Command"; break;
-            case "cobraab": name = "Cobra Command"; break;
-            case "cobraconv": name = "Cobra Command"; break;
-            case "cobram3": name = "Cobra Command"; break;
-            case "esh": name = "Esh’s Aurunmilla"; break;
-            case "eshalt": name = "Esh’s Aurunmilla (alternate)"; break;
-            case "eshalt2": name = "Esh’s Aurunmilla (alternate 2)"; break;
-            case "galaxy": name = "Galaxy Ranger"; break;
-            case "galaxyp": name = "Galaxy Ranger"; break;
-            case "gpworld": name = "GP World"; break;
-            case "gtg": name = "Goal to Go"; break;
-            case "interstellar": name = "Inter Stellar"; break;
-            case "mach3": name = "MACH 3"; break;
-            case "roadblaster": name = "Road Blaster"; break;
-            case "sdq": name = "Super Don Quix-ote"; break;
-            case "sdqshort": name = "Super Don Quix-ote"; break;
-            case "tq": name = "Thayer’s Quest"; break;
-            case "uvt": name = "Us vs. Them"; break;
-            default: return game;
-        }
-        return name + " (" + game + ")";
+        Rom rom = ROMS.get(game);
+        return rom == null ? game : rom.name + " (" + game + ")";
     }
 
     static String version(List<String> options) {

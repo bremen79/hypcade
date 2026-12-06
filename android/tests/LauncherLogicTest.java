@@ -117,7 +117,7 @@ public final class LauncherLogicTest {
         List<String> argv = Arrays.asList(arcade.arguments(root));
         check(argv.contains("-fastboot") && java.util.Collections.frequency(argv,"-nosplash")==1,
                 "Fast boot and splash suppression are independent launch options");
-        for (String game : LaunchConfig.GAME_IDS) {
+        for (String game : RomCatalog.selectableGames()) {
             if (game.equals("singe")) continue;
             List<String> startup = Arrays.asList(config(game,"vldp/demo/frames.txt","","-nosplash -NOSPLASH").arguments(root));
             check(java.util.Collections.frequency(startup,"-nosplash")==1 && !startup.contains("-NOSPLASH"),
@@ -125,10 +125,10 @@ public final class LauncherLogicTest {
             check(!startup.contains("-fastboot"), "Splash suppression must not enable fast boot for " + game);
         }
         check(!argv.contains("-scorebezel"), "Score/lives default off");
-        for (String game : LaunchConfig.GAME_IDS) {
+        for (String game : RomCatalog.selectableGames()) {
             check(config(game,"vldp/demo/frames.txt","", "").scoreLayout==LaunchConfig.SCORE_OFF,
                     "Default score display must be Off: " + game);
-            if (!LaunchConfig.supportsScorePlacement(game)) continue;
+            if (!RomCatalog.supportsScorePlacement(game)) continue;
             check(Arrays.equals(LaunchConfig.scoreLayouts(game), new String[]{"Off","Left","Right","Center"}),
                     "Common score layouts: " + game);
             for (int layout=0;layout<=LaunchConfig.SCORE_CENTER;layout++) {
@@ -157,25 +157,26 @@ public final class LauncherLogicTest {
         LaunchConfig noScore = new LaunchConfig("id","test","lair","vldp/demo/frames.txt","","",MoveMode.OFF,false,0);
         check(Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"),"Off suppresses legacy score overlay");
         for (String game : new String[]{"laireuro", "lair_ita"}) {
-            check(!LaunchConfig.supportsFastBoot(game), "European score support does not enable fastboot");
+            check(!RomCatalog.supportsFastBoot(game), "European score support does not enable fastboot");
             LaunchConfig hidden = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
                     MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
             check(!Arrays.asList(hidden.arguments(root)).contains("-noscoreboard"), "Preserve European native ROM text");
             String version = game.equals("lair_ita") ? "2" : "1";
-            check(LaunchConfig.supportsScore(game, Arrays.asList("-version", version)), "Mapped European revision");
-            check(!LaunchConfig.supportsScore(game, Arrays.asList("-version", "99")), "Unknown European revision");
+            check(RomCatalog.supportsScore(RomCatalog.effectiveGame(game, Arrays.asList("-version", version))), "Mapped European revision");
+            check(!RomCatalog.supportsScore(RomCatalog.effectiveGame(game, Arrays.asList("-version", "99"))), "Unknown European revision");
             check(!Arrays.asList(config(game,"vldp/demo/frames.txt","", "-version 3").arguments(root)).contains("-scorebezel"),
                     "Unmapped European revision has no RAM scoreboard");
         }
         for (String unsupported : new String[]{ "singe", "cliff"})
-            check(!LaunchConfig.supportsScore(unsupported), "No optional scoreboard for " + unsupported);
+            check(!RomCatalog.supportsScore(unsupported), "No optional scoreboard for " + unsupported);
+        check(RomCatalog.supportsFastBoot("cliff"), "Fast boot can be supported independently of the scoreboard");
         check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "").arguments(root)).contains("-scorebezel"),
                 "DL2 US 3.19 score display defaults off");
-        check(LaunchConfig.supportsScore("lair2", Arrays.asList("-version", "5")), "3.18 has its own scoreboard layout");
-        check(LaunchConfig.supportsScore("lair2", Arrays.asList("-version", "6")), "Explicit 3.19 scoreboard");
-        check(!LaunchConfig.supportsFastBoot("lair2"), "Score support must not enable unsupported fastboot");
+        check(RomCatalog.supportsScore(RomCatalog.effectiveGame("lair2", Arrays.asList("-version", "5"))), "3.18 has its own scoreboard layout");
+        check(RomCatalog.supportsScore(RomCatalog.effectiveGame("lair2", Arrays.asList("-version", "6"))), "Explicit 3.19 scoreboard");
+        check(!RomCatalog.supportsFastBoot("lair2"), "Score support must not enable unsupported fastboot");
         check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "-version 5").arguments(root)).contains("-scorebezel"),
-                "Unsupported DL2 revisions do not receive scoreboard option");
+                "DL2 US 3.18 score display defaults off");
         File privateState = Files.createDirectories(test.resolve("private-state")).toFile();
         List<String> separated = Arrays.asList(arcade.arguments(root, privateState));
         check(valueAfter(separated, "-homedir").equals(privateState.getCanonicalPath()), "State must be private");
@@ -350,8 +351,17 @@ public final class LauncherLogicTest {
     }
 
     private static void romChoices(Path temporary) throws Exception {
-        for (String id : LaunchConfig.GAME_IDS)
+        List<String> menu = Arrays.asList(RomCatalog.selectableGames());
+        check(menu.get(0).equals("astron") && menu.get(menu.size() - 1).equals("uvt"),
+                "ROM selector starts with Astron Belt and ends with Us vs. Them");
+        int dl2 = menu.indexOf("lair2");
+        check(dl2 >= 0 && menu.subList(dl2, dl2 + 9).equals(Arrays.asList("lair2", "lair2_318", "lair2_315",
+                "lair2_314", "lair2_300", "lair2_211", "lair2_319_euro", "lair2_316_euro", "lair2_319_span")),
+                "DL2 revisions are grouped by region and newest first");
+        for (String id : menu)
             check(RomCatalog.label(id).endsWith("(" + id + ")"), "Missing readable ROM label: " + id);
+        check(!RomCatalog.isSelectable("dle20") && RomCatalog.label("dle21", "0").contains("(dle20)"),
+                "Imported DLE 2.0 remains available through its version argument");
         check(RomCatalog.label("ace").equals("Space Ace A3 (ace)"), "Default Space Ace revision");
         check(RomCatalog.label("ace", "2").equals("Space Ace A2 (ace_a2)"), "Imported revision label");
         check(RomCatalog.label("lair2", "5").contains("US 3.18"), "Imported DL2 revision label");
@@ -371,6 +381,7 @@ public final class LauncherLogicTest {
         text(commands, "-version 2 -linear_scale");
         LaunchConfig discovered = GameScanner.scan(root.toFile(), java.util.Collections.emptyList(), () -> false).games.get(0);
         check(discovered.defaultGame.equals("ace") && discovered.defaultVersion.equals("2"), "Capture original imported selection");
+        check(discovered.name.equals("Space Ace A2 · " + discovered.framefile), "Discovery names use the selected ROM");
         LaunchConfig fromOverride = new LaunchConfig("", "", "laireuro", discovered.framefile,
                 "", "-version 2", MoveMode.MAX_SCORE, false, LaunchConfig.SCORE_LEFT);
         List<String> launch = Arrays.asList(fromOverride.arguments(root.toFile()));
@@ -384,7 +395,8 @@ public final class LauncherLogicTest {
                 MoveMode.OFF, false, LaunchConfig.SCORE_LEFT, -1, 0, discovered.defaultGame, discovered.defaultVersion);
         text(commands, "-version 3");
         LaunchConfig saved = GameScanner.scan(root.toFile(), Arrays.asList(overridden), () -> false).games.get(0);
-        check(saved.game.equals("ace_a") && saved.defaultVersion.equals("2"), "Rescan preserves override and captured default");
+        check(saved.game.equals("ace_a") && saved.defaultVersion.equals("2") && saved.name.equals(overridden.name),
+                "Rescan preserves override, captured default and profile name");
         check(saved.withId("copy").defaultVersion.equals("2"), "Copy preserves captured default");
         LaunchConfig missingDefault = overridden.withDefault("", "");
         LaunchConfig recovered = GameScanner.scan(root.toFile(), Arrays.asList(missingDefault), () -> false).games.get(0);

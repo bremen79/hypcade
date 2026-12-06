@@ -17,25 +17,17 @@ import java.util.Set;
 
 /** The launcher model and argument validation; deliberately independent of Android UI classes. */
 public final class LaunchConfig {
-    static final String[] GAME_IDS = {"lair", "ace", "singe", "lair2", "lair2_319_euro", "lair2_319_span",
-            "lair2_211", "lair2_300", "lair2_314", "lair2_315", "lair2_316_euro", "lair2_318", "lair_f", "lair_e",
-            "lair_d", "lair_c", "lair_b", "lair_a", "laireuro", "lair_ita", "dle11", "dle21",
-            "lair_n1", "lair_x", "lair_d2", "ace91_euro", "ace_a", "ace_a2", "ace91", "aceeuro", "sae", "astron", "astronp", "badlands",
-            "badlandp", "bega", "begar1", "blazer", "cliff", "cliffalt", "cliffalt2", "cobra",
-            "cobraab", "cobraconv", "cobram3", "esh", "eshalt", "eshalt2", "galaxy", "galaxyp",
-            "gpworld", "gtg", "interstellar", "mach3", "roadblaster", "sdq", "sdqshort", "tq", "uvt"};
-
     /** Framefiles describe media, not ROM identity; only infer unambiguous names. */
     static String inferGame(String path) {
         if (path == null || path.isEmpty()) return "";
         File file = new File(path.toLowerCase(Locale.ROOT));
         String name = file.getName().replaceFirst("[.][^.]+$", "");
-        String match = Arrays.asList(GAME_IDS).contains(name) ? name : "";
+        String match = RomCatalog.isSelectable(name) ? name : "";
         for (File parent = file.getParentFile(); parent != null; parent = parent.getParentFile()) {
             String folder = parent.getName();
             String candidate = folder.endsWith(".daphne") ? folder.substring(0, folder.length()-7)
                     : folder.equals("singe") ? "singe" : "";
-            if (Arrays.asList(GAME_IDS).contains(candidate)) {
+            if (RomCatalog.isSelectable(candidate)) {
                 if (!match.isEmpty() && !match.equals(candidate)) return "";
                 match = candidate;
             }
@@ -152,38 +144,9 @@ public final class LaunchConfig {
         return withDefault(detected, RomCatalog.version(splitArguments(imported)));
     }
 
-    static boolean supportsScorePlacement(String game) {
-        return supportsScore(game) && !game.equals("tq");
-    }
-
     static String[] scoreLayouts(String game) { return SCORE_LAYOUTS; }
 
     static int defaultScoreLayout(String game) { return SCORE_OFF; }
-
-    static boolean supportsSkillDisplay(String game) {
-        return GameDifficulty.spaceAce(game) || game.equals("aceeuro");
-    }
-
-    static boolean supportsScore(String game) {
-        return Arrays.asList("lair", "lair_f", "lair_e", "lair_d", "lair_c", "lair_b", "lair_a",
-                "lair_n1", "lair_x", "lair_d2", "dle11", "dle20", "dle21", "ace", "ace_a", "ace_a2", "sae",
-                "aceeuro", "ace91", "ace91_euro", "tq", "lair2", "lair2_211", "lair2_300", "lair2_314",
-                "lair2_315", "lair2_316_euro", "lair2_318", "lair2_319_euro", "lair2_319_span",
-                "laireuro", "lair_ita").contains(game);
-    }
-
-    private static boolean euroLair(String game) {
-        return Arrays.asList("laireuro", "lair_ita", "lair_d2", "aceeuro").contains(game);
-    }
-
-    static boolean supportsScore(String game, List<String> options) {
-        return supportsScore(RomCatalog.effectiveGame(game, options));
-    }
-
-    static boolean supportsFastBoot(String game) {
-        return (supportsScore(game) && !game.equals("tq") && !game.equals("lair_n1") && !game.equals("lair_x") && !game.startsWith("lair2") && !game.startsWith("ace91") && !euroLair(game)) ||
-                Arrays.asList("cliff", "cliffalt", "cliffalt2", "gtg").contains(game);
-    }
 
     public void validateSettings() {
         if (!game.matches("[a-z][a-z0-9_]{0,62}")) {
@@ -246,18 +209,16 @@ public final class LaunchConfig {
         String effective = RomCatalog.effectiveGame(game, inherited);
         inherited.removeIf(option -> Arrays.asList("-annunbezel","-dedannunbezel","-annunlamps")
                 .contains(option.toLowerCase(Locale.ROOT)));
-        // Lair/Ace otherwise fall back to their original overlay scoreboard.
-        if (scoreLayout == SCORE_OFF && supportsScore(effective) && !RomCatalog.isDl2(effective)
-                && !effective.startsWith("ace91") && !effective.equals("tq") && !euroLair(effective))
+        if (scoreLayout == SCORE_OFF && RomCatalog.usesDefaultScoreboard(effective))
             args.add("-noscoreboard");
-        if (scoreLayout != SCORE_OFF && supportsScore(effective)) {
+        if (scoreLayout != SCORE_OFF && RomCatalog.supportsScore(effective)) {
             args.add("-scorebezel");
-            if (supportsScorePlacement(effective)) {
+            if (RomCatalog.supportsScorePlacement(effective)) {
                 args.add("-scorebezel_layout");
                 args.add(SCORE_LAYOUTS[scoreLayout].toLowerCase(Locale.ROOT));
             }
         }
-        if (skillLayout != 0 && supportsSkillDisplay(effective)) {
+        if (skillLayout != 0 && RomCatalog.supportsSkillDisplay(effective)) {
             args.add("-dedannunbezel");
             args.add("-skillbezel_layout");
             args.add(SKILL_LAYOUTS[skillLayout].toLowerCase(Locale.ROOT));

@@ -6,7 +6,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,11 +65,10 @@ final class GameDifficulty {
         for (String game : games.split(" ")) DIPS.put(game, layout);
     }
 
-    static boolean spaceAce(String game) {
-        return Arrays.asList("ace", "ace_a", "ace_a2", "sae").contains(game);
-    }
     static int selectedSkill(int value) { return value >= 0 && value < SKILLS.length ? value : 0; }
-    static int startSkill(String game, int value) { return spaceAce(game) ? selectedSkill(value) + 1 : 0; }
+    static int startSkill(String game, int value) {
+        return RomCatalog.supportsSkillSelection(game) ? selectedSkill(value) + 1 : 0;
+    }
 
     static String[] choices(String game) {
         if (game.equals("lair2")) return new String[]{"Level 0 (easiest)", "Level 1", "Level 2", "Level 3", "Level 4 (hardest)"};

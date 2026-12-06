@@ -58,7 +58,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private static final int TEXT = 0xfffff3d6;
     private static final int MUTED = 0xffc8b394;
     private static final int ACCENT = 0xfff4c542;
-    private static final String[] GAME_IDS = LaunchConfig.GAME_IDS;
+    private static final String[] GAME_IDS = RomCatalog.selectableGames();
 
     private final List<LaunchConfig> profiles = new ArrayList<>();
     private final List<LaunchConfig> library = new ArrayList<>();
@@ -1168,7 +1168,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private String selectedOptions() {
         List<String> inherited = safeOptions();
         VideoOptions video = new VideoOptions(inherited);
-        video.fastBoot = fastBoot.isChecked() && LaunchConfig.supportsFastBoot(RomCatalog.effectiveGame(selectedGame, inherited));
+        video.fastBoot = fastBoot.isChecked() && RomCatalog.supportsFastBoot(RomCatalog.effectiveGame(selectedGame, inherited));
         video.showFps = showFps.isChecked();
         video.smooth = linearScale.isChecked();
         video.scanlines = scanlines.isChecked();
@@ -1218,13 +1218,13 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             difficulty = GameDifficulty.importedSelection(selectedGame, options);
         setGameOption(difficultyButton, levels.length > 1, available);
         if (levels.length > 1) difficultyButton.setText(levels[difficulty]);
-        setGameOption(skillButton, GameDifficulty.spaceAce(game), available);
-        setGameOption(skillDisplayButton, LaunchConfig.supportsSkillDisplay(game), available);
+        setGameOption(skillButton, RomCatalog.supportsSkillSelection(game), available);
+        setGameOption(skillDisplayButton, RomCatalog.supportsSkillDisplay(game), available);
         skillDisplayButton.setText(LaunchConfig.SKILL_LAYOUTS[skillLayout]);
         skillButton.setText(GameDifficulty.SKILLS[skill]);
         setGameOption(watchButton, support.watch, available);
-        boolean scoreSupported = LaunchConfig.supportsScore(game);
-        boolean scorePlacement = LaunchConfig.supportsScorePlacement(game);
+        boolean scoreSupported = RomCatalog.supportsScore(game);
+        boolean scorePlacement = RomCatalog.supportsScorePlacement(game);
         if (scoreLayout >= LaunchConfig.scoreLayouts(game).length)
             scoreLayout = LaunchConfig.defaultScoreLayout(game);
         setGameOption(showScore, scoreSupported && !scorePlacement, available);
@@ -1234,7 +1234,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         applyingOptions = true;
         showScore.setChecked(scoreLayout != LaunchConfig.SCORE_OFF);
         applyingOptions = wasApplying;
-        setGameOption(fastBoot, LaunchConfig.supportsFastBoot(game), available);
+        setGameOption(fastBoot, RomCatalog.supportsFastBoot(game), available);
         setGameOption(showMovesButton, support.visual, available);
         setGameOption(timingCue, support.cue, available);
         if (!support.visual) moveMode = MoveMode.OFF;

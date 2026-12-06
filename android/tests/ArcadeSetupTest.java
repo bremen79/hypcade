@@ -79,7 +79,7 @@ public final class ArcadeSetupTest {
             check(new VideoOptions(LaunchConfig.splitArguments(detected.extraArguments)).smooth,
                     "New game profiles default to smooth video scaling");
             check(LaunchConfig.splitArguments(detected.extraArguments).contains("-fastboot") ==
-                    LaunchConfig.supportsFastBoot(detected.game), "Fast boot defaults on where supported");
+                    RomCatalog.supportsFastBoot(detected.game), "Fast boot defaults on where supported");
         }
         Path commands = root.resolve("ace.daphne/ace.commands");
         Files.writeString(commands, "\ufeff# test\r\n-SCANLINES -novsync -software_video -showfps "
