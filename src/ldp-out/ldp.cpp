@@ -1097,8 +1097,7 @@ void ldp::print_frame_info()
 
 void ldp::setVerbose(bool thisBol) { m_bVerbose = thisBol; }
 
-//////////////////
-
+#ifndef __ANDROID__
 bool fast_noldp::nonblocking_search(char *new_frame) { return (true); }
 
 int fast_noldp::get_search_result() { return SEARCH_SUCCESS; }
@@ -1112,3 +1111,4 @@ bool fast_noldp::skip_backward(Uint32 frames_to_skip, Uint32 target_frame)
 {
     return true;
 }
+#endif

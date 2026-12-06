@@ -1629,8 +1629,11 @@ uint64_t set_overlaybezel(bool value, bool cli)
 
 void toggle_grabmouse()
 {
-    const bool grabmode = g_game->get_manymouse() ||
-          (SDL_GetWindowRelativeMouseMode(g_window) == false);
+    const bool grabmode =
+#ifndef __ANDROID__
+        g_game->get_manymouse() ||
+#endif
+        !SDL_GetWindowRelativeMouseMode(g_window);
 
     VIDEO_TOGGLE(GRAB_MOUSE);
     const bool state = (VIDEO_HAS(GRAB_MOUSE) ^ !grabmode) ? true : false;

@@ -196,7 +196,6 @@ public final class LaunchConfig {
         args.add(root.getPath());
         args.add("-fullscreen");
         args.add("-nosplash");
-        args.add("-nomanymouse");
         args.add("-gamepad");
         args.add("-framefile");
         args.add(frames.getPath());

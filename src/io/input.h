@@ -114,7 +114,9 @@ void do_gamepad_rumble(Uint8, Uint8, Uint8);
 void net_server_send(bool);
 void disable_haptics();
 void set_haptic(Uint8);
+#ifndef __ANDROID__
 void absolute_only();
+#endif
 
 void input_toolbox(SDL_Keycode key, SDL_Keycode recent, bool thayers);
 

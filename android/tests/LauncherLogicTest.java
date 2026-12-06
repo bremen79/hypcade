@@ -188,7 +188,7 @@ public final class LauncherLogicTest {
         check(valueAfter(argv, "-datadir").equals(root.getCanonicalPath()), "Wrong data directory");
         check(valueAfter(argv, "-framefile").equals(media.resolve("frames.txt").toFile().getCanonicalPath()),
                 "Relative framefile did not become a native path");
-        check(argv.contains("-fullscreen") && argv.contains("-nomanymouse") && argv.contains("-gamepad"),
+        check(argv.contains("-fullscreen") && argv.contains("-gamepad"),
                 "Required Android options missing");
 
 

@@ -114,8 +114,12 @@ void printusage()
       - Common Singe arguments:
 
         -blend_sprites
-        -manymouse
-        -usealt <game>
+)USAGE"
+#ifndef __ANDROID__
+        R"USAGE(        -manymouse
+)USAGE"
+#endif
+        R"USAGE(        -usealt <game>
 
   See documentation for a full list of available arguments:
 

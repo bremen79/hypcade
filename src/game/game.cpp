@@ -124,7 +124,9 @@ game::game()
     m_prefer_samples = false; // default to emulated sound
     m_fastboot       = false;
 
+#ifndef __ANDROID__
     m_manymouse      = false;
+#endif
 
     m_stretch        = TMS_VERTICAL_OFFSET;
 
@@ -544,7 +546,11 @@ bool game::get_es_flag() { return m_run_on_es; }
 
 bool game::get_dynamic_overlay() { return m_dynamic_overlay; }
 
+#ifndef __ANDROID__
 bool game::get_manymouse() { return m_manymouse; }
+
+void game::set_manymouse(bool value) { m_manymouse = value; }
+#endif
 
 bool game::get_fastboot() { return m_fastboot; }
 
@@ -556,8 +562,6 @@ void game::set_es_flag(bool value) { m_run_on_es = value; }
 
 void game::set_outline_border(int value) { m_outline_border = value; }
 void game::set_outline_border_color(int value) { m_outline_border_color = value; }
-
-void game::set_manymouse(bool value) { m_manymouse = value; }
 
 void game::switch_scoreboard_display() { video::vid_scoreboard_switch(); }
 

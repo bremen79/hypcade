@@ -91,7 +91,9 @@
 int g_argc      = 0;
 char **g_argv   = NULL;
 int g_arg_index = 0;
-bool g_altmouse = true;
+#ifndef __ANDROID__
+static bool g_altmouse = true;
+#endif
 
 // Include the full Android application data path; do not depend on desktop
 // PATH_MAX, which can be smaller than the previously supported argument size.
@@ -243,10 +245,10 @@ bool parse_ramdir() {
     return result;
 }
 
+#ifndef __ANDROID__
 // Some distros enforce subsystems early, provide a means to
 // negate this in a later argument.
-bool parse_subsystems() {
-    bool result = true;
+static void parse_subsystems() {
     char s[81] = {0};
 
     for (;;) {
@@ -260,8 +262,8 @@ bool parse_subsystems() {
     }
 
     g_arg_index = 1;
-    return result;
 }
+#endif
 
 // Allocates the selected driver and applies any version encoded in its name.
 template <typename Driver>
@@ -357,12 +359,14 @@ bool parse_ldp_type()
 
     get_next_word(s, sizeof(s));
 
-    if (strcasecmp(s, "fast_noldp") == 0) {
+    if (strcasecmp(s, "vldp") == 0) {
+        g_ldp = new ldp_vldp();
+#ifndef __ANDROID__
+    } else if (strcasecmp(s, "fast_noldp") == 0) {
         g_ldp = new fast_noldp(); // 'no seek-delay' version of noldp
     } else if (strcasecmp(s, "noldp") == 0) {
         g_ldp = new ldp(); // generic interface
-    } else if (strcasecmp(s, "vldp") == 0) {
-        g_ldp = new ldp_vldp();
+#endif
     } else {
         printerror("ERROR: Unknown laserdisc player type specified");
         result = false;
@@ -381,7 +385,9 @@ bool parse_ldp_type()
 bool parse_cmd_line(int argc, char **argv)
 {
     bool result = true;
+#ifdef LINUX
     bool filter = false;
+#endif
     char s[PATH_ARGUMENT_SIZE] = {0}; // Android app-private paths can be long.
     int i = 0;
 
@@ -391,9 +397,12 @@ bool parse_cmd_line(int argc, char **argv)
     g_argc      = argc;
     g_argv      = argv;
     g_arg_index = 1; // skip name of executable from command line
+#ifndef __ANDROID__
+    parse_subsystems();
+#endif
 
     // if game and ldp types are correct
-    if (parse_subsystems() && parse_romdir() && parse_ramdir() && parse_homedir() &&
+    if (parse_romdir() && parse_ramdir() && parse_homedir() &&
             parse_game_type() && parse_ldp_type()) {
         // while we have stuff left in the command line to parse
         for (;;) {
@@ -1067,19 +1076,25 @@ bool parse_cmd_line(int argc, char **argv)
             }
             // If SDL mouse - send raw coordinates
             else if (strcasecmp(s, "-rawmouse") == 0) {
+#ifndef __ANDROID__
                 if (g_game->get_manymouse())
                     printline("Rawmouse only affects SDL mouse");
+#endif
                 set_mouse_raw(true);
             }
             // Capture mouse within SDL window and enable manymouse
             else if (strcasecmp(s, "-grabmouse") == 0) {
                 video::set_grabmouse(true);
+#ifndef __ANDROID__
                 if (g_altmouse) g_game->set_manymouse(true);
+#endif
             }
+#ifndef __ANDROID__
             // Make manymouse a global argument
             else if (strcasecmp(s, "-manymouse") == 0) {
                 if (g_altmouse) g_game->set_manymouse(true);
             }
+#endif
             else if (strcasecmp(s, "-nomanymouse") == 0) {
                 // Ignore this one, already handled
             }
@@ -1397,9 +1412,11 @@ bool parse_cmd_line(int argc, char **argv)
         result = false;
     }
 
+#ifdef LINUX
     if (filter)
         if (g_game->get_manymouse())
             absolute_only();
+#endif
 
     return (result);
 }

@@ -46,7 +46,9 @@
 #include "../game/singe.h" // by RDG2010
 #include "../ldp-out/ldp.h"
 #include "fileparse.h"
+#ifndef __ANDROID__
 #include "../manymouse/manymouse.h"
+#endif
 
 #ifdef UNIX
 #include <fcntl.h> // for non-blocking i/o
@@ -92,11 +94,15 @@ Uint64 g_last_coin_cycle_used = 0; // the cycle value that our last coin press
                                    // used
 
 static int g_available_mice = -1;
+#ifndef __ANDROID__
 static ManyMouseEvent mm_event;
 static unsigned char mm_absolute_only = 0;
+static int g_mouse_mode = SDL_MOUSE;
+#else
+static constexpr int g_mouse_mode = SDL_MOUSE;
+#endif
 
 static SDL_JoystickID g_assigned_hat = 0;
-static int g_mouse_mode = SDL_MOUSE;
 static int g_padindex[MAX_GAMECONTROLLER] = {0};
 
 static uint8_t RELFORMAT = 1;
@@ -450,7 +456,9 @@ static void CFG_System()
         } else if (strcasecmp(key.c_str(), "FULLSCREEN") == 0) {
             video::set_fullscreen(parse_bool(val));
         } else if (strcasecmp(key.c_str(), "MANYMOUSE") == 0) {
+#ifndef __ANDROID__
             g_game->set_manymouse(parse_bool(val));
+#endif
         } else if (strcasecmp(key.c_str(), "GAMEPAD") == 0) {
 #ifndef __ANDROID__
             g_use_gamepad = parse_bool(val);
@@ -816,11 +824,13 @@ static void reOrderIndex()
                 g_inputini_file.c_str());
 }
 
+#ifndef __ANDROID__
 void absolute_only()
 {
     mm_absolute_only = 1;
     printline("Filtering absolute devices in ManyMouse [evdev].");
 }
+#endif
 
 static void SDL_gamepad_init()
 {
@@ -869,6 +879,7 @@ static void SDL_gamepad_init()
     CFG_Keys();
 }
 
+#ifndef __ANDROID__
 static void manymouse_init_mice(void)
 {
     LOGI << "Using ManyMouse for mice input.";
@@ -911,12 +922,15 @@ static void manymouse_init_mice(void)
             g_game->set_mice_detected(connectedGamepads());
     }
 }
+#endif
 
 static bool set_mouse_mode(int thisMode)
 {
     bool result = false;
 
+#ifndef __ANDROID__
     if (g_mouse_mode == MANY_MOUSE) ManyMouse_Quit();
+#endif
 
     memset(mouse_buttons_map, 0, sizeof(mouse_buttons_map));
 
@@ -930,6 +944,7 @@ static bool set_mouse_mode(int thisMode)
         mouse_buttons_map[5] = SWITCH_MOUSE_DISCONNECT;
         result = true;
     }
+#ifndef __ANDROID__
     else if (thisMode == MANY_MOUSE)
     {
         mouse_buttons_map[0] = mouse_remap[2];           // 0 (Left Button)
@@ -942,10 +957,12 @@ static bool set_mouse_mode(int thisMode)
         manymouse_init_mice();
         result = true;
     }
+#endif
 
     return result;
 }
 
+#ifndef __ANDROID__
 static void manymouse_update_mice()
 {
     static Mouse mice[MAX_MICE];
@@ -1038,6 +1055,7 @@ static void manymouse_update_mice()
         }
     }
 }
+#endif
 
 int SDL_input_init()
 // initializes the keyboard (and joystick if one is present)
@@ -1136,8 +1154,10 @@ int SDL_input_init()
 
     idle_timer = refresh_ms_time(); // added by JFA for -idleexit
 
+#ifndef __ANDROID__
     if (g_game->get_manymouse() && thisGame != GAME_THAYERS)
         g_mouse_mode = MANY_MOUSE;
+#endif
 
     if (thisGame == GAME_THAYERS) RELFORMAT = 0;
 
@@ -1510,12 +1530,13 @@ void process_event(SDL_Event *event)
 
     if (g_game->get_mouse_enabled())
     {
+#ifndef __ANDROID__
         if (g_mouse_mode == MANY_MOUSE)
         {
             manymouse_update_mice();
-
         }
         else
+#endif
         {
             switch (event->type)
             {

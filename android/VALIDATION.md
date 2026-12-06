@@ -268,17 +268,15 @@ Five representative launcher profiles verify default-Off settings, Center
 choices and persistence across Activity/process restarts.
 
 DLE 1.1's ROM was unavailable. These short checks do not establish complete-game
-play, every operator/skill combination, ARM-device runtime behavior or AAudio
-recovery. European Philips-player ROMs retain a nonfatal unrecognized `0C58`
+play, every operator/skill combination or ARM-device runtime behavior.
+European Philips-player ROMs retain a nonfatal unrecognized `0C58`
 startup command in their logs. Exact APK hashes, scope and results are in
 [the scoreboard report](moves/verification/scoreboards.json).
 
-The OpenSL ES default precedes SDL audio initialization and passes ARMv7/ARM64
-startup-hint compilation, signed APK assembly and package checks. Both APKs
-contain the new default, all 25 immutable policy arrays and 49 unchanged WAV
-assets. The SDL libraries are unchanged and still include both audio backends.
-No installed-APK run was performed for this selection change; the results above
-retain their recorded APK hashes and audio setup.
+The signed ARMv7 and ARM64 APKs pass package checks for OpenSL ES and the
+exclusion of AAudio, ManyMouse and the desktop no-video player modes.
+Launcher checks confirm VLDP launch arguments. Installed-device behavior for
+this build is unverified.
 
 The signed API-25 x86 APK verified the ROM picker with a valid archive, a
 loose ROM, a wrong checksum and a revision that needs shared chips. Reopening

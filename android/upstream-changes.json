@@ -178,6 +178,10 @@
       "upstream_sha256": "eae46aa20ebd40f3dcf46460b2e824381c319d2e71e7e47b5e27b5154df77fc2"
     },
     {
+      "path": "src/io/input.h",
+      "upstream_sha256": "52993c8ca0d0c05792915f32a684b06491edd5b69367d3d34c985012645149ce"
+    },
+    {
       "path": "src/io/mpo_fileio.h",
       "upstream_sha256": "d994c6214b1de16d88cc012b42a7336bdf9b2c74636b4e23a667aa0089ebe080"
     },
@@ -216,6 +220,14 @@
     {
       "path": "src/ldp-out/ldp-vldp.h",
       "upstream_sha256": "60f99a210c219b84402ee3044cd52fdfb2e20020ab649d872adbb3ef55ffe5cb"
+    },
+    {
+      "path": "src/ldp-out/ldp.cpp",
+      "upstream_sha256": "56ea94390eed14f94c27ecafe888fff19afd3fe3698813cb6f7e5a91a1df9aed"
+    },
+    {
+      "path": "src/ldp-out/ldp.h",
+      "upstream_sha256": "fe0af9901a7285b3315a937a6bdaf5ab7ccf6774ee0a14d432410ccd1de0daf3"
     },
     {
       "path": "src/manymouse/linux_evdev.c",
@@ -335,6 +347,7 @@
     "android/app/jni/mpeg2_replay.cpp",
     "android/app/jni/mpeg2_replay.h",
     "android/app/jni/rom_inventory.cpp",
+    "android/app/jni/sdl-opensles.cmake",
     "android/app/lint.xml",
     "android/app/proguard-rules.pro",
     "android/app/src/arcade/AndroidManifest.xml",

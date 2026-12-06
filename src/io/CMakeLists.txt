@@ -86,7 +86,10 @@ endif()
 set_source_files_properties( zippp.cpp PROPERTIES COMPILE_FLAGS -Wno-deprecated-declarations )
 
 add_library( io ${LIB_SOURCES} ${LIB_HEADERS} )
-target_link_libraries( io PRIVATE ldp-out game plog manymouse ${ZLIB_LIBRARIES} ${LIBZIP_LIBRARY} sdl3_deps )
+target_link_libraries( io PRIVATE ldp-out game plog ${ZLIB_LIBRARIES} ${LIBZIP_LIBRARY} sdl3_deps )
+if(NOT ANDROID)
+    target_link_libraries(io PRIVATE manymouse)
+endif()
 if(ANDROID)
     # Bionic exposes the POSIX name, not serialib's historical BSD alias.
     target_compile_definitions(io PRIVATE FNDELAY=O_NONBLOCK)

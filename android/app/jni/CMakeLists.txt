@@ -54,7 +54,8 @@ set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
 set(SDL_VULKAN OFF CACHE BOOL "Use GLES on Android" FORCE)
 set(SDL_RENDER_VULKAN OFF CACHE BOOL "" FORCE)
 set(SDL_CAMERA OFF CACHE BOOL "No camera capture" FORCE)
-add_subdirectory("${HYPSEUS_DEPS}/SDL" SDL EXCLUDE_FROM_ALL)
+include("${CMAKE_CURRENT_LIST_DIR}/sdl-opensles.cmake")
+add_sdl_opensles("${HYPSEUS_DEPS}/SDL")
 
 # Built-in JPEG/PNG and common bitmap loaders cover emulator artwork and Singe
 # sprites without adding the much larger AVIF/TIFF/WebP dependency trees.

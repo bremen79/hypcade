@@ -5,7 +5,7 @@ describes the current differences from upstream Hypseus Singe.
 
 ## TBD
 
-- Default to OpenSL ES audio on all Android devices for better compatibility.
+- Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
 - Expand Dragon’s Lair I/Space Ace move guidance, including Space Ace ’91, and add hints for all nine supported DL2 revisions.
 - Improve move strategies to account for later scenes, with timings read from the ROM.
 - Offer only Max score when Fewest moves saves at most one input.

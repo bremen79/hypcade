@@ -214,11 +214,12 @@ class game
 
     bool get_es_flag();
 
+#ifndef __ANDROID__
     bool get_manymouse();
+    virtual void set_manymouse(bool);
+#endif
 
     bool get_fastboot();
-
-    virtual void set_manymouse(bool);
 
     virtual Uint8 get_overlay_depth();
     virtual void set_overlay_upgrade(Uint8, bool);
@@ -310,7 +311,9 @@ class game
     int m_outline_border;
     int m_outline_border_color;
 
+#ifndef __ANDROID__
     bool m_manymouse;
+#endif
     void set_mice_detected(int);
 
     int m_stretch;

@@ -29,6 +29,11 @@ for apk,arcade,abi in [(a.arcade,True,'armeabi-v7a'),(a.mobile,False,'arm64-v8a'
         assert b'Hardware MPEG-2 decoding (automatic fallback)' not in dex, 'Decoder selection is automatic'
         native=b''.join(z.read(n) for n in z.namelist() if n.startswith('lib/') and n.endswith('.so'))
         assert all(image not in native for image in desktop_images), 'Desktop icon/splash must be excluded from Android'
+        engine = z.read(f'lib/{abi}/libmain.so')
+        for desktop_mode in (b'ManyMouse_Init\0', b'fast_noldp\0', b'noldp\0'):
+            assert desktop_mode not in engine, (apk, desktop_mode)
+        sdl = z.read(f'lib/{abi}/libSDL3.so')
+        assert b'libOpenSLES.so\0' in sdl and b'libaaudio.so\0' not in sdl, (apk, 'SDL audio backends')
         for text in [b'Hide touch',b'Show touch',b'On-screen controls']:
             assert (text in dex) != arcade, (apk,text)
         mapping = a.arcade_mapping if arcade else a.mobile_mapping

@@ -88,7 +88,9 @@ int hypseus_android_smoke_test();
 #include "video/led.h"
 #include "ldp-out/ldp.h"
 #include "io/error.h"
+#ifndef __ANDROID__
 #include "manymouse/manymouse.h"
+#endif
 #include "cpu/cpu-debug.h"
 #include "cpu/cpu.h"
 #include "game/game.h"
@@ -341,8 +343,8 @@ int main(int argc, char **argv)
 
     // if our g_game class was allocated
     if (g_game) {
-        if (g_game->get_manymouse()) ManyMouse_Quit();
 #ifndef __ANDROID__
+        if (g_game->get_manymouse()) ManyMouse_Quit();
         result_code = 0;
 #endif
         delete (g_game);

@@ -374,6 +374,7 @@ class ldp
     bool m_bVerbose; // Control message displays on hypseus.log -- rdg2010
 };
 
+#ifndef __ANDROID__
 // same as regular ldp class but has no seek or skip delay (testing skipping
 // games with skip delay is super annoying)
 class fast_noldp : public ldp
@@ -384,6 +385,7 @@ class fast_noldp : public ldp
     bool skip_forward(Uint32 frames_to_skip, Uint32 target_frame);
     bool skip_backward(Uint32 frames_to_skip, Uint32 target_frame);
 };
+#endif
 
 extern ldp *g_ldp; // our global ldp class.  Defined here so that every .cpp
                    // file doesn't have to define it.

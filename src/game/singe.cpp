@@ -261,7 +261,9 @@ void singe::start()
 
     m_vid_w = g_SingeIn.get_video_width();
     m_vid_h = g_SingeIn.get_video_height();
+#ifndef __ANDROID__
     if (g_game->get_manymouse()) singe_joymouse = false;
+#endif
 
     g_pSingeOut->sep_set_surface(m_video_overlay_width, m_video_overlay_height);
     g_pSingeOut->sep_set_static_pointers(&m_disc_fps, &m_uDiscFPKS);
@@ -540,7 +542,9 @@ bool singe::handle_cmdline_arg(const char *arg)
         if ((i > 0) && (i < 11))
         {
            g_game->set_outline_border(i<<2);
+#ifndef __ANDROID__
            g_game->set_manymouse(true);
+#endif
            bResult = true;
         }
         else
