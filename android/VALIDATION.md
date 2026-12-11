@@ -300,7 +300,7 @@ scenario.
 | Clock | `tests/test_android_clock.py`: background-aware timing and shutdown timing |
 | Scoreboards | `tests/test_dl2_scoreboard.py` and `tests/test_euro_scoreboard.py`: production RAM adapters, player visibility, score/lives formatting and lifecycle boundaries |
 | CRT and text | `tests/test_crt_shader.py --native`: production GLES2/software rendering, shared bitmap-font output, game-layer filtering, unfiltered overlays and fallback behavior |
-| Storage and media | Asset-path, WAV-packaging and video-index tests under `tests/`; generated fixtures check access and frame advancement |
+| Storage and media | Asset-path, WAV-packaging and video-index tests under `tests/`. Generated fixtures check frame advancement, MPEG start codes across read boundaries, index reuse and cancellation. |
 
 Calculated DL1/Space Ace text and optional audio use the same native ready
 event. The audio callback polls every 16 ms; actual output latency remains

@@ -69,6 +69,8 @@ bool g_bGotParseUpdate = false;
 // if true, a screenshot will be taken at the next available opportunity
 bool g_take_screenshot = false;
 
+static void draw_parse_progress(const char *title, const char *status);
+
 // what type of filter to use on our data (if any)
 unsigned int g_filter_type = FILTER_NONE;
 
@@ -144,12 +146,11 @@ bool ldp_vldp::init_player()
     if (read_frame_conversions()) {
         // just a sanity check to make sure their frame file is correct
         if (first_video_file_exists()) {
-            // if the last video file has not been parsed, assume none have been
-            // This is safe because if parsed, it will just skip them
 #ifdef __ANDROID__
-            // Open every clip before gameplay: the decoder validates/reuses its index.
+            // Check each clip's index before starting playback.
             need_to_parse = true;
 #else
+            // If the last video file has not been parsed, assume none have been.
             if (!last_video_file_parsed()) {
                 printnotice("Parsing video file(s). "
                             "This may take a while. ");
@@ -1116,18 +1117,51 @@ bool ldp_vldp::last_video_file_parsed()
     return result;
 }
 
-// opens (and closes) all video files, forcing any unparsed video files to get
-// parsed
 bool ldp_vldp::parse_all_video()
 {
+#ifdef __ANDROID__
+    const auto start = refresh_ms_time();
+    auto last_input = start;
+    auto last_draw = start;
+    unsigned created = 0;
+    unsigned reused = 0;
+    const auto home = g_homedir.get_homedir();
+    for (unsigned i = 0; i < m_file_index; ++i) {
+        SDL_check_input();
+        if (get_quitflag()) return false;
+        const auto &name = m_mpeginfo[i].name;
+        const auto index = android_prepare_video_index(m_mpeg_path + name, home, [&](uint64_t) {
+            if (elapsed_ms_time(last_input) >= 20) {
+                SDL_check_input();
+                last_input = refresh_ms_time();
+            }
+            if (get_quitflag()) return false;
+            if (elapsed_ms_time(last_draw) >= 200) {
+                char status[64];
+                snprintf(status, sizeof(status), "Clip %u of %u", i + 1, m_file_index);
+                video::vid_blank();
+                draw_parse_progress("Preparing video indexes", status);
+                last_draw = refresh_ms_time();
+            }
+            return true;
+        });
+        if (index == AndroidVideoIndex::Failed) {
+            if (!get_quitflag()) {
+                LOGE << "Unable to prepare video index: " << name;
+            }
+            return false;
+        }
+        if (index == AndroidVideoIndex::Created) ++created;
+        else ++reused;
+    }
+    LOGI << "Prepared video indexes: " << created << " created, " << reused
+         << " reused in " << elapsed_ms_time(start) << " ms";
+#else
+    // Open and close each video to generate missing indexes and preview frames.
     unsigned int i = 0;
 
     for (i = 0; i < m_file_index; i++) {
         if (get_quitflag()) return false;
-#ifdef __ANDROID__
-        // Valid tables need no video decoding or MediaCodec initialization.
-        if (android_video_index_ready(m_mpeg_path + m_mpeginfo[i].name, g_homedir.get_homedir())) continue;
-#endif
         // if the file can be opened...
         if (open_and_block(m_mpeginfo[i].name)) {
             g_vldp_info->search_and_block(0, 0); // search to frame 0 to render
@@ -1141,6 +1175,7 @@ bool ldp_vldp::parse_all_video()
             return false;
         }
     }
+#endif
     return !get_quitflag();
 }
 
@@ -1494,6 +1529,27 @@ double g_parse_start_percentage = 0.0; // the first percentage report we
                                        // received ...
 bool g_parsed = false; // whether we've received any data at all ...
 
+static void draw_parse_progress(const char *title, const char *status)
+{
+    SDL_Renderer *renderer = video::get_renderer();
+    TTF_TextEngine *engine = video::get_font_engine();
+    TTF_Font *font = video::get_font();
+    const int h = video::get_logical_height();
+    const int w = video::get_logical_width();
+    auto draw_centered_text = [&](const char *text, int y) {
+        TTF_Text *tt = TTF_CreateText(engine, font, text, 0);
+        if (!tt) return;
+        TTF_SetTextColor(tt, 255, 255, 255, 255);
+        int text_width = 0;
+        TTF_GetTextSize(tt, &text_width, nullptr);
+        TTF_DrawRendererText(tt, (w - text_width) / 2, y);
+        TTF_DestroyText(tt);
+    };
+    draw_centered_text(title, h / 2);
+    draw_centered_text(status, h * 55 / 100);
+    SDL_RenderPresent(renderer);
+}
+
 // this should be called from parent thread
 void update_parse_meter(const string &strFilename)
 {
@@ -1521,12 +1577,6 @@ void update_parse_meter(const string &strFilename)
         // always be >= elapsed_s, so no checking necessary here
         remaining_s = total_s - elapsed_s;
 
-        SDL_Renderer *renderer = video::get_renderer();
-        TTF_TextEngine *engine = video::get_font_engine();
-        TTF_Font *font = video::get_font();
-        int h = video::get_logical_height();
-        int w = video::get_logical_width();
-
         // if we have some progress to report ...
 	//
         if (remaining_s > 0)
@@ -1540,31 +1590,7 @@ void update_parse_meter(const string &strFilename)
                      "Video parsing is %02.f percent complete, %02.f seconds remaining.",
                      percent_complete, remaining_s);
 
-            auto draw_centered_text = [&](const char *text, int y)
-            {
-                SDL_Color color = {255, 255, 255, 255};
-
-                TTF_Text *tt = TTF_CreateText(engine, font, text, strlen(text));
-                if (!tt) return;
-
-                TTF_SetTextColor(tt, color.r, color.g, color.b, color.a);
-
-                int text_w = 0, text_h = 0;
-                TTF_GetTextSize(tt, &text_w, &text_h);
-
-                SDL_FRect dst;
-                dst.x = (w - text_w) * 0.5f;
-                dst.y = (float)y;
-
-                TTF_DrawRendererText(tt, (int)dst.x, (int)dst.y);
-
-                TTF_DestroyText(tt);
-            };
-
-            draw_centered_text(f, (h * 50) / 100);
-            draw_centered_text(s, (h * 55) / 100);
-
-            SDL_RenderPresent(renderer);
+            draw_parse_progress(f, s);
         }
     }
 }

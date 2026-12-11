@@ -256,7 +256,8 @@ allow native access to ROM archives and scripts. Cloud document-provider URIs
 are not filesystem paths and cannot be selected with this browser.
 
 The game directory only needs read access. Video indexes (`.dat`) are checked
-for every clip before gameplay. Missing or invalid indexes are generated beside
+for every clip before gameplay. Hypcade scans MPEG headers without decoding
+preview frames. Missing or invalid indexes are generated beside
 writable videos; otherwise they go into internal storage. Valid indexes are
 reused. The internal index cache is trimmed to 8 MiB before a launch, but a
 running session can temporarily need more.

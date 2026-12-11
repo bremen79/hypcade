@@ -290,6 +290,14 @@
       "upstream_sha256": "ea87d674d109561e537f41ba33b8f107eb463812882c61779c3ace20028a650a"
     },
     {
+      "path": "src/vldp/mpegscan.cpp",
+      "upstream_sha256": "c450726802d3466a3677dc974a21e7e6ac7684ddaba68ee085b2dc102fe0c413"
+    },
+    {
+      "path": "src/vldp/mpegscan.h",
+      "upstream_sha256": "56b7ac9d36138fe94d6fad6b79e5e48867470ac06843730e5f784292f0f7ddca"
+    },
+    {
       "path": "src/vldp/vldp_internal.cpp",
       "upstream_sha256": "43decbc9fa8b224fc5474c0e872470bb3c9305928d55b61fb252184ebb142c58"
     },

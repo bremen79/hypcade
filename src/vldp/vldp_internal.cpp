@@ -615,11 +615,9 @@ void idle_handler_open()
     // and also get framerate
     if (bSuccess) {
         Uint8 small_buf[8];
-        io_read(small_buf, sizeof(small_buf)); // 1st 8 bytes reveal much
-
-        // if we find the proper mpeg2 video header at the beginning of the file
-        if (((small_buf[0] << 24) | (small_buf[1] << 16) | (small_buf[2] << 8) |
-            small_buf[3]) == 0x000001B3)
+        // The first eight bytes contain the sequence header and video properties.
+        if (io_read(small_buf, sizeof(small_buf)) == sizeof(small_buf) &&
+            mpegscan::has_sequence_header(small_buf))
         {
             g_out_info.w = (small_buf[4] << 4) | (small_buf[5] >> 4);   // get mpeg width
             g_out_info.h = ((small_buf[5] & 0x0F) << 8) | small_buf[6]; // get mpeg height
@@ -1154,36 +1152,18 @@ void idle_handler_search(int skip)
 // taken place earlier
 VLDP_BOOL ivldp_get_mpeg_frame_offsets(char *mpeg_name)
 {
-    char datafilename[4096]       = {0};
-#ifndef __ANDROID__
-    VLDP_BOOL mpeg_datafile_good = VLDP_FALSE;
-#endif
-    FILE *data_file              = NULL;
-    VLDP_BOOL result             = VLDP_TRUE;
-    uint64_t mpeg_size           = 0;
-    struct dat_header header;
+    FILE *data_file = NULL;
+    VLDP_BOOL result = VLDP_TRUE;
+    dat_header header;
+    const uint64_t mpeg_size = io_length();
 
-    // GET LENGTH OF ACTUAL FILE
-    mpeg_size = io_length();
-
-    // change extension of file to be dat instead of (presumably) m2v
-    SAFE_STRCPY(datafilename, mpeg_name, sizeof(datafilename));
-    if (strlen(mpeg_name) < 3 || strlen(mpeg_name) >= sizeof(datafilename)) return VLDP_FALSE;
-    strcpy(&datafilename[strlen(mpeg_name) - 3], "dat");
 #ifdef __ANDROID__
-    const std::string cache_name = android_index_cache(mpeg_name, mpeg_size, g_homedir.get_homedir());
-    const std::string source_name = datafilename;
-    auto valid = [&](const std::string &name) { return android_index_file_valid(name, mpeg_size); };
-    std::string selected;
-    if (valid(source_name)) selected = source_name;
-    else if (valid(cache_name)) selected = cache_name;
-    else {
-        auto generate = [&](char *temporary) {
-            return io_seek(0) && ivldp_parse_mpeg_frame_offsets(temporary, mpeg_size) && valid(temporary);
-        };
-        if (source_name != mpeg_name && android_index_publish(source_name, generate)) selected = source_name;
-        else if (android_index_publish(cache_name, generate)) selected = cache_name;
-    }
+    struct stat info{};
+    stat(mpeg_name, &info);
+    const auto selected = android_get_or_create_index(mpeg_name, mpeg_size, info.st_mtime,
+        g_homedir.get_homedir(), [&](const char *path) {
+            return io_seek(0) && ivldp_parse_mpeg_frame_offsets(path, mpeg_size);
+        });
     if (selected.empty()) {
         LOGE << "Unable to prepare video index: " << mpeg_name;
         return VLDP_FALSE;
@@ -1195,6 +1175,13 @@ VLDP_BOOL ivldp_get_mpeg_frame_offsets(char *mpeg_name)
     }
     g_out_info.uses_fields = header.uses_fields;
 #else
+    char datafilename[4096];
+    VLDP_BOOL mpeg_datafile_good = VLDP_FALSE;
+    const size_t name_length = strlen(mpeg_name);
+    if (name_length < 3 || name_length >= sizeof(datafilename)) return VLDP_FALSE;
+    memcpy(datafilename, mpeg_name, name_length - 3);
+    strcpy(datafilename + name_length - 3, "dat");
+
     // loop until we get a good datafile or until we get an error
     while (!mpeg_datafile_good && result) {
         data_file = fopen(datafilename, "rb"); // check to see if datafile
@@ -1288,94 +1275,22 @@ VLDP_BOOL ivldp_get_mpeg_frame_offsets(char *mpeg_name)
     return result;
 }
 
-VLDP_BOOL ivldp_parse_mpeg_frame_offsets(char *datafilename, uint64_t mpeg_size)
+VLDP_BOOL ivldp_parse_mpeg_frame_offsets(const char *datafilename, uint64_t mpeg_size)
 {
-    VLDP_BOOL result = VLDP_TRUE;
-    FILE *data_file  = fopen(datafilename, "wb"); // create file
-    struct dat_header header = {}; // header to put inside .DAT file
-
-    // if we could create the file successfully, then we need to populate it
-    if (data_file) {
-        uint64_t pos     = 0; // position in the file
-        int count        = 0;
-        int parse_result = 0;
-
-        header.version     = DAT_VERSION;
-        header.finished    = 0;
-        header.uses_fields = 0;
-        header.length = mpeg_size;
-        fwrite(&header, sizeof(header), 1, data_file);
-        // first thing that goes in the file is the .DAT header
-        // That way we can re-use the file another time with confidence that
-        // it's the right one
-
-        mpegscan::init();
-
-        g_in_info->report_parse_progress(-1); // notify other thread that we're
-                                              // starting
-
-        // keep reading the file while there is a file left to be read
-        do {
-#define PARSE_CHUNK 200000
-
-            parse_result = mpegscan::parse(data_file, PARSE_CHUNK);
-            pos += PARSE_CHUNK;
-
-            // we want to give the user updates but don't want to flood them
-            if (count > 10) {
-                count = 0;
-
-                // report progress to parent thread
-                g_in_info->report_parse_progress((double)pos / mpeg_size);
-            }
-            count++;
-
-        } while (parse_result == mpegscan::IN_PROGRESS);
-
-        g_in_info->report_parse_progress(1); // notify other thread that we're
-                                             // done
-
-        // if parse finished, then we have to update the header
-        if (parse_result != mpegscan::ERROR) {
-            header.finished    = 1;
-            header.uses_fields = 0;
-            if (parse_result == mpegscan::FINISHED_FIELDS) {
-                header.uses_fields = 1;
-            }
-            fseek(data_file, 0L, SEEK_SET);
-            fwrite(&header, sizeof(header), 1, data_file); // save changes
+    uint64_t last_update = 0;
+    const bool ok = mpegscan::write_index(datafilename, mpeg_size, io_read, [&](uint64_t pos) {
+        if (pos == 0) g_in_info->report_parse_progress(-1);
+        else if (pos - last_update >= 2200000 && pos < mpeg_size) {
+            g_in_info->report_parse_progress(static_cast<double>(pos) / mpeg_size);
+            last_update = pos;
         }
-
-        // we have to close data file because it's write-only
-        // and it needs to be re-opened read-only
-        const bool write_failed = ferror(data_file) != 0;
-        if (fclose(data_file) != 0 || write_failed) result = VLDP_FALSE;
-        data_file = NULL;
-
-        // if the mpeg did not finish parsing gracefully, we've got problems
-        /* NOTE: I separated this from the other if above to guarantee that the
-         * file gets closed
-         */
-        if (parse_result == mpegscan::ERROR) {
-            LOGE << "There was an error parsing the MPEG file.";
-            LOGE << "Either there is a bug in the parser or the MPEG "
-                            "file is corrupt.";
-            LOGE << "OR the user aborted the decoding process :)";
-            result = VLDP_FALSE;
-            remove(datafilename);
-        }
-    } // end if we could create the file successfully
-
-    // we couldn't create data file which means no write permission probably
-    // this is probably a good time to shut VLDP down =]
-    else {
-        LOGE << fmt("Could not create file %s", datafilename);
-        LOGE << "This probably means you don't have permission to "
-                        "create the file";
-        result = VLDP_FALSE;
+        return true;
+    });
+    g_in_info->report_parse_progress(1);
+    if (!ok) {
+        LOGE << "Unable to write MPEG frame offsets: " << datafilename;
     }
-
-    return result;
+    return ok ? VLDP_TRUE : VLDP_FALSE;
 }
 
 VLDP_BOOL io_open(const char *cpszFilename)

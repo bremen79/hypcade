@@ -20,10 +20,21 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#ifndef VLDP_MPEGSCAN_H
+#define VLDP_MPEGSCAN_H
+#include <cstdint>
+#include <functional>
+
 namespace mpegscan
 {
-enum { ERROR, IN_PROGRESS, FINISHED_FRAMES, FINISHED_FIELDS };
-
-void init();
-int parse(FILE *datafile, unsigned int length);
+inline bool has_sequence_header(const unsigned char *bytes)
+{
+    return bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 1 && bytes[3] == 0xb3;
 }
+
+using Read = std::function<unsigned int(void *, unsigned int)>;
+// Called with bytes read so far. Returning false cancels the scan.
+using Progress = std::function<bool(uint64_t)>;
+bool write_index(const char *path, uint64_t size, const Read &read, const Progress &progress);
+}
+#endif
