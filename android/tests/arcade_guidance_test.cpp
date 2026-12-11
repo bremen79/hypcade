@@ -96,17 +96,17 @@ int main(int argc, char **argv) {
         std::vector<uint8_t> original(0x100000,0);
         FILE *file=std::fopen(argv[1],"rb");assert(file);
         assert(std::fread(original.data()+0xf0000,1,65536,file)==65536);std::fclose(file);
-        struct Layout {int version;unsigned player,indices,table,frame,opens,closes,count,gate;const char *game;};
+        struct Layout {int version;unsigned player,indices,table,frame,opens,closes,count,gate;const char *game;unsigned items;};
         const Layout layouts[]={
-            {1,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,1192,0,"lair2_211"},
-            {2,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,1194,0,"lair2_300"},
-            {3,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_314"},
-            {0,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_315"},
-            {7,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,1200,0,"lair2_316_euro"},
-            {5,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,1200,0,"lair2_318"},
-            {6,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,1200,0x27f9,"lair2"},
-            {8,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,1200,0x24f1,"lair2_319_euro"},
-            {9,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,1200,0x27ab,"lair2_319_span"}};
+            {1,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,1192,0,"lair2_211",0},
+            {2,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,1194,0,"lair2_300",0},
+            {3,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_314",0},
+            {0,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,1200,0,"lair2_315",0},
+            {7,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,1200,0,"lair2_316_euro",0},
+            {5,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,1200,0,"lair2_318",0},
+            {6,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,1200,0x27f9,"lair2",0xa27a},
+            {8,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,1200,0x24f1,"lair2_319_euro",0x9f68},
+            {9,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,1200,0x27ab,"lair2_319_span",0xa222}};
         const Layout *layout=nullptr;
         for (const auto &candidate:layouts) if (candidate.version==version) layout=&candidate;
         assert(layout);
@@ -170,6 +170,30 @@ int main(int argc, char **argv) {
             word(layout->closes,closes+3);assert(arcade_decode_dl2(live.data(),live.size(),version).ready);
         }
         assert(checked>250);
+        if (layout->items) {
+            // All three native-hint ROMs offer UP treasure during ordinary
+            // RIGHT record 18. Collection switches only that player's hint.
+            for (unsigned player : {0U,1U}) {
+                word(layout->player,player);word(layout->indices+2*player,18);
+                word(layout->frame,2846);word(layout->opens,2846);word(layout->closes,2868);
+                word(layout->player-12,20);
+                word(layout->items,0x0202);
+                word(layout->items+2,0);word(layout->items+4,0);
+                auto before=live;
+                assert(arcade_decode_dl2(live.data(),live.size(),version).controls==1);
+                assert(live==before);
+                word(layout->items+2+2*(1-player),65535);
+                assert(arcade_decode_dl2(live.data(),live.size(),version).controls==1);
+                word(layout->items+2+2*player,65535);
+                assert(arcade_decode_dl2(live.data(),live.size(),version).controls==8);
+                word(layout->items+2+2*player,0);
+                word(layout->player-12,layout->count);
+                assert(arcade_decode_dl2(live.data(),live.size(),version).controls==8);
+                word(layout->player-12,20);word(layout->frame,2868);
+                assert(!arcade_decode_dl2(live.data(),live.size(),version).ready);
+            }
+            word(layout->player,0);
+        }
         word(layout->indices,layout->count);assert(!arcade_decode_dl2(live.data(),live.size(),version).controls);
         assert(arcade_has_move_overlay(layout->game)==!layout->gate);
         assert(!arcade_has_calculated_moves(layout->game));

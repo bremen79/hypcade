@@ -2,7 +2,7 @@
   <img src="android/artwork/hypcade-icon.png" alt="Hypcade arcade cabinet and laserdisc logo" width="240">
 </p>
 
-# Hypcade v0.2.1 by Francesco Orabona
+# Hypcade v0.3 by Francesco Orabona
 
 **An Android arcade adaptation of [Hypseus Singe](https://github.com/DirtBagXon/hypseus-singe), the laserdisc game emulator**
 
@@ -14,7 +14,7 @@ another selected folder. Android 7.1 (API 25), including 7.1.2, or newer is requ
 
 The primary build ("arcade") is for Arcade1Up Android arcades: physical controls, fixed landscape,
 native-panel output (1280×960 on the Yoga Flame) with aspect-ratio preservation, and no on-screen control overlay.
-The "mobile" build is a secondary convenience for phones and testing, with touch controls and mobile orientation behavior retained.
+The "mobile" build is for phones, with touch controls and mobile orientation behavior retained.
 
 Features of Hypcade:
 - Automatic scan of game folder.
@@ -36,7 +36,7 @@ and ROM-derived move metadata, with their existing notices.
 3. Use **Configure controller** and save the mapping. Directory and controller setup are required before the game list and options appear. The mapping applies to every game.
 4. Choose a scanned game and press **Start game**. Use **Directory & controller** to change shared setup later; resetting the controller requires configuring it again.
 
-A secondary mobile APK is available for ARM64 phones. On mobile, controller configuration is optional:
+A mobile APK is available for ARM64 phones. On mobile, controller configuration is optional:
 choose the game folder and play using the on-screen controls, enabled by default.
 If you turn those controls off, configure a controller before starting a game. Both builds use the same Android application ID and signing identity and replace one another when installed; they are not
 separate applications.
@@ -143,15 +143,19 @@ The following game options are available:
 | Show score and lives | Enables the optional scoreboard in supported games. |
 
 
-**Show moves** offers **Off**, **Max score** and **Fewest moves** for supported
-ROM revisions. Max score selects the higher-scoring ROM route; Fewest moves
-selects the route with fewer joystick/button actions. Watch Mode
-uses the selected policy. With Show moves set to Off, Watch Mode uses Max score
-while keeping the move display hidden. Dragon’s Lair II uses its native ROM
-moves for either policy; Singe games keep their own script menus.
+**Show moves** offers **Off / On** when one strategy is available, or
+**Off / Max score / Fewest moves** when both are available. On uses Max score.
+Watch Mode follows the selected strategy; with moves Off, it uses Max score
+and hides the hints. Dragon’s Lair II uses ROM hints. Singe keeps its script menus.
 
-The DLE21 and Space Ace A3 move sets are derived from their ROM scene/step
-tables.
+Move guidance supports:
+
+- **Dragon’s Lair** — US A–F/F2, serial no. 1, early revision, European, European D2, Italian and Enhanced 2.1.
+- **Space Ace** — A, A2, A3, European, Enhanced and ’91 US/European.
+- **Dragon’s Lair II** — US 2.11, 3.00, 3.14, 3.15, 3.18, 3.19; European 3.16/3.19; Spanish 3.19.
+
+See [move support and maximum scores](android/moves/SUPPORT.md) for ROM IDs,
+available strategies and scores.
 
 Press **Watch Mode** beside **Start game** to play automatically. It waits for
 the game to accept credits and Player 1 Start, then follows the selected moves.
@@ -182,13 +186,6 @@ The CRT effect runs in the existing GPU draw, after video sampling, with one
 dark row every two display pixels. Moves and game overlays remain sharp.
 Unsupported renderers show plain video.
 
-## Status and testing
-
-This was tested on an **Arcade1Up Yoga Flame** cabinet.
-
-[VALIDATION.md](android/VALIDATION.md) explains the test setup, evidence, media
-used and remaining gaps. These emulator results are separate from the earlier
-cabinet test; the current changes have not been retested on physical ARM hardware.
 
 ## Upstream and attribution
 
@@ -229,8 +226,7 @@ no Hypdroid code was imported for this work.
 
 Hypcade-specific development used **OpenAI GPT-6 family and Codex** extensively
 for implementation, refactoring, debugging, test creation and execution, build
-work, and documentation. Project requirements and feedback, including the
-cabinet testing, came from Francesco Orabona.
+work, and documentation. Project requirements and feedback came from Francesco Orabona.
 
 ## License and corresponding source
 

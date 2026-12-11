@@ -128,7 +128,7 @@ static unsigned input_phase,initial_lives,losses,moves_count;
 static bool started,finished,failed;
 static unsigned final_record,final_frame;
 static unsigned omit_move,omitted;
-static unsigned text_prompts,text_before_open,text_after_close;
+static unsigned text_prompts,text_before_open,text_after_close,prompt_mismatches,treasure_prompts;
 static char previous_text[128]={0};
 static void observe_text() {
  const bool overlay=arcade_has_move_overlay(board.m_shortgamename);
@@ -143,6 +143,21 @@ static void observe_text() {
  ++text_prompts;
  text_before_open+=word(frame_at)<word(opens_at);
  text_after_close+=word(frame_at)>=word(closes_at);
+ if(g_dl2_ver==6 || g_dl2_ver==8 || g_dl2_ver==9) {
+  std::string hint(text);while(!hint.empty() && hint.back()==' ')hint.pop_back();
+  hint.erase(0,hint.find_first_not_of(' '));
+  const char *names[]={"UP","DOWN","LEFT","RIGHT","SWORD"};
+  const char *spanish[]={"ARRIBA","ABAJO","IZQUIERDA","DERECHA","ESPADA"};
+  unsigned expected=0;for(unsigned i=0;i<5;i++)if(hint==(g_dl2_ver==9?spanish[i]:names[i]))expected=1U<<i;
+  auto decoded=arcade_decode_dl2(ram,sizeof ram,g_dl2_ver);
+  if(!expected || decoded.controls!=expected)++prompt_mismatches;
+  unsigned record=word(records_at+2*(word(scene_at)&63));
+  if(expected && record<1200) {
+   unsigned ordinary=ram[0x10000+table_at+14*record+1];
+   unsigned normal=ordinary==1?1:ordinary==3?8:ordinary==5?2:ordinary==7?4:ordinary==10?16:0;
+   if(expected!=normal)++treasure_prompts;
+  }
+ }
 }
 static unsigned score() {return word(scene_at+6)/10;}
 
@@ -256,7 +271,7 @@ extern "C" JNIEXPORT jint JNICALL Java_org_hypseus_android_NativeRomMachine_stat
  return finished?1:failed?-1:quit?-2:0;
 }
 extern "C" JNIEXPORT jstring JNICALL Java_org_hypseus_android_NativeRomMachine_summary(JNIEnv *env,jclass) {
- char text[640];snprintf(text,sizeof text,"{\"complete\":%s,\"no_life_loss\":%s,\"moves\":%u,\"score\":%u,\"lives\":%u,\"milliseconds\":%llu,\"frame\":%u,\"actual_frame\":%d,\"record\":%u,\"opens\":%u,\"closes\":%u,\"pc\":%u,\"losses\":%u,\"omitted\":%u,\"text_prompts\":%u,\"text_before_open\":%u,\"text_after_close\":%u}",
-  finished?"true":"false",losses?"false":"true",moves_count,score(),word(scene_at+2),(unsigned long long)elapsed_ms,word(frame_at),player.frame,word(records_at+2*(word(scene_at)&63)),word(opens_at),word(closes_at),i86_get_pc(),losses,omitted,text_prompts,text_before_open,text_after_close);
+ char text[640];snprintf(text,sizeof text,"{\"complete\":%s,\"no_life_loss\":%s,\"moves\":%u,\"score\":%u,\"lives\":%u,\"milliseconds\":%llu,\"frame\":%u,\"actual_frame\":%d,\"record\":%u,\"opens\":%u,\"closes\":%u,\"pc\":%u,\"losses\":%u,\"omitted\":%u,\"text_prompts\":%u,\"text_before_open\":%u,\"text_after_close\":%u,\"prompt_mismatches\":%u,\"treasure_prompts\":%u}",
+  finished?"true":"false",losses?"false":"true",moves_count,score(),word(scene_at+2),(unsigned long long)elapsed_ms,word(frame_at),player.frame,word(records_at+2*(word(scene_at)&63)),word(opens_at),word(closes_at),i86_get_pc(),losses,omitted,text_prompts,text_before_open,text_after_close,prompt_mismatches,treasure_prompts);
  return env->NewStringUTF(text);
 }

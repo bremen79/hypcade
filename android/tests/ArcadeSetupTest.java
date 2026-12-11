@@ -22,7 +22,7 @@ public final class ArcadeSetupTest {
             for (String version : new String[]{"6", "8", "9"}) {
                 GuidanceSupport support=GuidanceSupport.forArguments(new String[]{game,"-version",version});
                 check(support.visual && !support.cue, "All native DL2 3.19 prompts");
-                check(support.watch == !version.equals("9"), "Watch requires verified completion");
+                check(support.watch, "Watch follows all native DL2 3.19 hint revisions");
                 check(MoveMode.labels(game).length==2, "Native prompts use Off/On");
             }
             check(GuidanceSupport.forArguments(new String[]{game}).visual,"Native DL2 alias default");

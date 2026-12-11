@@ -8,19 +8,11 @@ describes the current differences from upstream Hypseus Singe.
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
 - Bundle one copy of each identical WAV.
 - Speed up the first launch of games with many video clips.
-- Expand Dragon’s Lair I/Space Ace move guidance, including Space Ace ’91, and add hints for all nine supported DL2 revisions.
-- Improve move strategies to account for later scenes, with timings read from the ROM.
-- Offer only Max score when Fewest moves saves at most one input.
-- Fix Watch Mode startup and play for European and Italian Dragon’s Lair.
-- Show clearer ROM names in alphabetical game groups, use the selected revision for game options, and keep saved profiles separate by game folder.
-- Mark the active ROM and retain its settings when reselected.
-- Reject repeated ROM version options in game command files.
-- Show installed ROMs that pass the emulator’s file checks in the ROM picker.
-- Remove the legacy `-serialhack` option for Dragon’s Lair II.
-- Add optional score/lives layouts and a separate Space Ace skill panel, all off by default.
+- Expand all the move strategies.
+- Fix Watch Mode.
+- Minor changes to UI.
+- Add optional score/lives layouts and a separate Space Ace skill panel.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
-- Make GitHub builds more reliable and update the move-policy documentation.
-- Simplify the About text and mobile version subtitle.
 
 ## v0.2.1
 

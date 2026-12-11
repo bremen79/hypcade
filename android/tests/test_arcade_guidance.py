@@ -15,7 +15,7 @@ def audit_dl2_instructions(rom, version, source):
     """Check live layout metadata against operands in the original move loader."""
     profiles=re.findall(r'\{"(lair2[^"]*)",(\d+),(0x[0-9a-f]+)U,([^}]+)\}',source)
     row=next(row for row in profiles if int(row[1])==version)
-    player,indices,table,frame,opens,closes,gate,count=[int(x,0) for x in row[3].split(',')]
+    player,indices,table,frame,opens,closes,gate,count,items=[int(x,0) for x in row[3].split(',')]
     # Each ROM copies its original participant count and reads credits here;
     # these operands independently establish the shared score-adapter offsets.
     word=lambda n:n.to_bytes(2,'little')
@@ -41,9 +41,19 @@ def audit_dl2_instructions(rom, version, source):
     counts=[(m.start(),int.from_bytes(m.group(1),'little')) for m in re.finditer(rb'\x3b\x3e(..)\x73',rom,re.S)
             if int.from_bytes(rom[int.from_bytes(m.group(1),'little'):int.from_bytes(m.group(1),'little')+2],'little')==count]
     assert len(counts)>=1, 'Original record-count guards must match the inventory'
+    if items:
+        # Native hint selection reads the pending treasure, while the item
+        # lookup has separate per-player collected words in ten-byte entries.
+        assert b'\x83\x7e\x04\x00\x75' in rom
+        assert b'\x8b\x1e'+word(player-12) in rom
+        assert b'\x80\xbf'+word(table)+b'\x04' in rom
+        assert b'\xbe'+word(items) in rom or b'\xbf'+word(items) in rom
+        assert b'\x8b\x85'+word(items+2) in rom
+        assert b'\x81\xfe'+word(items+320) in rom or b'\x81\xff'+word(items+320) in rom
     return dict(loader_pcs=[m.start() for m in matches],record_count=count,
                 count_guard_pc=counts[0][0],frame=frame,opens=opens,closes=closes,
-                original_loader_operands_verified=True,score_participant_and_credit_operands_verified=True)
+                original_loader_operands_verified=True,score_participant_and_credit_operands_verified=True,
+                native_treasure_selection_verified=bool(items))
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dl2-roms',type=Path,help='Optional private ZIP directory: verify all nine supported DL2 ROMs')
@@ -110,7 +120,7 @@ with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
             sources=['android/tests/arcade_guidance_test.cpp','android/tests/test_arcade_guidance.py',
                      'android/app/jni/arcade_guidance.cpp','android/app/jni/arcade_guidance.h',
                      'android/app/jni/android_philips_text.h','src/scoreboard/scoreboard_state.h']
-            report=dict(scope='Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches, score/life adapters and Philips text parsing; no Android runtime execution',
+            report=dict(scope='Host ROM identities, complete move-record inventories, live windows, native treasure selection and per-player collection, read-only older-ROM guidance, four-byte 3.19 prompt patches, score/life adapters and Philips text parsing; no Android runtime execution',
                         all_passed=True,cases=[found[k] for k in sorted(found)],sa_scoreboards=sa_results,
                         sources={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in sources})
             args.report.parent.mkdir(parents=True,exist_ok=True)

@@ -187,7 +187,7 @@ need no offline policy tables and their ROM bytes are left unchanged.
 | US 3.18 | `lair2_318` | 5 | ROM-derived labels | Disabled |
 | US 3.19 | `lair2` | 6 (default) | Native Sony prompts | Enabled |
 | European 3.19 | `lair2_319_euro` | 8 | Native Philips prompts | Enabled |
-| Spanish 3.19 | `lair2_319_span` | 9 | Native Sony prompts | Disabled |
+| Spanish 3.19 | `lair2_319_span` | 9 | Native Sony prompts | Enabled |
 
 The base `lair2` game also accepts any listed `-version`. Version 4 is an
 unimplemented upstream selection. The unsupported 2.00 prototype, European
@@ -227,7 +227,7 @@ including changes to those windows during play.
 DL2 Watch Mode supports US and European 3.19, including special and exit move
 records. The European controller waits for the ROM to finish sending its native
 prompt before pressing, because Philips text transmission blocks input polling.
-Spanish 3.19 and the six older revisions support Show moves with Watch disabled.
+The six older revisions support Show moves with Watch disabled.
 They have no verified complete-game Watch run. Native text timing
 and ROM acceptance windows are preserved. See [validation](VALIDATION.md).
 

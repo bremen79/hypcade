@@ -205,8 +205,8 @@ Each revision is CRC-checked before patching its four prompt-branch bytes.
 European 3.19 Philips `D/W` move text is forwarded to the shared native font;
 its clear commands clear the prompt. Other games retain their existing Philips
 text behavior. The launcher exposes the two regional ROM aliases. Show moves
-and Watch availability are separate: Spanish native prompts are enabled, while
-Spanish Watch is disabled. The [Android guide](README.md#video-sound-and-moves)
+and Watch availability are separate: all three 3.19 revisions support Watch.
+The [Android guide](README.md#video-sound-and-moves)
 lists the supported selections.
 The six older upstream-supported DL2 ROMs have CRC-pinned read-only layouts.
 Their move labels are decoded from current player records and RAM input
@@ -216,6 +216,9 @@ Show moves and Watch retain independent capability gates.
 The DL2 decoder uses the ROM's earliest accepted phase and exclusive closing
 frame, including its special and exit input records. It does not wait for the
 later cue threshold, which can leave too little time for Android input delivery.
+For the three native-hint revisions, it follows the ROM's pending treasure
+record until the current player's collection flag is set, then resumes the
+ordinary move. The decoder reads the existing ROM tables and live item state.
 European Watch waits until native prompt transmission completes so a short
 press cannot expire while the ROM is blocked sending Philips text.
 

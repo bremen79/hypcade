@@ -193,7 +193,7 @@ def main():
         final=events[-1] if events else {}
         verified=(result.returncode==0 and final.get('complete') is True and final.get('no_life_loss') is True) if not omit else (result.returncode==1 and final.get('complete') is False and final.get('losses',0)>0 and final.get('omitted')==1)
         if a.check_prompts and not omit:
-            verified=verified and final.get('text_prompts')==final.get('moves') and final.get('text_before_open')==0 and final.get('text_after_close')==0
+            verified=verified and final.get('text_prompts')==final.get('moves') and final.get('text_before_open')==0 and final.get('text_after_close')==0 and final.get('prompt_mismatches')==0
         row=dict(level=level,seek_ms=seek,input_phase=phase,returncode=result.returncode,verified=verified,
                  result=final,wall_seconds=round(time.monotonic()-began,3))
         report['results'].append(row);report['completed']=len(report['results'])

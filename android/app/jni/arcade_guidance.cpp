@@ -62,17 +62,18 @@ struct Dl2PromptProfile {
     int version;
     uint32_t crc;
     unsigned player, records, table, frame, opens, closes, gate, count;
+    unsigned items;
 };
 static const Dl2PromptProfile dl2_prompts[] = {
-    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192},
-    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194},
-    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200},
-    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200},
-    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200},
-    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200},
-    {"lair2",6,0xe9453a1bU,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,0x27f9,1200},
-    {"lair2_319_euro",8,0xcc23ad9fU,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,0x24f1,1200},
-    {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200},
+    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192,0},
+    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194,0},
+    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200,0},
+    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200,0},
+    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200,0},
+    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200,0},
+    {"lair2",6,0xe9453a1bU,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,0x27f9,1200,0xa27a},
+    {"lair2_319_euro",8,0xcc23ad9fU,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,0x24f1,1200,0x9f68},
+    {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200,0xa222},
 };
 static const Dl2PromptProfile *verified_dl2 = nullptr;
 static const uint8_t *dl2_memory = nullptr;
@@ -110,7 +111,26 @@ ArcadeMove arcade_decode_dl2(const uint8_t *memory, size_t size, int version) {
     // handler (ROM 1c20). Bit 2 marks a special/exit move, not a death clip.
     if ((rec[0] != 0 && rec[0] != 1 && rec[0] != 4 && rec[0] != 5) ||
         frame < unsigned(rec[2] | (rec[3] << 8))) return result;
-    switch (rec[1]) {
+    unsigned direction = rec[1];
+    if (profile->items) {
+        // Native hint selection (US 3.19: 25d4) prefers the current treasure
+        // record until this player has collected its scene's item (209c).
+        const unsigned treasure = word(profile->player-12);
+        if (treasure < profile->count) {
+            const auto *item = memory + 0x10000 + profile->table + 14*treasure;
+            unsigned scene = rec[12];
+            if (scene >= 5 && scene <= 15 && (scene & 1)) --scene;
+            unsigned collected = 0;
+            for (unsigned at = profile->items; at < profile->items+320; at += 10) {
+                if (memory[0x10000+at] == scene && memory[0x10001+at] == rec[13]) {
+                    collected = word(at+2+2*player);
+                    break;
+                }
+            }
+            if (item[0] == 4 && !collected) direction = item[1];
+        }
+    }
+    switch (direction) {
         case 1: result.controls = 1; break;
         case 3: result.controls = 8; break;
         case 5: result.controls = 2; break;

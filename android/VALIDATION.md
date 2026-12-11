@@ -103,25 +103,24 @@ Launcher tests cover all nine aliases and revision selections, Off/On labels,
 unsupported revisions and separate Show moves/Watch availability.
 
 The production Java controller, original i86 CPU, driver and Sony/Philips player
-protocol completed one death-free game at each operator difficulty 0–4 for
-[US 3.19](moves/verification/dl2/native-us-host.json) and
-[European 3.19](moves/verification/dl2/native-euro-host.json). Each game used
-302 inputs and generated 302 native prompts, all within their accepted windows.
-These runs use a 17 ms seek delay and input phase 8; they are not a full latency
-matrix. Withholding the
-[first](moves/verification/dl2/native-euro-negative-first-host.json) or
-[final](moves/verification/dl2/native-euro-negative-final-host.json) European input
-caused the expected life loss. European Watch waits until native text
-transmission finishes before
-pressing because Philips transmission blocks the ROM's input polling.
+protocol pass 45 death-free full-game runs across US, European and Spanish 3.19:
+all five difficulties, input phases 0/8/16 ms and a 17 ms seek delay.
+Every run has 313 inputs and 313 native prompts inside their accepted windows,
+with no decoded-direction mismatch. Eleven prompts choose treasure directions
+instead of the ordinary move. The read-only decoder follows the ROM's pending
+treasure record and the current player's collected-item state. Synthetic
+ROM-backed cases check independent collection flags for both players and
+return to the ordinary move after collection. All three 3.19 revisions expose
+Watch Mode. European Watch waits until native text transmission completes
+because Philips transmission blocks the ROM's input polling.
 
-[Spanish 3.19](moves/verification/dl2/native-spanish-host.json) produced matching
-input/prompt counts at all five difficulties, with no observed prompt outside
-its acceptance window or life loss, but repeated earlier scenes without
-finishing within one emulated hour. This does not establish complete-game Watch
-support or identify the cause of the repetition. Show moves is enabled; Spanish
-Watch is disabled. That retained non-completion report has not been rerun for
-the read-only guidance extension.
+The [native-hint Watch report](moves/verification/dl2/native-hint-watch.json)
+records these runs and negative controls that omit the first or final input.
+The [ROM guards](moves/verification/dl2/native-prompt-guards.json) cover all
+nine revisions, complete move inventories, original treasure-selection/item
+lookup operands, per-player collection, CRC refusal and unchanged acceptance
+windows. These checks run on the host without video. Android emulator and
+installed-APK validation have not been rerun for the treasure-selection fix.
 
 The six older revisions display move labels directly from live ROM records.
 Their [Watch diagnostics](moves/verification/dl2/rom-derived-watch-host.json)

@@ -76,7 +76,7 @@ final class RomCatalog {
         add("lair2_211", "Dragon’s Lair II US 2.11", PLACED_SCOREBOARD);
         add("lair2_319_euro", "Dragon’s Lair II European 3.19", PLACED_SCOREBOARD | DL2_WATCH);
         add("lair2_316_euro", "Dragon’s Lair II European 3.16", PLACED_SCOREBOARD);
-        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD);
+        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD | DL2_WATCH);
 
         add("esh", "Esh’s Aurunmilla");
         add("eshalt", "Esh’s Aurunmilla (alternate)");

@@ -62,6 +62,8 @@ with the production Java controller. `--max-game-ms` bounds simulated time;
 operator settings are revision-specific. It can investigate revisions whose
 Watch capability remains disabled. `--check-prompts` observes native player text
 for 3.19 or the production renderer's ready controls for older revisions.
+For native hints it also compares the decoded direction with each displayed
+English or Spanish prompt, including treasure choices.
 
 The second command checks all nine ROM identities, original loader/count-guard
 instruction operands, complete move inventories, live-window decoding and

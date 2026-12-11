@@ -1,5 +1,5 @@
 {
-  "scope": "Host ROM identities, complete move-record inventories, live windows, read-only older-ROM guidance, four-byte 3.19 prompt patches and Philips text parsing; no Android runtime execution",
+  "scope": "Host ROM identities, complete move-record inventories, live windows, native treasure selection and per-player collection, read-only older-ROM guidance, four-byte 3.19 prompt patches, score/life adapters and Philips text parsing; no Android runtime execution",
   "all_passed": true,
   "cases": [
     {
@@ -18,6 +18,8 @@
         "opens": 39500,
         "closes": 39494,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -36,6 +38,8 @@
         "opens": 38252,
         "closes": 38246,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -54,6 +58,8 @@
         "opens": 37948,
         "closes": 37942,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -73,6 +79,8 @@
         "opens": 39500,
         "closes": 39494,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -92,6 +100,8 @@
         "opens": 40704,
         "closes": 40698,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -111,6 +121,8 @@
         "opens": 41312,
         "closes": 41306,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": true,
         "actionable_records": 550
       }
     },
@@ -130,6 +142,8 @@
         "opens": 39486,
         "closes": 39480,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": false,
         "actionable_records": 550
       }
     },
@@ -149,6 +163,8 @@
         "opens": 40528,
         "closes": 40522,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": true,
         "actionable_records": 550
       }
     },
@@ -168,14 +184,19 @@
         "opens": 41328,
         "closes": 41322,
         "original_loader_operands_verified": true,
+        "score_participant_and_credit_operands_verified": true,
+        "native_treasure_selection_verified": true,
         "actionable_records": 550
       }
     }
   ],
+  "sa_scoreboards": [],
   "sources": {
-    "android/tests/arcade_guidance_test.cpp": "16dee9dc15232996f9fb731c1dffc77ae01a1c4b6eb2946e4f4524c051139233",
-    "android/tests/test_arcade_guidance.py": "ad7f3f0e3e0317be22c20fd5bcd69f089b84abcaa0ceae4304bb5f84e6ce0bd2",
-    "android/app/jni/arcade_guidance.cpp": "f72e8338e0bd041c8ea82d393f8468737410822dadfd4b9405859acff268ab1c",
-    "android/app/jni/arcade_guidance.h": "c9589d1b19e7567a9128e4aac0245ce5f74b118323f4fd51522b705b5be24819"
+    "android/tests/arcade_guidance_test.cpp": "51e698a3b6a9fec09e1c71f29fe2005e76a4257f1f6d68006c19e099e568e6dc",
+    "android/tests/test_arcade_guidance.py": "a59560a47816b7c4c9abf6fddc27da8a6ea3977b7e33ef153eb4b01b96c66456",
+    "android/app/jni/arcade_guidance.cpp": "18e47317e51a771a170dfd3aac25b76d8308ea44dfd098617d99d1dd5fbcb132",
+    "android/app/jni/arcade_guidance.h": "9481da3df272ecab9dac4ab8f2c28494984939e8bfbbb1023963af29b9dc7e93",
+    "android/app/jni/android_philips_text.h": "a4c60ae79ad8b41765a5c0399ab6f9818db8b998d9ebb6666064f11ea4b36a91",
+    "src/scoreboard/scoreboard_state.h": "ab57d9f3ee9da546b0dfd5cff1c8f3d3ebac28face1ecd2e659950e8ed4ceb0c"
   }
 }
