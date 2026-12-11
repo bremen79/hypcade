@@ -3,7 +3,7 @@
 A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
-## TBD
+## v0.3
 
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
 - Bundle one copy of each identical WAV.
@@ -20,6 +20,7 @@ describes the current differences from upstream Hypseus Singe.
 - Add optional score/lives layouts and a separate Space Ace skill panel, all off by default.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
 - Make GitHub builds more reliable and update the move-policy documentation.
+- Simplify the About text and mobile version subtitle.
 
 ## v0.2.1
 

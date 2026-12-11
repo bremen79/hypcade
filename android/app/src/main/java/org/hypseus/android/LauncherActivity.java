@@ -224,7 +224,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         TextView title = text("Hypcade " + BuildConfig.VERSION_NAME, 32, TEXT);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         content.addView(title, spaced(-1, -2, 4));
-        content.addView(text(BuildConfig.ARCADE ? "Version for Android arcades" : "Secondary mobile version", 13, MUTED), spaced(-1, -2, 2));
+        content.addView(text(BuildConfig.ARCADE ? "Version for Android arcades" : "Mobile version", 13, MUTED), spaced(-1, -2, 2));
 
         LinearLayout statusCard = card();
         status = text("Preparing emulator resources…", 14, MUTED);
@@ -375,7 +375,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         content.addView(action("About", false, view -> showAbout()), spaced(-1, dp(48), 10));
         TextView footer = text("Hypcade " + BuildConfig.VERSION_NAME + " · Based on Hypseus Singe 3.0.2\n"
                 + "GPL-3.0-or-later · No warranty · Redistribution permitted under the GPL.\n"
-                + "Credits and AI assistance: About.", 11, MUTED);
+                + "Credits: About.", 11, MUTED);
         content.addView(footer, spaced(-1, -2, 20));
 
     }
@@ -744,7 +744,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                         + "Hypseus © 2016 Jeffrey Clark\n"
                         + "Daphne © 1999–2013 Matt Ownby\n"
                         + "Singe originally by Scott Duensing; additional contributors and component notices are included.\n\n"
-                        + "Hypcade modifications: 2026-11-08. AI-assisted development used GPT-6 family and Codex.\n\n"
                         + "GNU GPL version 3 or later. You may redistribute and modify this software under the GPL. "
                         + "NO WARRANTY, including merchantability or fitness for a particular purpose.\n\n"
                         + "License texts and third-party notices are in the source repository.")
