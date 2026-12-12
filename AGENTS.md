@@ -3,6 +3,8 @@
 This guide applies to the whole repository. It records contributor rules and
 source ownership, not implementation status or validation procedures.
 
+- Consult the maintainer before making user-facing decisions they have not
+  specified, including adding settings, choosing defaults or requiring opt-in.
 - Keep factual state information in its canonical document and link to it
   elsewhere. Avoid duplicated descriptions, results and instructions.
 - Leave the root README.md unchanged unless the maintainer explicitly requests

@@ -14,6 +14,7 @@ import tempfile
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jdk", type=Path, help="JDK directory, if java/javac are not on PATH")
+    parser.add_argument("--json-classpath", help="Also run library tests with Android org.json classes")
     options = parser.parse_args()
     jdk = options.jdk or (Path(os.environ["JAVA_HOME"]) if os.environ.get("JAVA_HOME") else None)
     suffix = ".exe" if os.name == "nt" else ""
@@ -60,9 +61,17 @@ def main():
             str(root / "android/tests/LauncherLogicTest.java"),
             str(root / "android/tests/GameProfilesTest.java"),
         ], check=True, timeout=60)
-        for test in ("LauncherLogicTest", "ArcadeSetupTest"):
+        tests = ["LauncherLogicTest", "ArcadeSetupTest"]
+        classpath = str(compiled)
+        if options.json_classpath:
+            classpath += os.pathsep + options.json_classpath
+            subprocess.run([javac, "--release", "17", "-encoding", "UTF-8", "-cp", classpath, "-d", str(compiled),
+                            str(root / "android/app/src/main/java/org/hypseus/android/ExternalLibrary.java"),
+                            str(root / "android/tests/ExternalLibraryTest.java")], check=True, timeout=30)
+            tests.append("ExternalLibraryTest")
+        for test in tests:
             subprocess.run([
-                java, "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={work}", "-cp", str(compiled),
+                java, "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={work}", "-cp", classpath,
                 f"org.hypseus.android.{test}", directory,
             ], check=True, timeout=30)
 

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 final class GameProfilesTest {
-    private static final class Preferences implements SharedPreferences {
+    static final class Preferences implements SharedPreferences {
         private final Map<String, String> values = new HashMap<>();
 
         @Override public String getString(String key, String fallback) {
@@ -61,11 +61,24 @@ final class GameProfilesTest {
         LaunchConfig discovered = GameScanner.scan(second.toFile(), List.of(), () -> false).games.get(0);
         check(discovered.defaultVersion.equals("3"), "Identical framefile paths must use their own command defaults");
 
+        LaunchConfig custom = new LaunchConfig(discovered.id, "My Ace", "ace", discovered.framefile,
+                "", "-version 3 -fastboot", MoveMode.MAX_SCORE, true, LaunchConfig.SCORE_RIGHT,
+                2, 1, "ace", "3", 2);
+        secondLibrary.save("selected", custom.id);
+        GameProfiles restart = new GameProfiles(preferences, secondLibrary.directory);
+        check(restart.read("selected", "").equals(custom.id), "Lost launcher selection");
+        Map<String, Object> fields = GameProfiles.fields(custom);
+        LaunchConfig decoded = GameProfiles.decode(custom.id, (key, fallback) ->
+                fields.getOrDefault(key, fallback).toString());
+        check(fields.equals(GameProfiles.fields(decoded)), "Lost game settings");
+        firstLibrary.imported();
+        check(firstLibrary.read("profiles", "").isEmpty() && firstLibrary.read("draft", "").isEmpty(),
+                "Private game data remained after import");
+
         secondLibrary.save("profiles", "second profile");
         secondLibrary.save("draft", "second draft");
         GameProfiles reopened = new GameProfiles(preferences, first.toFile().getCanonicalPath());
-        check(reopened.read("profiles", "").equals("version on first card"), "Switching libraries overwrote saved profiles");
-        check(reopened.read("draft", "").equals("first draft"), "Switching back lost the saved selection");
+        check(reopened.read("profiles", "").isEmpty(), "Another folder leaked into the first");
         check(secondLibrary.read("draft", "").equals("second draft"), "Second library draft was not saved");
     }
 

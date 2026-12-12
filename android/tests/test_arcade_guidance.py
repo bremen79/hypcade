@@ -21,6 +21,14 @@ def audit_dl2_instructions(rom, version, source):
     word=lambda n:n.to_bytes(2,'little')
     assert b'\xa1'+word(player-6)+b'\xa3'+word(player-4) in rom
     assert b'\xa1'+word(frame-2) in rom
+    if version in (1,2):
+        assert b'\x83\x2e'+word(frame-2)+b'\x02' in rom
+    if version in (0,3):
+        price=0x9602 if version==3 else 0x960e
+        assert b'\xa1'+word(price)+b'\x3d\x64\x00' in rom
+    if version==7:
+        assert rom[0x955a:0x955c]==word(0x1239)
+        assert rom[0x3c34:0x3c39]==bytes.fromhex('81 7e 9a 37 12')
     # The two earliest compilers use BX instead of SI; both multiply by 14.
     patterns=[
         rb'\x8b\x1e(..)\xd1\xe3\x8b\xb7(..)\x8b\xc6\xd1\xe6\x03\xf0\xd1\xe6\x03\xf0\xd1\xe6',
@@ -41,19 +49,22 @@ def audit_dl2_instructions(rom, version, source):
     counts=[(m.start(),int.from_bytes(m.group(1),'little')) for m in re.finditer(rb'\x3b\x3e(..)\x73',rom,re.S)
             if int.from_bytes(rom[int.from_bytes(m.group(1),'little'):int.from_bytes(m.group(1),'little')+2],'little')==count]
     assert len(counts)>=1, 'Original record-count guards must match the inventory'
-    if items:
+    if gate:
         # Native hint selection reads the pending treasure, while the item
         # lookup has separate per-player collected words in ten-byte entries.
         assert b'\x83\x7e\x04\x00\x75' in rom
         assert b'\x8b\x1e'+word(player-12) in rom
         assert b'\x80\xbf'+word(table)+b'\x04' in rom
-        assert b'\xbe'+word(items) in rom or b'\xbf'+word(items) in rom
-        assert b'\x8b\x85'+word(items+2) in rom
-        assert b'\x81\xfe'+word(items+320) in rom or b'\x81\xff'+word(items+320) in rom
+    else:
+        assert b'\x89\x0e'+word(player-12) in rom
+    assert items
+    assert b'\xbe'+word(items) in rom or b'\xbf'+word(items) in rom
+    assert b'\x8b\x85'+word(items+2) in rom or b'\x81\xc7'+word(items+2) in rom
+    assert b'\x81\xfe'+word(items+320) in rom or b'\x81\xff'+word(items+320) in rom
     return dict(loader_pcs=[m.start() for m in matches],record_count=count,
                 count_guard_pc=counts[0][0],frame=frame,opens=opens,closes=closes,
                 original_loader_operands_verified=True,score_participant_and_credit_operands_verified=True,
-                native_treasure_selection_verified=bool(items))
+                native_treasure_selection_verified=bool(gate),item_table=items)
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--dl2-roms',type=Path,help='Optional private ZIP directory: verify all nine supported DL2 ROMs')

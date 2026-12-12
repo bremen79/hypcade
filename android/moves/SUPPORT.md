@@ -1,55 +1,68 @@
-# Move support and maximum scores
+# Move support and scores
 
-These are the move strategies available in the APK. Max score aims for the
-highest attainable score; Fewest moves aims for the fewest accepted inputs.
-Scores below describe surviving one-life play. Settings and room order can
-change the result. `?` means the maximum has not been established; parentheses
-mark an upper bound whose attainment is unknown. A dash means the strategy
-is unavailable in the APK.
+These are the **lowest and highest scores observed** in successful one-life
+replays following the APK’s hints. Room selection and input timing can change
+the score even when every move is correct. A single number means all recorded
+scores agreed or only one run was available. Other runs can fall outside these
+ranges.
 
-| Game / revision | ROM IDs | Max score strategy: maximum score | Fewest moves strategy: maximum score |
+Levels are operator difficulty settings. A dash means the strategy is unavailable.
+Games with only an Off / On switch use Max score when enabled, except for
+Dragon’s Lair II, which has its own prompts.
+
+## Dragon’s Lair
+
+| Revision | ROM IDs | Max score | Fewest moves |
 | --- | --- | --- | --- |
-| Dragon’s Lair F2, E, F | `lair`, `lair_e`, `lair_f` | Levels 0–1: 326,248; 2–3: 326,619 | — |
-| Dragon’s Lair A | `lair_a` | Levels 0–1: 377,011; 2–3: 365,156 | — |
-| Dragon’s Lair B, C, D | `lair_b`, `lair_c`, `lair_d` | Levels 0–1: 377,011; 2: 365,651; 3: 365,156 | — |
-| Dragon’s Lair serial no. 1, early revision | `lair_n1`, `lair_x` | Levels 0–1: 319,918; 2–3: 320,289 | — |
-| Dragon’s Lair European, European D2 | `laireuro`, `lair_d2` | 202,599 | — |
-| Dragon’s Lair Italian | `lair_ita` | ? | — |
-| Dragon’s Lair Enhanced 2.1 | `dle21` | 333,333 | 314,457 |
-| Space Ace A, A2, A3 | `ace_a`, `ace_a2`, `ace` | Cadet: 257,784; Captain: 289,102; Ace: 374,338 | Cadet: 185,686; Captain: 213,098; Ace: 213,092 |
-| Space Ace European | `aceeuro` | Cadet: 257,784; Captain: 288,502; Ace: 374,338 | Cadet: 185,686; Captain: 213,098; Ace: 215,092 |
-| Space Ace Enhanced | `sae` | Cadet: 319,498; Captain: 366,836; Ace: 398,412 | Cadet: 150,396; Captain: 179,410; Ace: 188,112 |
-| Space Ace ’91 US, European | `ace91`, `ace91_euro` | 1,000 | 298 |
+| F2 | `lair` | Levels 0–1 · 326,248<br>Levels 2–3 · 326,619 | — |
+| A | `lair_a` | Level 0 · 306,880–347,311<br>Level 1 · 338,820–351,777<br>Level 2 · 305,907–349,090<br>Level 3 · 318,905–350,839 | — |
+| B, C | `lair_b`, `lair_c` | Level 0 · 306,880–347,311<br>Level 1 · 338,820–351,777<br>Level 2 · 326,248–337,506<br>Level 3 · 298,529–348,028 | — |
+| D | `lair_d` | Level 0 · 322,281–343,554<br>Level 1 · 350,638–355,017<br>Level 2 · 280,470–306,438<br>Level 3 · 323,830–355,018 | — |
+| E, F | `lair_e`, `lair_f` | Levels 0–1 · 326,248<br>Level 2 · 326,248–326,619<br>Level 3 · 325,869–326,619 | — |
+| Serial no. 1, early revision | `lair_n1`, `lair_x` | Levels 0–1 · 319,918<br>Levels 2–3 · 319,918–320,289 | — |
+| European, European D2 | `laireuro`, `lair_d2` | 202,599 | — |
+| Italian | `lair_ita` | 68,599–79,400 | — |
+| Enhanced 2.1 | `dle21` | 333,333 | 314,457 |
 
-Operator levels are the ROM’s difficulty settings. Space Ace scores apply to all supported
-operator levels. Italian guidance is optimal for the queue chosen by the ROM,
-but its overall maximum is unknown. Space Ace ’91 reaches its score cap through
-a restart that preserves the player’s life.
+## Space Ace
 
-Calculated guidance uses cardinal directions and the action button.
-Space Ace ’91 also requires diagonals. Max score is the only packaged strategy
-when Fewest moves would save at most one input. Hints follow the running ROM’s
-timing and skill/difficulty.
-
-Dragon’s Lair II uses its own move records, with an Off / On selector.
-
-| Revision | ROM ID | Move display | Highest score in Watch Mode tests |
+| Revision | ROM IDs | Max score | Fewest moves |
 | --- | --- | --- | --- |
-| US 2.11 | `lair2_211` | ROM-derived labels | ? |
-| US 3.00 | `lair2_300` | ROM-derived labels | ? |
-| US 3.14 | `lair2_314` | ROM-derived labels | ? |
-| US 3.15 | `lair2_315` | ROM-derived labels | ? |
-| US 3.18 | `lair2_318` | ROM-derived labels | ? |
-| European 3.16 | `lair2_316_euro` | ROM-derived labels | ? |
-| US 3.19 | `lair2` | Native prompts | Levels 0–3: 1,598 · Level 4: 1,647 |
-| European 3.19 | `lair2_319_euro` | Native prompts | Levels 0–3: 1,496 · Level 4: 1,544 |
-| Spanish 3.19 | `lair2_319_span` | Native prompts | Levels 0–3: 1,598 · Level 4: 1,648 |
+| A, A2, A3 | `ace_a`, `ace_a2`, `ace` | Cadet 257,784<br>Captain 289,102<br>Ace 374,338 | Cadet 185,686<br>Captain 213,098<br>Ace 213,092 |
+| European | `aceeuro` | Cadet 257,784<br>Captain 288,502<br>Ace 374,338 | Cadet 185,686<br>Captain 213,098<br>Ace 215,092 |
+| Enhanced | `sae` | Cadet Level 0 · 318,706–319,498<br>Cadet Level 1 · 319,498<br>Captain 366,836<br>Ace 398,412 | Cadet 150,396<br>Captain 179,410<br>Ace 188,112 |
+| ’91 US, European | `ace91`, `ace91_euro` | 1,000 | 298 |
 
-DL2 hints do not select between score and input-count strategies. Watch Mode
-is available for US, European and Spanish 3.19. Other DL2 revisions provide hints for
-manual play. The 3.19 scores are the highest reached in
-[45 one-life replays](verification/dl2/native-hint-watch.json). Earlier inputs
-can earn more points, so the absolute maxima remain unknown.
+Space Ace ’91 requires diagonal inputs. Its Max score strategy uses a restart
+that preserves the player’s life. The other games use cardinal directions and
+the action button.
 
-See the [policy results](README.md) for setting-specific score/input ranges and
-proof scope, and [validation](../VALIDATION.md) for execution coverage.
+## Dragon’s Lair II
+
+| Revision | ROM ID | Move display | Watch Mode score |
+| --- | --- | --- | --- |
+| US 2.11 | `lair2_211` | ROM-derived labels | 1,599–1,600 |
+| US 3.00 | `lair2_300` | ROM-derived labels | 1,598–1,599 |
+| US 3.14 | `lair2_314` | ROM-derived labels | Default · 1,597–1,598<br>Level 4 · 1,646 |
+| US 3.15 | `lair2_315` | ROM-derived labels | Default · 1,597<br>Level 4 · 1,647 |
+| US 3.18 | `lair2_318` | ROM-derived labels | Default · 1,598<br>Level 4 · 1,647 |
+| European 3.16 | `lair2_316_euro` | ROM-derived labels | Default · 1,617<br>Level 4 · 1,664 |
+| US 3.19 | `lair2` | Native prompts | Levels 0–3 · 1,598<br>Level 4 · 1,646–1,647 |
+| European 3.19 | `lair2_319_euro` | Native prompts | Levels 0–3 · 1,495–1,496<br>Level 4 · 1,542–1,544 |
+| Spanish 3.19 | `lair2_319_span` | Native prompts | Levels 0–3 · 1,598<br>Level 4 · 1,646–1,648 |
+
+Watch Mode follows the [ROM-derived labels](verification/dl2/rom-derived-watch-host.json)
+on earlier revisions and the [native prompts](verification/dl2/native-hint-watch.json)
+on 3.19. Default means a fresh game with no saved operator settings.
+The separate
+[offline score experiments](../../tools/offline-moves/README.md#dl2-one-life-scores)
+include extra taps, hidden prompts or deliberate stage repeats.
+
+## Replay sources
+
+Dragon’s Lair and Space Ace scores come from the [Watch Mode tests](../VALIDATION.md#watch-mode-matrices),
+[additional ROM replays](verification/rom-policy-plays.json) and
+[revision E and F](verification/late-attained-ranges.json)
+[timing tests](verification/counted-attained-ranges.json). Only strategies
+available in the APK are included. See [policy results](README.md) for
+attainable maxima and bounds beyond these samples.

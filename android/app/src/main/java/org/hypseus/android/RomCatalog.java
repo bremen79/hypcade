@@ -18,7 +18,6 @@ final class RomCatalog {
     private static final int FAST_BOOT = 1 << 3;
     private static final int SKILL_SELECTION = 1 << 4;
     private static final int SKILL_DISPLAY = 1 << 5;
-    private static final int DL2_WATCH = 1 << 6;
     private static final int UNLISTED = 1 << 7;
 
     private static final int PLACED_SCOREBOARD = SCOREBOARD | SCORE_PLACEMENT;
@@ -68,15 +67,15 @@ final class RomCatalog {
         add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | FAST_BOOT | UNLISTED);
         add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD | FAST_BOOT);
 
-        add("lair2", "Dragon’s Lair II US 3.19", PLACED_SCOREBOARD | DL2_WATCH);
+        add("lair2", "Dragon’s Lair II US 3.19", PLACED_SCOREBOARD);
         add("lair2_318", "Dragon’s Lair II US 3.18", PLACED_SCOREBOARD);
         add("lair2_315", "Dragon’s Lair II US 3.15", PLACED_SCOREBOARD);
         add("lair2_314", "Dragon’s Lair II US 3.14", PLACED_SCOREBOARD);
         add("lair2_300", "Dragon’s Lair II US 3.00", PLACED_SCOREBOARD);
         add("lair2_211", "Dragon’s Lair II US 2.11", PLACED_SCOREBOARD);
-        add("lair2_319_euro", "Dragon’s Lair II European 3.19", PLACED_SCOREBOARD | DL2_WATCH);
+        add("lair2_319_euro", "Dragon’s Lair II European 3.19", PLACED_SCOREBOARD);
         add("lair2_316_euro", "Dragon’s Lair II European 3.16", PLACED_SCOREBOARD);
-        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD | DL2_WATCH);
+        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD);
 
         add("esh", "Esh’s Aurunmilla");
         add("eshalt", "Esh’s Aurunmilla (alternate)");
@@ -139,7 +138,6 @@ final class RomCatalog {
     static boolean supportsFastBoot(String game) { return has(game, FAST_BOOT); }
     static boolean supportsSkillSelection(String game) { return has(game, SKILL_SELECTION); }
     static boolean supportsSkillDisplay(String game) { return has(game, SKILL_DISPLAY); }
-    static boolean supportsDl2Watch(String game) { return has(game, DL2_WATCH); }
 
     static boolean isDl2(String game) {
         return game.equals("lair2") || (game.startsWith("lair2_") && ROMS.containsKey(game));

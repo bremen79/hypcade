@@ -31,7 +31,7 @@ final class GuidanceSupport {
         if (game.equals("singe")) return new GuidanceSupport(game, false, false, false);
         String effective = RomCatalog.effectiveGame(game, options);
         if (RomCatalog.isDl2(effective)) {
-            return new GuidanceSupport(effective, true, false, RomCatalog.supportsDl2Watch(effective));
+            return new GuidanceSupport(effective, true, false, true);
         }
         boolean visual = MovePolicyCatalog.hasCalculated(effective);
         return new GuidanceSupport(effective, visual, visual, visual);

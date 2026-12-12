@@ -1,7 +1,7 @@
 /* Hypcade: Copyright (C) 2026 Francesco Orabona. */
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Headless adapter around the original Hypseus i86, DL2 ports and Sony/Philips protocols.
-// Driver methods are generated unchanged from lair2.cpp; no ROM moves are supplied.
+// Watch uses the original driver. DL2_SCORE_TEST is an independent offline player.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -143,28 +143,36 @@ static void observe_text() {
  ++text_prompts;
  text_before_open+=word(frame_at)<word(opens_at);
  text_after_close+=word(frame_at)>=word(closes_at);
- if(g_dl2_ver==6 || g_dl2_ver==8 || g_dl2_ver==9) {
+ unsigned expected=arcade_visual_controls();
+ if(!overlay) {
+  expected=0;
   std::string hint(text);while(!hint.empty() && hint.back()==' ')hint.pop_back();
   hint.erase(0,hint.find_first_not_of(' '));
   const char *names[]={"UP","DOWN","LEFT","RIGHT","SWORD"};
   const char *spanish[]={"ARRIBA","ABAJO","IZQUIERDA","DERECHA","ESPADA"};
-  unsigned expected=0;for(unsigned i=0;i<5;i++)if(hint==(g_dl2_ver==9?spanish[i]:names[i]))expected=1U<<i;
-  auto decoded=arcade_decode_dl2(ram,sizeof ram,g_dl2_ver);
-  if(!expected || decoded.controls!=expected)++prompt_mismatches;
-  unsigned record=word(records_at+2*(word(scene_at)&63));
-  if(expected && record<1200) {
-   unsigned ordinary=ram[0x10000+table_at+14*record+1];
-   unsigned normal=ordinary==1?1:ordinary==3?8:ordinary==5?2:ordinary==7?4:ordinary==10?16:0;
-   if(expected!=normal)++treasure_prompts;
-  }
+  for(unsigned i=0;i<5;i++)if(hint==(g_dl2_ver==9?spanish[i]:names[i]))expected=1U<<i;
+ }
+ auto decoded=arcade_decode_dl2(ram,sizeof ram,g_dl2_ver);
+ if(!expected || !decoded.ready || decoded.controls!=expected)++prompt_mismatches;
+ unsigned record=word(records_at+2*(word(scene_at)&63));
+ if(expected && record<1200) {
+  unsigned ordinary=ram[0x10000+table_at+14*record+1];
+  unsigned normal=ordinary==1?1:ordinary==3?8:ordinary==5?2:ordinary==7?4:ordinary==10?16:0;
+  if(expected!=normal)++treasure_prompts;
  }
 }
 static unsigned score() {return word(scene_at+6)/10;}
+#ifdef DL2_SCORE_TEST
+#include "dl2_score_player.h"
+#endif
 
 extern "C" JNIEXPORT jboolean JNICALL Java_org_hypseus_android_HypseusActivity_nativeEmulatorReady(JNIEnv*,jclass) {
  return elapsed_ms>=17;
 }
 extern "C" JNIEXPORT void JNICALL Java_org_hypseus_android_HypseusActivity_nativeArcadeInput(JNIEnv*,jclass,jint action,jboolean down) {
+#ifdef DL2_SCORE_TEST
+ if(action<5)return; // Java still handles coins and Start.
+#endif
  if(started && down && action<5 && !omitted &&
     ((omit_move==1 && moves_count==0) ||
      (omit_move==2 && word(records_at+2*(word(scene_at)&63))==final_record))) {
@@ -214,16 +222,25 @@ extern "C" JNIEXPORT jboolean JNICALL Java_org_hypseus_android_NativeRomMachine_
  case 0xe9453a1b:break;
  default:return false;
  }
- if(level<0 || level>4 || seek<0 || phase<0 || phase>16)return false;
+ if(level<-1 || level>4 || seek<0 || phase<0 || phase>16)return false;
  const unsigned eeprom_words=(g_dl2_ver>=0 && g_dl2_ver<=3) ? 50 : 60;
  for(unsigned i=0;i<eeprom_words;i++)board.EEPROM_9536[i]=ram[0xf0000+eeprom_at+2*i]|(ram[0xf0001+eeprom_at+2*i]<<8);
  if(difficulty_index>=0)board.EEPROM_9536[difficulty_index]=level;
+#ifdef DL2_SCORE_TEST
+ score_player.init(record_count,eeprom_at,difficulty_index,level);
+#endif
  player.seek_ms=seek;input_phase=phase;omit_move=omit;
  // Derive the completion clip from the last exit record in this revision's table.
  for(unsigned i=0;i<record_count;i++)if(ram[0xf0000+table_at+14*i]==5) {
   final_record=i;final_frame=ram[0xf0004+table_at+14*i]|(ram[0xf0005+table_at+14*i]<<8);
  }
- if(!arcade_configure_dl2_moves(ram,sizeof ram,true,board.m_shortgamename,g_dl2_ver))return false;
+ bool prompts=true;
+#ifdef DL2_SCORE_TEST
+ prompts=!getenv("DL2_HINTS_OFF");
+#endif
+ if(!arcade_configure_dl2_moves(ram,sizeof ram,prompts,board.m_shortgamename,g_dl2_ver))return false;
+ if(level==-1)memset(board.EEPROM_9536,0,sizeof board.EEPROM_9536);
+ arcade_prepare_dl2_eeprom(board.EEPROM_9536[0]);
  if(g_dl2_ver==6)patch_driver();
  arcade_configure_guidance(1,false,true);
  i86_init();i86_reset();i86_set_irq_callback(irq_callback);i86_set_pc(0xffff0);ldp1000::reset();
@@ -247,6 +264,9 @@ extern "C" JNIEXPORT void JNICALL Java_org_hypseus_android_NativeRomMachine_adva
   player.update();observe_text();
   // Match SDL_check_input's >16ms throttle, not immediate switch mutation.
   if((elapsed_ms+input_phase)%17==0) {
+#ifdef DL2_SCORE_TEST
+   score_player.poll();
+#endif
    while(!input_queue.empty()) {
     auto input=input_queue.front();input_queue.pop_front();
     if(getenv("HYPCADE_WATCH_TRACE"))fprintf(stderr,"DELIVER ms=%llu action=%d down=%d frame=%u oldmask=%u pc=%x\n",(unsigned long long)elapsed_ms,input.action,input.down,word(frame_at),word(0xa1f0),i86_get_pc());
@@ -271,6 +291,9 @@ extern "C" JNIEXPORT jint JNICALL Java_org_hypseus_android_NativeRomMachine_stat
  return finished?1:failed?-1:quit?-2:0;
 }
 extern "C" JNIEXPORT jstring JNICALL Java_org_hypseus_android_NativeRomMachine_summary(JNIEnv *env,jclass) {
+#ifdef DL2_SCORE_TEST
+ if(finished||failed)fprintf(stderr,"END %u %u\n",word(scene_at+6),score_player.repeats);
+#endif
  char text[640];snprintf(text,sizeof text,"{\"complete\":%s,\"no_life_loss\":%s,\"moves\":%u,\"score\":%u,\"lives\":%u,\"milliseconds\":%llu,\"frame\":%u,\"actual_frame\":%d,\"record\":%u,\"opens\":%u,\"closes\":%u,\"pc\":%u,\"losses\":%u,\"omitted\":%u,\"text_prompts\":%u,\"text_before_open\":%u,\"text_after_close\":%u,\"prompt_mismatches\":%u,\"treasure_prompts\":%u}",
   finished?"true":"false",losses?"false":"true",moves_count,score(),word(scene_at+2),(unsigned long long)elapsed_ms,word(frame_at),player.frame,word(records_at+2*(word(scene_at)&63)),word(opens_at),word(closes_at),i86_get_pc(),losses,omitted,text_prompts,text_before_open,text_after_close,prompt_mismatches,treasure_prompts);
  return env->NewStringUTF(text);

@@ -37,10 +37,10 @@ public final class ArcadeSetupTest {
             for (String game : new String[]{"lair2",revision[0]}) {
                 GuidanceSupport support=GuidanceSupport.forArguments(new String[]{game,"-version",revision[1]});
                 check(support.visual && !support.cue,"Older DL2 uses live ROM-derived guidance");
-                check(!support.watch,"Older DL2 Watch has no verified completion");
+                check(support.watch,"Watch follows ROM-derived DL2 moves");
                 check(MoveMode.labels(game).length==2,"Older DL2 guidance has Off/On labels");
             }
-            check(GuidanceSupport.forArguments(new String[]{revision[0]}).visual,"Older DL2 default revision");
+            check(GuidanceSupport.forArguments(new String[]{revision[0]}).watch,"Older DL2 default revision");
             check(LaunchConfig.inferGame(revision[0]+".daphne/video.txt").equals(revision[0]),"Older DL2 discovery");
         }
         check(!GuidanceSupport.forArguments(new String[]{"ace","-version","1","-version","2"}).cue, "Repeated revision cannot bypass guard");

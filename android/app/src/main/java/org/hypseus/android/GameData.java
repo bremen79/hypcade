@@ -23,6 +23,11 @@ import java.util.concurrent.Executors;
 final class GameData {
     private GameData() {}
 
+    @SuppressWarnings("deprecation")
+    static File libraryFile() {
+        return new File(Environment.getExternalStorageDirectory(), "Hypcade/" + ExternalLibrary.FILE);
+    }
+
     static File[] storageDirectories(Context context) {
         return context.getExternalFilesDirs(null);
     }
@@ -83,7 +88,9 @@ final class GameData {
             return result;
         }
 
-        void prepare() {
+        void prepare() { prepare(null); }
+
+        void prepare(String direct) {
             execute("Preparing emulator resources…", () -> {
                 ready = false;
                 String selected = new SetupSettings(context).directory();
@@ -120,6 +127,11 @@ final class GameData {
                 }
                 trimIndexes(new File(stateHome, "indexes"));
                 ready = true;
+                if (direct != null) {
+                    waitForPreviousSession();
+                    if (home == null) throw new IOException("Choose a game folder in Hypcade first.");
+                    return checkGame(ExternalLibrary.find(libraryFile(), home, direct), false, true);
+                }
                 return home == null ? "Choose a game folder to get started."
                         : "Ready";
             });
@@ -165,19 +177,41 @@ final class GameData {
 
         void validate(LaunchConfig config, boolean watchMode) {
             if (!ready) return;
-            execute("Checking game files…", () -> {
-                requireMountedStorage();
-                if (!watchMode && !new SetupSettings(context).canPlay()) {
-                    throw new IOException(BuildConfig.ARCADE ? "Configure and save a controller before starting a game."
-                            : "Enable on-screen controls or configure a controller before starting a game.");
-                }
-                trimIndexes(new File(stateHome, "indexes"));
-                String[] arguments = config.arguments(home, stateHome);
-                synchronized (this) {
-                    launch = new LaunchRequest(config, arguments, watchMode);
-                }
-                return "Starting " + (config.name.isEmpty() ? config.game : config.name) + "…";
-            });
+            execute("Checking game files…", () -> checkGame(config, watchMode, false));
+        }
+
+        // A replacement intent clears the previous SDL activity. Its private process
+        // must finish joining the native thread before we can start another game.
+        private void waitForPreviousSession() throws IOException, InterruptedException {
+            android.app.ActivityManager manager = context.getSystemService(android.app.ActivityManager.class);
+            String process = context.getPackageName() + ":emulator";
+            for (int attempt = 0; attempt < 80; attempt++) {
+                checkCancelled();
+                boolean running = false;
+                java.util.List<android.app.ActivityManager.RunningAppProcessInfo> processes =
+                        manager.getRunningAppProcesses();
+                if (processes != null) for (android.app.ActivityManager.RunningAppProcessInfo item : processes)
+                    if (process.equals(item.processName)) running = true;
+                if (!running) return;
+                Thread.sleep(50);
+            }
+            throw new IOException("The previous game is still closing. Please try again.");
+        }
+
+        private String checkGame(LaunchConfig config, boolean watchMode, boolean external) throws IOException {
+            requireMountedStorage();
+            if (!watchMode && !new SetupSettings(context).canPlay()) {
+                throw new IOException(BuildConfig.ARCADE ? "Configure and save a controller before starting a game."
+                        : "Enable on-screen controls or configure a controller before starting a game.");
+            }
+            trimIndexes(new File(stateHome, "indexes"));
+            String[] arguments = config.arguments(home, stateHome);
+            if (external && RomInventory.available(home, java.util.Collections.singletonList(config)).isEmpty())
+                throw new IOException("Missing or invalid ROM for " + config.name + ".");
+            synchronized (this) {
+                launch = new LaunchRequest(config, arguments, watchMode);
+            }
+            return "Starting " + (config.name.isEmpty() ? config.game : config.name) + "…";
         }
 
         void close() {

@@ -65,12 +65,12 @@ struct Dl2PromptProfile {
     unsigned items;
 };
 static const Dl2PromptProfile dl2_prompts[] = {
-    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192,0},
-    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194,0},
-    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200,0},
-    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200,0},
-    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200,0},
-    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200,0},
+    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192,0x961e},
+    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194,0x94ee},
+    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200,0x9afe},
+    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200,0x9afe},
+    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200,0x9aee},
+    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200,0x9fb2},
     {"lair2",6,0xe9453a1bU,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,0x27f9,1200,0xa27a},
     {"lair2_319_euro",8,0xcc23ad9fU,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,0x24f1,1200,0x9f68},
     {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200,0xa222},
@@ -112,7 +112,7 @@ ArcadeMove arcade_decode_dl2(const uint8_t *memory, size_t size, int version) {
     if ((rec[0] != 0 && rec[0] != 1 && rec[0] != 4 && rec[0] != 5) ||
         frame < unsigned(rec[2] | (rec[3] << 8))) return result;
     unsigned direction = rec[1];
-    if (profile->items) {
+    if (player < 2) {
         // Native hint selection (US 3.19: 25d4) prefers the current treasure
         // record until this player has collected its scene's item (209c).
         const unsigned treasure = word(profile->player-12);
@@ -325,7 +325,15 @@ void arcade_guidance_dl2(const uint8_t *memory, size_t size, bool supported, boo
         const unsigned credits = supported ? word(profile->frame-2) : 100;
         const unsigned lives0 = supported ? word(profile->player+2) : 0;
         const unsigned lives1 = supported ? word(profile->player+4) : 0;
-        arcade_watch_publish_credits(credits <= 99 ? int(credits) : -1);
+        // Watch waits for enough credit to start one player. The scoreboard
+        // still displays the unmodified counter.
+        unsigned cost = 1;
+        if (version == 1 || version == 2) cost = 2;
+        if (supported && (version == 3 || version == 0)) {
+            const unsigned price = word(version == 3 ? 0x9602 : 0x960e);
+            cost = price == 25 ? 1 : price == 75 ? 3 : price == 100 ? 4 : 2;
+        }
+        arcade_watch_publish_credits(credits > 99 ? -1 : credits < cost ? 0 : int(credits));
         arcade_watch_publish_coin_pending(coin_pending);
         // Older ROMs initialize the lives counters to three during attract.
         // Their first input record confirms Start; initialized lives alone do not.
@@ -439,6 +447,15 @@ Java_org_hypseus_android_HypseusActivity_nativeTakeWatchMove(JNIEnv *, jclass) {
     return static_cast<jlong>(arcade_take_watch_move());
 }
 #endif
+
+bool arcade_dl2_busy_low() {
+    return verified_dl2 && verified_dl2->version >= 1 && verified_dl2->version <= 3;
+}
+
+void arcade_prepare_dl2_eeprom(uint16_t &marker) {
+    // European 3.16 writes 1239h but checks for 1237h at 3c34.
+    if (verified_dl2 && verified_dl2->version == 7 && marker == 0x1239) marker = 0x1237;
+}
 
 bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
                                 const char *game, int version) {

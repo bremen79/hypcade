@@ -15,6 +15,14 @@ from the pinned upstream revision. It is organized by area, without release
 history. See the [changelog](../CHANGELOG.md) for version summaries. Original
 copyright and license notices remain in place.
 
+## External launchers
+
+Both builds use a [shared JSON library](README.md#external-launchers) for game
+settings. Both accept the game launch intent by default. Only the launcher
+activity is exported. It accepts a game ID, validates the saved configuration
+and starts the private emulator process.
+Game discovery and direct launch use the same ROM checks as the ROM picker.
+
 ## An interface for arcade cabinets
 
 The launcher lets players choose a game and change its options using a joystick
@@ -204,22 +212,24 @@ bypasses both ROM assistance gates so Show moves works at all five difficulties.
 Each revision is CRC-checked before patching its four prompt-branch bytes.
 European 3.19 Philips `D/W` move text is forwarded to the shared native font;
 its clear commands clear the prompt. Other games retain their existing Philips
-text behavior. The launcher exposes the two regional ROM aliases. Show moves
-and Watch availability are separate: all three 3.19 revisions support Watch.
-The [Android guide](README.md#video-sound-and-moves)
-lists the supported selections.
-The six older upstream-supported DL2 ROMs have CRC-pinned read-only layouts.
-Their move labels are decoded from current player records and RAM input
-windows, and drawn by the existing shared font renderer. They have no generated
-strategy arrays and no ROM patches. Their game aliases are exposed in discovery;
-Show moves and Watch retain independent capability gates.
+text behavior. All [nine DL2 revisions](README.md#video-sound-and-moves)
+support Watch Mode. The six older revisions use CRC-checked, read-only
+records and the shared font renderer. They need no generated strategy arrays
+or ROM patches.
+
+US 2.11, 3.00 and 3.14 expect a low EEPROM output on chip deselection.
+European 3.16 writes a different settings marker from the one its loader
+accepts. Android corrects that marker in memory while preserving the other
+settings. Watch Mode waits for two credits on US 2.11 and 3.00 and reads
+the configured start price on US 3.14 and 3.15.
+
 The DL2 decoder uses the ROM's earliest accepted phase and exclusive closing
 frame, including its special and exit input records. It does not wait for the
 later cue threshold, which can leave too little time for Android input delivery.
-For the three native-hint revisions, it follows the ROM's pending treasure
+On all nine revisions it follows the ROM's pending treasure
 record until the current player's collection flag is set, then resumes the
 ordinary move. The decoder reads the existing ROM tables and live item state.
-European Watch waits until native prompt transmission completes so a short
+European 3.19 Watch waits until native prompt transmission completes so a short
 press cannot expire while the ROM is blocked sending Philips text.
 
 Space Ace Enhancement 1.0 has its own CRC-pinned table extraction, complete

@@ -37,11 +37,15 @@ final class RomInventory {
     private static native String nativeResolve(String game, int version);
     private static native String[] nativeValidate(String root, String[] games, int[] versions);
 
+    private static File romDirectory(File home) throws IOException {
+        File root = home.getCanonicalFile();
+        File roms = new File(root, "roms").getCanonicalFile();
+        LaunchConfig.requireInside(root, roms);
+        return roms;
+    }
+
     static RomInventory scan(File home, String[] catalog, String game, String version,
                              String defaultGame, String defaultVersion) throws IOException {
-        File root = home.getCanonicalFile();
-        File romRoot = new File(root, "roms").getCanonicalFile();
-        LaunchConfig.requireInside(root, romRoot);
         int active = catalog.length, detected = active + 1;
         String[] games = Arrays.copyOf(catalog, detected + 1);
         int[] versions = new int[games.length];
@@ -51,13 +55,29 @@ final class RomInventory {
         configureVersion(games, versions, active, version);
         configureVersion(games, versions, detected, defaultVersion);
 
-        String[] matches = Driver.validate(romRoot, games, versions);
+        String[] matches = Driver.validate(romDirectory(home), games, versions);
         if (matches == null) return null;
         List<String> available = new ArrayList<>();
         for (int i = 0; i < catalog.length; i++) {
             if (!matches[i].isEmpty()) available.add(catalog[i]);
         }
         return new RomInventory(available.toArray(new String[0]), matches[active], matches[detected]);
+    }
+
+    static List<LaunchConfig> available(File home, List<LaunchConfig> profiles) throws IOException {
+        String[] games = new String[profiles.size()];
+        int[] versions = new int[games.length];
+        for (int i = 0; i < games.length; i++) {
+            LaunchConfig config = profiles.get(i);
+            games[i] = config.game;
+            configureVersion(games, versions, i, RomCatalog.version(LaunchConfig.splitArguments(config.extraArguments)));
+        }
+        String[] matches = Driver.validate(romDirectory(home), games, versions);
+        if (matches == null) throw new IOException("Could not check the installed ROMs.");
+        List<LaunchConfig> result = new ArrayList<>();
+        for (int i = 0; i < games.length; i++)
+            if (!matches[i].isEmpty()) result.add(profiles.get(i));
+        return result;
     }
 
     static String resolve(String game, String version) {

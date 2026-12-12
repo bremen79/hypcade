@@ -13,6 +13,7 @@ layout, credits and licensing. This guide covers setup details and development.
 
 - [Set up controls](#set-up-controls)
 - [Find and launch games](#find-and-launch-games)
+- [External launchers](#external-launchers)
 - [Video, sound and moves](#video-sound-and-moves)
 - [Storage and permissions](#storage-and-permissions)
 - [Game command files](#game-command-files)
@@ -94,6 +95,38 @@ APK is ARM64 and follows window changes, including folding and unfolding. A
 when choosing an APK. Both variants share the application ID
 `org.hypseus.android` and replace one another when installed.
 
+## External launchers
+
+Both builds always save game settings in one editable file on shared internal
+storage, normally `/sdcard/Hypcade/hypcade-library.json`. Successful scans and
+settings changes replace the file atomically. The games can stay on a read-only
+SD card. Apps with write access can change settings. Edit the file with Hypcade
+closed.
+
+Other launchers can start games by ID as soon as Hypcade has scanned the game
+folder and controls are configured. They need storage access to read the file.
+
+The JSON has `version` 1, a `directory` pointing to the game folder and a
+`games` array. Each entry has an `id`, `title`, `type` (`daphne` or `singe`),
+game settings and an optional `image` relative to `directory`. Put PNG, JPG,
+JPEG or WebP artwork in `artwork/` using the framefile's base name, beside
+the framefile with that name, or in `artwork/` using the game code.
+
+Use the entry's exact ID. For example, replace `GAME_UUID` in this command.
+
+```sh
+adb shell am start -n org.hypseus.android/.LauncherActivity \
+  -a org.hypseus.android.LAUNCH_GAME --es game_id GAME_UUID
+```
+
+Hypcade checks the game files and uses the saved settings and controls.
+Exit returns to the calling launcher. A new game request replaces the running
+session. The app icon opens the regular menu.
+
+Use **Rescan games** after changing the contents of the game folder.
+Only playable titles appear in `games`. The optional `inactive` section keeps
+settings for missing games and other folders so they can be restored later.
+
 ## Video, sound and moves
 
 **Show moves** offers **Off / On** when only Max score is retained, or
@@ -171,23 +204,23 @@ existing `-spaceace91` option maps original Space Ace ROM requests to a ’91
 video; it does not map the ’91 ROM onto the original video. See the
 [upstream frame mapping](https://github.com/DirtBagXon/hypseus-singe/blob/a16e2521ee3233ef20c44e562008c47f4b4293df/src/ldp-out/framemod.cpp).
 
-Dragon's Lair II has an **Off/On** move selector for all nine revisions
+Dragon's Lair II has **Watch Mode** and an **Off/On** move selector for all nine revisions
 supported by the upstream emulator. The three 3.19 revisions display their
 original prompts. Older revisions display labels read directly from the running
 ROM's move records and accepted windows, through the shared bitmap font. They
 need no offline policy tables and their ROM bytes are left unchanged.
 
-| ROM | Game ID | `-version` | Move display | Watch |
-| --- | --- | --- | --- | --- |
-| US 2.11 | `lair2_211` | 1 | ROM-derived labels | Disabled |
-| US 3.00 | `lair2_300` | 2 | ROM-derived labels | Disabled |
-| US 3.14 | `lair2_314` | 3 | ROM-derived labels | Disabled |
-| US 3.15 | `lair2_315` | 0 | ROM-derived labels | Disabled |
-| European 3.16 | `lair2_316_euro` | 7 | ROM-derived labels | Disabled |
-| US 3.18 | `lair2_318` | 5 | ROM-derived labels | Disabled |
-| US 3.19 | `lair2` | 6 (default) | Native Sony prompts | Enabled |
-| European 3.19 | `lair2_319_euro` | 8 | Native Philips prompts | Enabled |
-| Spanish 3.19 | `lair2_319_span` | 9 | Native Sony prompts | Enabled |
+| ROM | Game ID | `-version` | Move display |
+| --- | --- | --- | --- |
+| US 2.11 | `lair2_211` | 1 | ROM-derived labels |
+| US 3.00 | `lair2_300` | 2 | ROM-derived labels |
+| US 3.14 | `lair2_314` | 3 | ROM-derived labels |
+| US 3.15 | `lair2_315` | 0 | ROM-derived labels |
+| European 3.16 | `lair2_316_euro` | 7 | ROM-derived labels |
+| US 3.18 | `lair2_318` | 5 | ROM-derived labels |
+| US 3.19 | `lair2` | 6 (default) | Native Sony prompts |
+| European 3.19 | `lair2_319_euro` | 8 | Native Philips prompts |
+| Spanish 3.19 | `lair2_319_span` | 9 | Native Sony prompts |
 
 The base `lair2` game also accepts any listed `-version`. Version 4 is an
 unimplemented upstream selection. The unsupported 2.00 prototype, European
@@ -197,7 +230,7 @@ Singe games use their own Lua options menus: assign **Game options / Service**
 or press **Options** on mobile. Unsupported ROM revisions have disabled move
 controls. Showing moves displays guidance; **Watch Mode**, beside Start game,
 plays automatically. It waits two seconds after native initialization, inserts
-coins until the game confirms a credit, and retries Player 1 Start until the
+coins until the game confirms enough credit, and retries Player 1 Start until the
 ROM confirms gameplay. Credit decreases alone do not mean the game has started.
 European and Italian Dragon's Lair ignore self-test RAM values until their
 interrupt-return stub is initialized, and distinguish attract mode from a match.
@@ -224,12 +257,10 @@ have their own device-dependent latency. DL2 3.19 keeps its original ROM text ti
 gates at every operator difficulty. Older DL2 labels follow live ROM windows,
 including changes to those windows during play.
 
-DL2 Watch Mode supports US and European 3.19, including special and exit move
-records. The European controller waits for the ROM to finish sending its native
-prompt before pressing, because Philips text transmission blocks input polling.
-The six older revisions support Show moves with Watch disabled.
-They have no verified complete-game Watch run. Native text timing
-and ROM acceptance windows are preserved. See [validation](VALIDATION.md).
+DL2 hints and Watch Mode select each treasure until the current player collects
+it, then resume the ordinary move. European 3.19 waits for native prompt
+transmission to finish because Philips text commands block input polling.
+See [validation](VALIDATION.md).
 
 Device media volume controls overall loudness. Command files can also set
 `-volume_vldp` (video audio) and `-volume_nonvldp` (other game audio), from 0 to 64.
@@ -251,8 +282,8 @@ the game provides them.
 ## Storage and permissions
 
 Game files are read in place. No ROM or video copy is made. Android 7.1–10 asks
-for read-storage permission; Android 11 and later uses **All files access** to
-allow native access to ROM archives and scripts. Cloud document-provider URIs
+for read and write access. Android 11 and later uses **All files access** to
+read ROM archives and scripts and save the [game library](#external-launchers). Cloud document-provider URIs
 are not filesystem paths and cannot be selected with this browser.
 
 The game directory only needs read access. Video indexes (`.dat`) are checked
@@ -262,7 +293,7 @@ writable videos; otherwise they go into internal storage. Valid indexes are
 reused. The internal index cache is trimmed to 8 MiB before a launch, but a
 running session can temporarily need more.
 
-Settings, saves and logs live in private internal storage. Bundled fonts,
+Controls, launcher preferences, saves and logs live in private internal storage. Bundled fonts,
 graphics and sounds load directly from the APK. Only two writable input defaults
 (5,447 bytes) are extracted. Logs rotate at three files of 50 KB each. Singe's
 standard file operations use private setting copies, with reads falling back

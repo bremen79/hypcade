@@ -97,12 +97,14 @@ public final class WatchRomRunner {
     return java
 
 
-def build(folder,jdk,android=False):
+def build(folder,jdk,android=False,*,score=False):
     java=prepare(folder)
     classes=folder/'classes';classes.mkdir(exist_ok=True)
     subprocess.run([str(jdk/'bin/javac'),'--release','8','-encoding','UTF-8','-d',str(classes),*[str(p) for p in sorted(java.glob('*.java'))]],check=True)
     compiler=os.environ.get('CXX','g++')
     includes=['-I'+str(folder),'-I'+str(REPO/'android/third_party/SDL/include'),'-I'+str(REPO/'src/3rdparty/plog/include')]
+    if score:
+        includes.append('-DDL2_SCORE_TEST')
     if android:
         sdk=Path(os.environ.get('ANDROID_HOME',Path.home()/'Android/Sdk'))
         compiler=str(sdk/'ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/i686-linux-android25-clang++')
@@ -122,7 +124,7 @@ def main():
     p.add_argument('--jdk',type=Path,default=Path(os.environ['JAVA_HOME']) if os.environ.get('JAVA_HOME') else None)
     p.add_argument('--android',metavar='SERIAL',help='Run the same Java/JNI test on an Android emulator')
     p.add_argument('--max-game-ms',type=int,default=3600000,help='Maximum emulated duration per case')
-    p.add_argument('--level',type=int,action='append',choices=range(5))
+    p.add_argument('--level',type=int,action='append',choices=range(-1,5),help='Operator level, or -1 for a blank EEPROM')
     p.add_argument('--seek-ms',type=int,action='append');p.add_argument('--input-phase',type=int,action='append',choices=range(17))
     p.add_argument('--omit-move',choices=('none','first','final'),default='none',help='Negative control: withhold one input and require a detected death')
     p.add_argument('--check-prompts',action='store_true',help='Require one native/ROM-derived ready cue per move inside its live input window')
@@ -193,7 +195,7 @@ def main():
         final=events[-1] if events else {}
         verified=(result.returncode==0 and final.get('complete') is True and final.get('no_life_loss') is True) if not omit else (result.returncode==1 and final.get('complete') is False and final.get('losses',0)>0 and final.get('omitted')==1)
         if a.check_prompts and not omit:
-            verified=verified and final.get('text_prompts')==final.get('moves') and final.get('text_before_open')==0 and final.get('text_after_close')==0 and final.get('prompt_mismatches')==0
+            verified=verified and final.get('text_prompts')==final.get('moves')==313 and final.get('treasure_prompts')==11 and final.get('text_before_open')==0 and final.get('text_after_close')==0 and final.get('prompt_mismatches')==0
         row=dict(level=level,seek_ms=seek,input_phase=phase,returncode=result.returncode,verified=verified,
                  result=final,wall_seconds=round(time.monotonic()-began,3))
         report['results'].append(row);report['completed']=len(report['results'])

@@ -20,6 +20,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 39678,
         "actionable_records": 550
       }
     },
@@ -40,6 +41,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 38430,
         "actionable_records": 550
       }
     },
@@ -60,6 +62,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 38126,
         "actionable_records": 550
       }
     },
@@ -81,6 +84,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 39678,
         "actionable_records": 550
       }
     },
@@ -102,6 +106,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 40882,
         "actionable_records": 550
       }
     },
@@ -123,6 +128,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": true,
+        "item_table": 41594,
         "actionable_records": 550
       }
     },
@@ -144,6 +150,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": false,
+        "item_table": 39662,
         "actionable_records": 550
       }
     },
@@ -165,6 +172,7 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": true,
+        "item_table": 40808,
         "actionable_records": 550
       }
     },
@@ -186,16 +194,36 @@
         "original_loader_operands_verified": true,
         "score_participant_and_credit_operands_verified": true,
         "native_treasure_selection_verified": true,
+        "item_table": 41506,
         "actionable_records": 550
       }
     }
   ],
-  "sa_scoreboards": [],
+  "sa_scoreboards": [
+    {
+      "game": "aceeuro",
+      "passed": true,
+      "original_cpu_cases": 8,
+      "rom_sha256": "34f13cc76e9462d2019804cea42e34812ad165b35bbfb5e8aa3f192a5325419f"
+    },
+    {
+      "game": "ace91",
+      "passed": true,
+      "original_cpu_cases": 0,
+      "rom_sha256": "83b55bd3768fabb2893bdc8e6e5401c77958173ac1275ab514798a0f143364f8"
+    },
+    {
+      "game": "ace91_euro",
+      "passed": true,
+      "original_cpu_cases": 0,
+      "rom_sha256": "d03fd4f43d4a210a4c80f6063dac4eb840ef4790b7417fb91121511ecec23bcd"
+    }
+  ],
   "sources": {
-    "android/tests/arcade_guidance_test.cpp": "51e698a3b6a9fec09e1c71f29fe2005e76a4257f1f6d68006c19e099e568e6dc",
-    "android/tests/test_arcade_guidance.py": "a59560a47816b7c4c9abf6fddc27da8a6ea3977b7e33ef153eb4b01b96c66456",
-    "android/app/jni/arcade_guidance.cpp": "18e47317e51a771a170dfd3aac25b76d8308ea44dfd098617d99d1dd5fbcb132",
-    "android/app/jni/arcade_guidance.h": "9481da3df272ecab9dac4ab8f2c28494984939e8bfbbb1023963af29b9dc7e93",
+    "android/tests/arcade_guidance_test.cpp": "7ebe77dd99d5bcc856019b812b83596d4f40906fbff27b7ed4dfdbdc94a6ef90",
+    "android/tests/test_arcade_guidance.py": "c18f39b8b0b329bfe027b09948fbca76a55a71c640a41e51b158f0a160a12e97",
+    "android/app/jni/arcade_guidance.cpp": "1eb56676afd4085987bf7c605f81de463e0620586771fbb0ca204198c4211270",
+    "android/app/jni/arcade_guidance.h": "a835b2e96541959d1b3b937520b47d4882b4227ae144e4f8301ab02d72f63ef4",
     "android/app/jni/android_philips_text.h": "a4c60ae79ad8b41765a5c0399ab6f9818db8b998d9ebb6666064f11ea4b36a91",
     "src/scoreboard/scoreboard_state.h": "ab57d9f3ee9da546b0dfd5cff1c8f3d3ebac28face1ecd2e659950e8ed4ceb0c"
   }

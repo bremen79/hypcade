@@ -465,8 +465,17 @@ public final class LauncherLogicTest {
                 && available.active.equals("lair2") && available.detected.equals("lair2"),
                 "Inventory uses the effective native revision and includes installed sets");
 
+        LaunchConfig us = new LaunchConfig("id1", "US", "lair2_211", "us.txt", "", "-version 6");
+        LaunchConfig missing = new LaunchConfig("id2", "Missing", "lair2_211", "us.txt", "", "");
+        LaunchConfig singe = new LaunchConfig("id3", "Script", "singe", "game.txt", "game.singe", "");
+        List<LaunchConfig> configs = List.of(us, missing, singe);
+        check(RomInventory.available(root.toFile(), configs).equals(List.of(us, singe)),
+                "Shared library must use the saved revision and omit missing ROMs");
+
         chip[0] = 1;
         Files.write(program, chip);
+        check(RomInventory.available(root.toFile(), configs).equals(List.of(singe)),
+                "A corrupted ROM must not be shared");
         RomInventory invalid = RomInventory.scan(root.toFile(), choices, "lair2", "", "lair2", "");
         check(Arrays.equals(invalid.games, new String[]{"singe"})
                 && invalid.active.isEmpty() && invalid.detected.isEmpty(), "A wrong CRC hides the revision and Default");

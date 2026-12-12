@@ -227,6 +227,7 @@ bool lair2::init()
 {
     cpu::init();
 #ifdef __ANDROID__
+    arcade_prepare_dl2_eeprom(EEPROM_9536[0]);
     arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem),m_software_scoreboard);
 #endif
     if (m_difficulty_requested) {
@@ -953,6 +954,10 @@ void lair2::EEPROM_9536_write(Uint8 value)
         }
     } else // CS is disabled so erase everything
     {
+#ifdef __ANDROID__
+        // Early US firmware waits for DO to go low after chip deselection.
+        if (arcade_dl2_busy_low()) banks[1] &= ~1;
+#endif
         nv_opcode     = 0xff;
         nv_address    = 0;
         nv_data       = 0;

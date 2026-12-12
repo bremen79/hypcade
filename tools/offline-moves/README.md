@@ -59,8 +59,8 @@ python3 android/tests/test_arcade_guidance.py --dl2-roms /path/to/roms
 
 The first command executes the original CPU, driver and Sony/Philips protocol
 with the production Java controller. `--max-game-ms` bounds simulated time;
-operator settings are revision-specific. It can investigate revisions whose
-Watch capability remains disabled. `--check-prompts` observes native player text
+operator settings are revision-specific. Use `--level -1` to test first launch
+with a blank EEPROM. `--check-prompts` observes native player text
 for 3.19 or the production renderer's ready controls for older revisions.
 For native hints it also compares the decoded direction with each displayed
 English or Spanish prompt, including treasure choices.
@@ -70,6 +70,65 @@ instruction operands, complete move inventories, live-window decoding and
 unknown-ROM refusal. It verifies exact four-byte Off/On patches for 3.19 and
 read-only guidance for older ROMs. No DL2 strategy tables enter the APK. Commercial ROMs remain private.
 Current results and limitations are in [VALIDATION.md](../../android/VALIDATION.md).
+
+### DL2 one-life scores
+
+```bash
+python3 tools/offline-moves/dl2_scores.py --roms /path/to/roms --output local-tools/dl2-scores
+```
+
+Use ZIPs named by ROM ID. Add `--game lair2_318` to select a revision and
+`--verify` to run the video-less player sequentially and produce
+[one-life-scores.json](../../android/moves/verification/dl2/one-life-scores.json).
+The default only computes candidate routes and first-frame ceilings.
+
+The ROM awards 999 raw units per eligible treasure and
+`close - processed frame + 1` per scored ordinary input. The solver tracks
+the difficulty counter through each stage and merges mirrored stages with
+the same outgoing counter. A single pass has 302 ordinary inputs and 11
+treasures. On revisions that allow a death-free retry, the player defers the
+last two treasures and repeats the 50-input stage until the final pass.
+Retries pay for ordinary moves but give no treasure bonuses. The player
+adjusts delays using the live score and remaining window widths. The estimated
+polling loss only selects a candidate. Proof requires completing the final
+record without losing a life. The harness rejects a run as soon as the life
+count drops. The ROM displays the unsigned 16-bit score divided by ten,
+so a finishing value of 65,530–65,535 proves a maximum of 6,553.
+
+US and European 3.19 gate retries on a flag set when a life is lost.
+The solver checks both mirror layouts and splits playback at stage seeks
+and treasure pickups. Missing a pickup costs 999 raw units, more than the
+entire gap between either replay and its ideal first-frame ceiling.
+Levels 0–3 also have a lower ideal ceiling than either winning replay.
+
+[The polling model](dl2_polling.py) uses 29.97 fps and a 54,945 µs timer.
+It grants every playback segment its best of 200 possible millisecond
+rounding phases. It accounts for separate replies to close the previous
+window, finish its clip and process the next input. The serial timing
+assumptions come from video-less player traces.
+
+* Sony starts playback 4 ms after the timer interrupt. The model allows a
+  query at either 0 or 1 ms after each tick for scoring. It relaxes the choice
+  independently for each frame boundary.
+* Philips starts playback at 3 ms and queries at 7 ms every second tick.
+  Showing and clearing hints take an extra tick. The model also allows
+  either phase after the first prompt in each segment.
+
+The US witness delays two pickups and repeats six switches between moves.
+These extra taps affect polling and earn no direct points. The report counts
+them separately from the 313 required presses. The European witness uses
+the ordinary presses with prompts disabled.
+
+`first_frame_raw` assumes every opening is visible. `first_observed_raw`
+uses the first frame the controller saw for each move in a particular run.
+`polling_limit_attained` compares the finishing score with the modeled upper
+limit after integer division by ten. This is conditional on the schedules
+above. We have not established that every possible input, seek latency or
+video backend preserves those schedules. `maximum_proven` is reserved for
+the unconditional 16-bit limit.
+
+The score player uses ordinary switches independently of APK Watch Mode.
+It shares the [Android driver’s EEPROM handling](../../android/MODIFICATIONS.md) with the Watch harness.
 
 ## Criteria and proof scope
 

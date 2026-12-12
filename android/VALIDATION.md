@@ -6,6 +6,17 @@ Detailed policy results and source fingerprints are indexed in
 Build instructions are in the [Android guide](README.md); signed APKs and
 checksums are under `android/artifacts/`.
 
+## External launcher integration
+
+The host launcher tests cover folder-specific settings and IDs, ROM revision
+selection, missing ROMs and checksum failures. The optional
+`test_launcher_logic.py --json-classpath PATH` test uses compiled Android
+`org.json` classes to check the [shared library](README.md#external-launchers),
+including both game types, artwork, edited settings, missing games, switching
+folders with identical IDs and preserving malformed JSON.
+Android task switching, storage permissions and return to a third-party launcher
+still need an on-device run.
+
 ## ROM policies and optimality
 
 The source bundle in `moves/strategies/` contains policies for twenty calculated
@@ -100,7 +111,7 @@ wrong-revision refusal and Philips text parsing. Older ROMs are checked for
 unchanged bytes under both Off and On; 3.19 permits only its four prompt-branch
 bytes to change. The evidence is [ROM guidance guards](moves/verification/dl2/native-prompt-guards.json).
 Launcher tests cover all nine aliases and revision selections, Off/On labels,
-unsupported revisions and separate Show moves/Watch availability.
+unsupported revisions and Watch availability for every supported alias.
 
 The production Java controller, original i86 CPU, driver and Sony/Philips player
 protocol pass 45 death-free full-game runs across US, European and Spanish 3.19:
@@ -110,31 +121,30 @@ with no decoded-direction mismatch. Eleven prompts choose treasure directions
 instead of the ordinary move. The read-only decoder follows the ROM's pending
 treasure record and the current player's collected-item state. Synthetic
 ROM-backed cases check independent collection flags for both players and
-return to the ordinary move after collection. All three 3.19 revisions expose
-Watch Mode. European Watch waits until native text transmission completes
-because Philips transmission blocks the ROM's input polling.
+return to the ordinary move after collection. European 3.19 Watch waits until
+native text transmission completes because Philips transmission blocks the
+ROM's input polling.
 
 The [native-hint Watch report](moves/verification/dl2/native-hint-watch.json)
 records these runs and negative controls that omit the first or final input.
 The [ROM guards](moves/verification/dl2/native-prompt-guards.json) cover all
 nine revisions, complete move inventories, original treasure-selection/item
 lookup operands, per-player collection, CRC refusal and unchanged acceptance
-windows. These checks run on the host without video. Android emulator and
-installed-APK validation have not been rerun for the treasure-selection fix.
+windows.
 
-The six older revisions display move labels directly from live ROM records.
-Their [Watch diagnostics](moves/verification/dl2/rom-derived-watch-host.json)
-do not establish complete-game support: US 2.11/3.00/3.14/3.15 produced no gameplay
-moves during 90-second startup probes; European 3.16 and US 3.18 produced 433
-and 431 inputs/labels respectively without observed life loss or out-of-window
-labels, but repeated scenes without finishing within 15 emulated minutes.
-Their Watch controls remain disabled. Inventory and rendering checks establish
-the displays separately; full-game and Android validation for these six ROMs
-remain unverified.
+The [ROM-derived Watch report](moves/verification/dl2/rom-derived-watch-host.json)
+covers 18 complete games on the six earlier revisions and one regression run
+on each 3.19 ROM. Each earlier ROM starts with a blank EEPROM at input phases
+0 and 8 ms and with initialized settings at 16 ms. US 2.11 and 3.00 use
+their defaults for the initialized case. The others use level 4. All 21 runs
+finished with all starting lives, 313 matching prompts inside the accepted
+windows and 11 treasure choices. Omitting the first input on US 2.11 or the
+last on European 3.16 caused a detected death. These are video-less host
+checks. Android and installed-APK playback remain unverified for this change.
 
-These are lightweight host checks. Signed ARM APK assembly and packaging checks pass as described below. Android
-emulator/installed-APK validation has not been run for this change. Other reports in the DL2
-verification directory do not certify this integration's Android behavior.
+The separate [offline score player](../tools/offline-moves/README.md#dl2-one-life-scores)
+completed all nine revisions without losing a life. See the
+[one-life replays](moves/verification/dl2/one-life-scores.json) for offline scores.
 
 ## Watch Mode matrices
 

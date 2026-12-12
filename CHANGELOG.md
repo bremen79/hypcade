@@ -3,6 +3,10 @@
 A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
+## TBD
+
+- Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
+
 ## v0.3
 
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
@@ -13,6 +17,7 @@ describes the current differences from upstream Hypseus Singe.
 - Minor changes to UI.
 - Add optional score/lives layouts and a separate Space Ace skill panel.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
+- Save game settings in one shared JSON file and let other launchers start games by ID.
 
 ## v0.2.1
 

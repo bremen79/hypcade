@@ -53,7 +53,12 @@ import java.util.concurrent.Future;
 /** Small platform-only launcher. There is no WebView, account, or network dependency. */
 public final class LauncherActivity extends Activity implements GameData.Listener {
     private static final int STORAGE_ACCESS = 40;
-    private static final int RUN_EMULATOR = 41;
+    private static final int LIBRARY_ACCESS = 41;
+    private int emulatorRequest = 42;
+    private String externalId;
+    private boolean replacing;
+    private boolean externalFinished;
+    private String externalError;
     private static final int BACKGROUND = 0xff160f0d;
     private static final int CARD = 0xff261915;
     private static final int TEXT = 0xfffff3d6;
@@ -163,22 +168,64 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         setup = new SetupSettings(this);
         gameProfiles = new GameProfiles(getSharedPreferences("games", MODE_PRIVATE), setup.directory());
         gameProfiles.adoptPreviousProfiles();
-        loadProfiles();
+        externalId = state == null ? requestedGame(getIntent()) : state.getString("externalId");
+        if (state != null) {
+            emulatorRequest = state.getInt("emulatorRequest", emulatorRequest);
+            emulatorOpen = state.getBoolean("emulatorOpen");
+        }
+        Object retained = getLastNonConfigurationInstance();
+        work = retained instanceof GameData.Work ? (GameData.Work) retained : new GameData.Work(this);
+        work.attach(this);
+        if (externalId != null) {
+            if (retained == null && !emulatorOpen) work.prepare(externalId);
+            return;
+        }
         reloadControls();
         inputManager=(android.hardware.input.InputManager)getSystemService(INPUT_SERVICE);
         if(inputManager!=null) inputManager.registerInputDeviceListener(deviceListener,null);
         buildInterface();
-        String saved = gameProfiles.read("draft", "");
-        if (state != null && gameProfiles.directory.equals(state.getString("gameFolder")))
-            saved = state.getString("draft", saved);
-        applyDraft(saved);
+        loadPreviousProfiles();
+        applyProfile(emptyProfile());
         refreshProfiles();
 
-        Object retained = getLastNonConfigurationInstance();
-        work = retained instanceof GameData.Work ? (GameData.Work) retained : new GameData.Work(this);
-        work.attach(this);
-        if (retained == null) work.prepare();
+        if (retained == null) {
+            work.prepare();
+            if (!setup.directory().isEmpty() && needsWriteAccess())
+                requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, LIBRARY_ACCESS);
+        }
         storageButton.requestFocus();
+    }
+
+    private static String requestedGame(Intent intent) {
+        if (!ExternalLibrary.ACTION.equals(intent.getAction())) return null;
+        try {
+            String id = intent.getStringExtra("game_id");
+            return id == null ? "" : id;
+        } catch (android.os.BadParcelableException malformed) {
+            return "";
+        }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String id = requestedGame(intent);
+        if (id == null && externalId == null) return;
+        // singleTask clears the old game. Discard any pending validation or result
+        // and recreate without the configuration views or their open dialogs.
+        externalId = id;
+        setIntent(intent);
+        emulatorOpen = false;
+        emulatorRequest = emulatorRequest == 65535 ? 42 : emulatorRequest + 1;
+        if (replacing) return;
+        replacing = true;
+        getWindow().getDecorView().setVisibility(View.INVISIBLE);
+        work.close();
+        recreate();
+    }
+
+    private void finishExternal(String error) {
+        if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+        finishAndRemoveTask();
     }
 
     private void buildInterface() {
@@ -252,6 +299,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         dataPath = text("Checking available storage…", 11, MUTED);
         dataPath.setTextIsSelectable(false);
         storage.addView(dataPath, spaced(-1, -2, 10));
+        storage.addView(text("Game settings are saved in Hypcade/hypcade-library.json on shared internal storage.",
+                12, MUTED));
 
         LinearLayout controller = card(setupSection);
         heading(controller, BuildConfig.ARCADE ? "2   CONTROLLER FOR ALL GAMES" : "CONTROLS FOR ALL GAMES");
@@ -338,7 +387,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             if (!applyingOptions) {
                 scoreLayout = checked ? LaunchConfig.SCORE_LEFT : LaunchConfig.SCORE_OFF;
                 rememberCurrent();
-                saveDraft();
+                saveSelection();
             }
         });
         scoreLayoutButton = choiceOption(advancedSection, "Show score and lives", view -> chooseSetting(
@@ -365,7 +414,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         debugButton = input(action("Debug", false, view -> showDebugMenu()));
         addEqual(tools, debugButton);
         addEqual(tools, action("Exit", false, view -> {
-            saveDraft();
+            saveSelection();
             releaseMenuControls();
             finishAndRemoveTask();
         }));
@@ -439,20 +488,29 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void rememberCurrent() {
-        if(currentId.isEmpty()) return;
-        LaunchConfig config=readProfile();
-        for(int i=0;i<profiles.size();i++) if(profiles.get(i).id.equals(config.id)) {profiles.set(i,config);config=null;break;}
-        if(config!=null) profiles.add(config);
-        for(int i=0;i<library.size();i++) if(library.get(i).id.equals(currentId)) library.set(i,readProfile());
-        persistProfiles();
+        if (currentId.isEmpty() || library.isEmpty() || scanning || externalId != null) return;
+        LaunchConfig config = readProfile();
+        for (int i = 0; i < profiles.size(); i++) {
+            LaunchConfig old = profiles.get(i);
+            if (!old.id.equals(currentId)) continue;
+            if (GameProfiles.fields(old).equals(GameProfiles.fields(config))) return;
+            profiles.set(i, config);
+            for (int j = 0; j < library.size(); j++)
+                if (library.get(j).id.equals(currentId)) library.set(j, config);
+            persistProfiles();
+            return;
+        }
     }
 
-    private void scanGames(boolean force) {
+    private void scanGames(boolean force) { scanGames(force, null); }
+
+    private void scanGames(boolean force, LaunchConfig edited) {
         if(!setupComplete() || work.busy || emulatorOpen) return;
         final String path=work.home.getAbsolutePath();
         if(!force && path.equals(scannedRoot)) return;
-        rememberCurrent();
+        if (edited == null && !library.isEmpty()) rememberCurrent();
         scannedRoot=path; scanning=true;
+        storageButton.setEnabled(false);
         final int generation=++scanGeneration;
         if(scanTask!=null) scanTask.cancel(true);
         library.clear(); refreshProfiles();
@@ -460,13 +518,21 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         playButton.setEnabled(false);
         final File home=work.home;
         final List<LaunchConfig> saved=new ArrayList<>(profiles);
+        final String selectedId = currentId.isEmpty() ? gameProfiles.read("selected", "") : currentId;
         final java.lang.ref.WeakReference<LauncherActivity> owner=new java.lang.ref.WeakReference<>(this);
         final android.os.Handler main=new android.os.Handler(android.os.Looper.getMainLooper());
         scanTask=scanner.submit(()->{
             GameScanner.Result result;
             String error=null;
-            try { result=GameScanner.scan(home,saved,()->Thread.currentThread().isInterrupted()); }
-            catch(IOException failure) { result=new GameScanner.Result();error=failure.getMessage(); }
+            try {
+                for (LaunchConfig config : ExternalLibrary.load(GameData.libraryFile(), home, true)) {
+                    if (edited != null && edited.id.equals(config.id)) continue;
+                    saved.removeIf(old -> old.id.equals(config.id));
+                    saved.add(config);
+                }
+                result=GameScanner.scan(home,saved,()->Thread.currentThread().isInterrupted());
+            }
+            catch(IOException | SecurityException failure) { result=new GameScanner.Result();error=failure.getMessage(); }
             final GameScanner.Result found=result;
             final String failure=error;
             if(Thread.currentThread().isInterrupted()) return;
@@ -474,7 +540,10 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                 LauncherActivity activity=owner.get();
                 if(activity==null || activity.isDestroyed() || generation!=activity.scanGeneration || !activity.setupComplete()) return;
                 activity.scanning=false;
+                activity.storageButton.setEnabled(true);
                 activity.library.addAll(found.games);
+                activity.profiles.clear();
+                activity.profiles.addAll(saved);
                 // Snapshot every first discovery, including games not selected yet.
                 for (LaunchConfig game : found.games) {
                     boolean known = false;
@@ -486,9 +555,9 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                         }
                     if (!known) activity.profiles.add(game);
                 }
-                activity.persistProfiles();
+                if (failure == null && !found.limited) activity.persistProfiles();
                 LaunchConfig selected=null;
-                for(LaunchConfig game:found.games) if(game.id.equals(activity.currentId)) selected=game;
+                for(LaunchConfig game:found.games) if(game.id.equals(selectedId)) selected=game;
                 if(selected==null && !found.games.isEmpty()) selected=found.games.get(0);
                 activity.applyProfile(selected==null ? activity.emptyProfile() : selected);
                 activity.refreshProfiles();
@@ -501,11 +570,29 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         });
     }
 
+    private void persistProfiles() {
+        GameProfiles settings = gameProfiles;
+        List<LaunchConfig> all = new ArrayList<>(profiles);
+        List<LaunchConfig> discovered = new ArrayList<>(library);
+        Context app = getApplicationContext();
+        ExternalLibrary.writer.execute(() -> {
+            File file = GameData.libraryFile();
+            try {
+                ExternalLibrary.save(file, new File(settings.directory), all, discovered);
+                settings.imported();
+            } catch (IOException | SecurityException error) {
+                android.util.Log.w("Hypcade", "Cannot update " + file, error);
+                runOnUiThread(() -> Toast.makeText(app, "Game settings were not saved. Check "
+                        + file + " and storage access.", Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
     private void saveManualSelection() {
         LaunchConfig config = readProfile();
         if (config.game.isEmpty() || config.framefile.isEmpty() ||
                 (config.game.equals("singe") && config.script.isEmpty())) {
-            saveDraft();
+            saveSelection();
             return;
         }
         try {
@@ -515,82 +602,46 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             for (int i = 0; i < profiles.size(); i++) if (profiles.get(i).id.equals(config.id)) index = i;
             if (index < 0) profiles.add(config); else profiles.set(index, config);
             currentId = config.id;
-            persistProfiles();
-            saveDraft();
+            saveSelection();
             refreshProfiles();
-            scanGames(true);
+            scanGames(true, config);
 
         } catch (IllegalArgumentException error) {
             showError(error.getMessage());
         }
     }
 
-    private void loadProfiles() {
+    private void loadPreviousProfiles() {
+        // Preserve the existing installation's IDs and overrides on first use.
         profiles.clear();
+        String previous = gameProfiles.read("profiles", null);
+        String draft = gameProfiles.read("draft", null);
+        if (previous == null && draft == null) return;
         try {
-            JSONArray array = new JSONArray(gameProfiles.read("profiles", "[]"));
+            JSONArray array = new JSONArray(previous == null ? "[]" : previous);
             for (int i = 0; i < array.length(); i++) {
-                JSONObject item = array.optJSONObject(i);
-                if (item != null) {
-                    LaunchConfig profile = fromJson(item);
-                    if (!profile.id.isEmpty()) profiles.add(profile);
-                }
+                LaunchConfig profile = ExternalLibrary.fromJson(array.getJSONObject(i));
+                if (!profile.id.isEmpty()) profiles.add(profile);
             }
-        } catch (JSONException ignored) {
+            if (draft != null && !draft.isEmpty())
+                gameProfiles.save("selected", new JSONObject(draft).optString("id", ""));
+        } catch (JSONException | IllegalArgumentException invalid) {
             Toast.makeText(this, "Saved profiles could not be read. Game files are still available.", Toast.LENGTH_LONG).show();
         }
     }
 
-    private void persistProfiles() {
-        JSONArray array = new JSONArray();
-        for (LaunchConfig profile : profiles) array.put(toJson(profile));
-        gameProfiles.save("profiles", array.toString());
+    private void saveSelection() {
+        if (!currentId.isEmpty() && !scanning && !replacing) gameProfiles.save("selected", currentId);
     }
 
-    private void saveDraft() {
-        if (gameProfiles != null && profileName != null) {
-            gameProfiles.save("draft", toJson(readProfile()).toString());
-        }
-    }
-
-    private void applyDraft(String saved) {
-        LaunchConfig draft = null;
-        try {
-            if (!saved.isEmpty()) draft = fromJson(new JSONObject(saved));
-        } catch (JSONException | IllegalArgumentException ignored) {
-            // The saved profile list remains usable if the draft is damaged.
-        }
-        if (draft == null) draft = profiles.isEmpty() ? emptyProfile() : profiles.get(0);
-        applyProfile(draft);
-    }
-
-    private static JSONObject toJson(LaunchConfig config) {
-        JSONObject json = new JSONObject();
-        try {
-            json.put("defaultGame", config.defaultGame).put("defaultVersion", config.defaultVersion);
-            json.put("scoreLayout", config.scoreLayout);
-            json.put("difficulty", config.difficulty);
-            json.put("skill", config.skill);
-            json.put("skillLayout", config.skillLayout);
-            json.put("id", config.id).put("name", config.name).put("game", config.game)
-                    .put("framefile", config.framefile).put("script", config.script)
-                    .put("extra", config.extraArguments).put("moves", config.moveMode).put("cue", config.timingCue);
-        } catch (JSONException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-        return json;
-    }
-
-    private static LaunchConfig fromJson(JSONObject json) {
-        return new LaunchConfig(json.optString("id", ""), json.optString("name", ""), json.optString("game", "lair"),
-                json.optString("framefile", ""), json.optString("script", ""), json.optString("extra", ""),
-                json.optInt("moves", MoveMode.OFF), json.optBoolean("cue", false), json.optInt("scoreLayout", LaunchConfig.defaultScoreLayout(json.optString("game", "lair"))), json.optInt("difficulty", -1), json.optInt("skill", 0),
-                json.optString("defaultGame", ""), json.optString("defaultVersion", ""), json.optInt("skillLayout", 0));
+    private boolean needsWriteAccess() {
+        return Build.VERSION.SDK_INT < 30 && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     private void chooseStorage() {
         if (work.busy || emulatorOpen) return;
-        saveDraft();
+        saveSelection();
         hideKeyboard();
         requestFolderAccess();
     }
@@ -614,9 +665,10 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                             showError("This Android installation has no all-files access settings. Shared game folders cannot be selected.");
                         }
                     }).show();
-        } else if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        } else if (needsWriteAccess() || checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE}, STORAGE_ACCESS);
+            requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE_ACCESS);
         } else {
             showStorageRoots();
         }
@@ -624,7 +676,11 @@ public final class LauncherActivity extends Activity implements GameData.Listene
 
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
-        if (request == STORAGE_ACCESS) {
+        if (externalId != null || replacing) return;
+        if (request == LIBRARY_ACCESS) {
+            if (needsWriteAccess()) showError("Write access is needed to save game settings.");
+            else scanGames(true);
+        } else if (request == STORAGE_ACCESS) {
             if (checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
                     == android.content.pm.PackageManager.PERMISSION_GRANTED) showStorageRoots();
             else showError("Storage access was not granted. Allow storage access to choose a game folder.");
@@ -677,7 +733,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     .setPositiveButton("Use this folder", (dialog, which) -> {
                         try {
                             rememberCurrent();
-                            saveDraft();
+                            saveSelection();
                             work.selectFolder(current);
                             scroll.smoothScrollTo(0, 0);
                         } catch (IOException error) {
@@ -691,11 +747,22 @@ public final class LauncherActivity extends Activity implements GameData.Listene
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == STORAGE_ACCESS && Build.VERSION.SDK_INT >= 30) {
+        if (replacing) return;
+        if (externalId == null && requestCode == STORAGE_ACCESS && Build.VERSION.SDK_INT >= 30) {
             if (Environment.isExternalStorageManager()) showStorageRoots();
             else showError("All files access is disabled. Enable it to choose a game folder.");
-        } else if (requestCode == RUN_EMULATOR) {
+        } else if (requestCode == emulatorRequest && emulatorOpen) {
             emulatorOpen = false;
+            if (externalId != null) {
+                boolean ok = resultCode == RESULT_OK && data != null &&
+                        data.getIntExtra(HypseusActivity.EXTRA_EXIT_CODE, -1) == 0;
+                // A replacement can deliver the old result before onNewIntent.
+                // Resolve it only after Android has delivered the pending intents.
+                externalFinished = true;
+                externalError = ok ? null : "Game stopped unexpectedly. Check the last log in Hypcade.";
+                if (resumed) getWindow().getDecorView().post(() -> onDataChanged(work));
+                return;
+            }
             if (resultCode == RESULT_OK && data != null && data.hasExtra(HypseusActivity.EXTRA_EXIT_CODE)) {
                 int code = data.getIntExtra(HypseusActivity.EXTRA_EXIT_CODE, -1);
                 boolean test = data.getBooleanExtra(HypseusActivity.EXTRA_SMOKE, false);
@@ -709,7 +776,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     if (code == 0 && effectiveGame().equals("lair2")) {
                         difficulty = savedDl2Difficulty();
                         rememberCurrent();
-                        saveDraft();
+                        saveSelection();
                     }
                     work.status = "Returned to launcher (native exit " + code + "). "
                             + "If the game did not start, open Debug → View last log.";
@@ -729,7 +796,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         if (!setupComplete() || (!watchMode && !setup.canPlay()) ||
                 (watchMode && !support.watch) || work.busy || emulatorOpen) return;
         rememberCurrent();
-        saveDraft();
+        saveSelection();
         hideKeyboard();
         work.validate(readProfile(), watchMode);
         scroll.smoothScrollTo(0, 0);
@@ -780,8 +847,12 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private void launch(String[] arguments, boolean smoke, int moves, boolean cue, boolean watchMode, int startSkill) {
-        if (emulatorOpen || (!smoke && (!setupComplete() || (!watchMode && !setup.canPlay())))) return;
-        saveDraft();
+        if (emulatorOpen) return;
+        if (!smoke && (!setupComplete() || (!watchMode && !setup.canPlay()))) {
+            if (externalId != null) finishExternal("Check the game folder and controls in Hypcade.");
+            return;
+        }
+        saveSelection();
         hideKeyboard();
         Intent intent = new Intent(this, HypseusActivity.class);
         intent.putExtra(HypseusActivity.EXTRA_ARGUMENTS, arguments);
@@ -795,11 +866,20 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         intent.putExtra(HypseusActivity.EXTRA_SMOKE, smoke);
         emulatorOpen = true;
         for (View input : inputs) input.setEnabled(false);
-        startActivityForResult(intent, RUN_EMULATOR);
+        startActivityForResult(intent, emulatorRequest);
     }
 
     @Override public void onDataChanged(GameData.Work changed) {
-        if (isFinishing() || isDestroyed()) return;
+        if (isFinishing() || isDestroyed() || replacing) return;
+        if (externalId != null) {
+            if (resumed && externalFinished) {
+                finishExternal(externalError);
+            } else if (resumed && !changed.busy && !emulatorOpen) {
+                if (changed.failed) finishExternal(changed.status);
+                else launchPending(changed);
+            }
+            return;
+        }
         if(scanning && (!setupComplete() || !changed.ready || changed.busy || changed.home==null || !changed.home.getAbsolutePath().equals(scannedRoot))) {
             ++scanGeneration;
             if(scanTask!=null) scanTask.cancel(true);
@@ -809,15 +889,15 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             gameProfiles = new GameProfiles(getSharedPreferences("games", MODE_PRIVATE), changed.home.getPath());
             scannedRoot = "";
             library.clear();
-            loadProfiles();
-            applyDraft(gameProfiles.read("draft", ""));
+            loadPreviousProfiles();
+            applyProfile(emptyProfile());
             refreshProfiles();
         }
         status.setText(changed.status);
         status.setTextColor(changed.failed ? 0xffffb1a8 : MUTED);
         progress.setVisibility(changed.busy ? View.VISIBLE : View.GONE);
         retry.setVisibility(!changed.busy && !changed.ready ? View.VISIBLE : View.GONE);
-        storageButton.setEnabled(!changed.busy && !emulatorOpen);
+        storageButton.setEnabled(!changed.busy && !emulatorOpen && !scanning);
         boolean complete = setupComplete();
         boolean available = !changed.busy && !emulatorOpen;
         if (complete != setupWasComplete) {
@@ -849,12 +929,14 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         setGameOption(watchButton, support.watch, canLaunch);
         dataPath.setText("Game folder\n" + (changed.home != null ? changed.home.getPath()
                 : setup.directory().isEmpty() ? "No storage selected" : setup.directory()));
-        if (resumed && !changed.busy) {
-            GameData.LaunchRequest request = changed.takeLaunch();
-            if (request != null) launch(request.arguments, false,
-                    request.config.moveMode, request.config.timingCue, request.watchMode,
-                    GameDifficulty.startSkill(request.config.effectiveGame(), request.config.skill));
-        }
+        if (resumed && !changed.busy) launchPending(changed);
+    }
+
+    private void launchPending(GameData.Work changed) {
+        GameData.LaunchRequest request = changed.takeLaunch();
+        if (request != null) launch(request.arguments, false,
+                request.config.moveMode, request.config.timingCue, request.watchMode,
+                GameDifficulty.startSkill(request.config.effectiveGame(), request.config.skill));
     }
 
     private void browse(Button field, boolean scripts) {
@@ -996,18 +1078,20 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         if(arcadeInput!=null) arcadeInput.release(this::mappedMenuKey);
         resumed = false;
         navigation.reset();
-        saveDraft();
+        saveSelection();
         super.onPause();
     }
 
     @Override protected void onSaveInstanceState(Bundle state) {
-        state.putString("gameFolder", gameProfiles.directory);
-        state.putString("draft", toJson(readProfile()).toString());
+        state.putString("externalId", externalId);
+        state.putInt("emulatorRequest", emulatorRequest);
+        state.putBoolean("emulatorOpen", emulatorOpen);
+        if (!replacing) saveSelection();
         super.onSaveInstanceState(state);
     }
 
     @Override public Object onRetainNonConfigurationInstance() {
-        return work;
+        return replacing ? null : work;
     }
 
     @Override protected void onDestroy() {
@@ -1143,7 +1227,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         control.setOnCheckedChangeListener((button, checked) -> {
             if (!applyingOptions && showScore != null && timingCue != null) {
                 rememberCurrent();
-                saveDraft();
+                saveSelection();
             }
         });
         parent.addView(control, spaced(-1, dp(50), 4));
@@ -1367,7 +1451,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     update.accept(which);
                     updateGameOptions();
                     rememberCurrent();
-                    saveDraft();
+                    saveSelection();
                     dialog.dismiss();
                 }).setNegativeButton("Cancel", null).show();
     }
