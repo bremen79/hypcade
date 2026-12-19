@@ -1538,9 +1538,23 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         optionRowPadding(view);
         view.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         view.setShowText(false);
-        int[][] states = {new int[]{-android.R.attr.state_enabled}, new int[]{android.R.attr.state_checked}, new int[]{}};
-        view.setThumbTintList(new ColorStateList(states, new int[]{0xff777777, ACCENT, 0xffb49a79}));
-        view.setTrackTintList(new ColorStateList(states, new int[]{0xff444444, 0xff8f2028, 0xff594335}));
+        // An opaque track keeps both positions visible against the red focus highlight.
+        ColorStateList colors = new ColorStateList(new int[][]{
+                {-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}
+        }, new int[]{0xff777777, ACCENT, 0xffc0bcb8});
+        GradientDrawable track = new GradientDrawable();
+        track.setCornerRadius(dp(12));
+        track.setColor(colors);
+        GradientDrawable thumb = new GradientDrawable();
+        thumb.setShape(GradientDrawable.OVAL);
+        thumb.setSize(dp(24), dp(24));
+        thumb.setColor(BACKGROUND);
+        thumb.setStroke(dp(3), colors);
+        view.setTrackTintList(null);
+        view.setTrackDrawable(track);
+        view.setSplitTrack(false);
+        view.setThumbTintList(null);
+        view.setThumbDrawable(thumb);
     }
 
     private Button action(String title, boolean primary, View.OnClickListener click) {
