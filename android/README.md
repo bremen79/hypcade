@@ -156,7 +156,7 @@ results are conditional on the ROM-created queue. Optimal continuation after
 arbitrary mistakes or deaths is outside this proof scope.
 
 
-**Options** includes Show FPS, CRT scanlines and game-specific settings.
+**Options** includes Show FPS, Scanlines and game-specific settings.
 Smooth video scaling and V-sync are enabled for every game.
 Changes take effect at the next launch. Unavailable controls are grayed out.
 
@@ -335,7 +335,7 @@ For example:
 -bank 0 00100000
 ```
 
-Command files initialize the CRT scanlines and FPS switches.
+Command files initialize the Scanlines and Show FPS switches.
 Hardware decoding is automatic. Score/lives and Space Ace skill displays default to Off. Their native display
 flags are controlled by the GUI rather than retained as independent switches.
 

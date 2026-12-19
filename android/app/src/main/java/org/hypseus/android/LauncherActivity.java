@@ -363,7 +363,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         advancedSection.setOrientation(LinearLayout.VERTICAL);
         styleSection(advanced, advancedSection, "Options", false);
         showFps = option(advancedSection, "Show FPS");
-        scanlines = option(advancedSection, "CRT scanlines (GPU)");
+        scanlines = option(advancedSection, "Scanlines");
         advancedSection.addView(manualSection);
         gameId = choiceOption(advancedSection, "Game / ROM override", view -> chooseGame());
         gameId.setHint("Choose ROM");

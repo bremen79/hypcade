@@ -125,7 +125,7 @@ crops retain an intermediate rendering path. Decoder and renderer threads
 coordinate access to video data, and textures are destroyed on the rendering
 thread.
 
-The CRT option uses an adaptation of Greg Hogan's **zfast-crt** shader. Video
+The Scanlines option uses an adaptation of Greg Hogan's **zfast-crt** shader. Video
 and game text receive one GPU CRT pass. ROM-generated text and calculated
 moves share the cached-font `draw_singleline_LDP1450()` renderer. Android keeps
 three ROM text lines, caches their glyph geometry, and draws each as one SDL
