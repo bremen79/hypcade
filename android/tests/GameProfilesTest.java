@@ -63,13 +63,15 @@ final class GameProfilesTest {
 
         LaunchConfig custom = new LaunchConfig(discovered.id, "My Ace", "ace", discovered.framefile,
                 "", "-version 3 -fastboot", MoveMode.MAX_SCORE, true, LaunchConfig.SCORE_RIGHT,
-                2, 1, "ace", "3", 2);
+                2, 1, "ace", "3", 2, 0);
         secondLibrary.save("selected", custom.id);
         GameProfiles restart = new GameProfiles(preferences, secondLibrary.directory);
         check(restart.read("selected", "").equals(custom.id), "Lost launcher selection");
         Map<String, Object> fields = GameProfiles.fields(custom);
         LaunchConfig decoded = GameProfiles.decode(custom.id, (key, fallback) ->
                 fields.getOrDefault(key, fallback).toString());
+        check(decoded.lives == 0, "Lost unlimited lives");
+        check(discovered.lives == 3, "New game must start with three lives");
         check(fields.equals(GameProfiles.fields(decoded)), "Lost game settings");
         firstLibrary.imported();
         check(firstLibrary.read("profiles", "").isEmpty() && firstLibrary.read("draft", "").isEmpty(),

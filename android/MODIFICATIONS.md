@@ -82,6 +82,13 @@ using this mapping. The launcher reads the saved level when initializing the
 choice and refreshes it after a successful session. Other DL2 ROM revisions
 keep this control disabled.
 
+The [Lives selector](README.md#video-sound-and-moves) applies after the
+operator settings. Classic boards use DIP switches. European boards use
+switches for starting lives and suppress counter decrements for unlimited
+play. DL2 and Space Ace ’91 adjust the start, continue and life-loss
+instructions in the verified program in memory. These overrides leave the
+ROM files and saved life settings in EEPROM unchanged.
+
 ## Games stay on the SD card
 
 ROMs, videos, audio and scripts are read directly from the selected folder.

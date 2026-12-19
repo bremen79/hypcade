@@ -152,6 +152,13 @@ The separate [offline score player](../tools/offline-moves/README.md#dl2-one-lif
 completed all nine revisions without losing a life. See the
 [one-life replays](moves/verification/dl2/one-life-scores.json) for offline scores.
 
+## Lives
+
+Video-less tests covered 29 ROMs with all three [Lives settings](README.md#video-sound-and-moves).
+After a missed move, 3 dropped to 2 and 5 dropped to 4. Unlimited retained
+3 through retries. All nine DL2 revisions restored 5 after a paid continue
+with 5 selected. These checks used host emulation.
+
 ## Watch Mode matrices
 
 The matrices exercise distinct retained policies. Cine covers DLE21, Space Ace

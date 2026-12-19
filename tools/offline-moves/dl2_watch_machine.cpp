@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <string>
 #include <SDL3/SDL.h>
+#include "../../android/app/jni/arcade_dl2.h"
 #include <jni.h>
 #include <zlib.h>
 #undef OF
@@ -238,7 +239,9 @@ extern "C" JNIEXPORT jboolean JNICALL Java_org_hypseus_android_NativeRomMachine_
 #ifdef DL2_SCORE_TEST
  prompts=!getenv("DL2_HINTS_OFF");
 #endif
- if(!arcade_configure_dl2_moves(ram,sizeof ram,prompts,board.m_shortgamename,g_dl2_ver))return false;
+ const auto *profile=verify_dl2_rom(ram,sizeof ram,board.m_shortgamename,g_dl2_ver);
+ if(!profile)return false;
+ arcade_configure_dl2_moves(ram,profile,prompts);
  if(level==-1)memset(board.EEPROM_9536,0,sizeof board.EEPROM_9536);
  arcade_prepare_dl2_eeprom(board.EEPROM_9536[0]);
  if(g_dl2_ver==6)patch_driver();

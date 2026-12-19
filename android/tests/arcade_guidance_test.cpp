@@ -1,5 +1,6 @@
 /* Hypcade: Copyright (C) 2026 Francesco Orabona. */
 #include "arcade_guidance.h"
+#include "arcade_lives.h"
 #include "arcade_signature.h"
 #include "arcade_move_policy.h"
 #include "arcade_euro_policy.h"
@@ -12,7 +13,35 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+static bool configure_dl2(uint8_t *memory, size_t size, bool visual,
+                          const char *game = "lair2", int version = 6) {
+    const auto *profile = verify_dl2_rom(memory, size, game, version);
+    arcade_configure_dl2_moves(memory, profile, visual);
+    return profile != nullptr;
+}
+
 int main(int argc, char **argv) {
+    for (int lives : {3, 5, 0}) {
+        for (unsigned raw = 0; raw < 256; ++raw) {
+            uint8_t a = raw, b = raw;
+            arcade_lives::classic(a, b, false, lives);
+            assert(a == ((raw & ~32u) | (lives == 5 ? 32 : 0)));
+            assert(b == ((raw & ~4u) | (lives ? 0 : 4)));
+            a = b = raw;
+            arcade_lives::classic(a, b, true, lives);
+            assert(a == ((raw & ~2u) | (lives == 5 ? 0 : 2)));
+            assert(b == ((raw & ~32u) | (lives ? 32 : 0)));
+            b = raw;
+            arcade_lives::european(b, "lair_ita", lives);
+            assert(2 + ((~b >> 4) & 3) == (lives ? lives : 3));
+            assert((b & 0xcf) == (raw & 0xcf));
+        }
+    }
+    assert(arcade_lives::euroDeath("aceeuro", 0xa239, 0xc3, 0xc2));
+    assert(arcade_lives::euroDeath("laireuro", 0xa149, 3, 2));
+    assert(!arcade_lives::euroDeath("laireuro", 0xa231, 3, 2));
+    assert(!arcade_lives::euroDeath("aceeuro", 0xa231, 0xc3, 0));
+    assert(!arcade_lives::euroDeath("lair_d2", 0xa14b, 3, 2));
     {
         PhilipsText page;
         std::string output[PhilipsText::rows];
@@ -64,6 +93,13 @@ int main(int argc, char **argv) {
             memory[0xa231]=memory[0xa239]=0;
         } else {
             assert(arcade_i86_observer);
+            for (int lives : {3, 5, 0}) {
+                auto copy = memory;
+                assert(arcade_lives::ace91(copy.data() + origin, lives));
+                assert(copy[origin + 0xa6f] == (lives ? lives : 3));
+                assert(copy[origin + 0xd91] == (lives ? lives : 3));
+                assert(copy[origin + 0x882] == (lives ? 0xfe : 0x90));
+            }
             const unsigned shift=euro91?0x280:0, data=0x10000;
             arcade_i86_observer(data+0xd64,data,0);
             // Initialization hook runs after the ROM writes the participant ID.
@@ -117,7 +153,14 @@ int main(int argc, char **argv) {
         }
         for (bool on : {false,true}) {
             auto memory=original;
-            assert(arcade_configure_dl2_moves(memory.data(),memory.size(),on,"lair2",version));
+            const auto *profile = verify_dl2_rom(memory.data(), memory.size(), "lair2", version);
+            assert(profile && profile->player == layout->player);
+            for (int lives : {3, 5, 0}) {
+                auto copy = memory;
+                assert(arcade_lives::dl2(copy.data() + 0xf0000, profile, lives));
+                assert(std::equal(copy.begin() + 0xf4000, copy.end(), memory.begin() + 0xf4000));
+            }
+            arcade_configure_dl2_moves(memory.data(), profile, on);
             for (unsigned i=0;i<memory.size();++i) {
                 uint8_t expected=original[i];
                 if (layout->gate && (i==gate || i==gate+1)) expected=on ? 0x90 : (i==gate ? 0x7d : 0x55);
@@ -143,7 +186,7 @@ int main(int argc, char **argv) {
         // is decoded from copied ROM bytes with its live accepted window.
         auto live=original;
         std::copy(original.begin()+0xf0000,original.end(),live.begin()+0x10000);
-        assert(arcade_configure_dl2_moves(live.data(),live.size(),true,layout->game,version));
+        assert(configure_dl2(live.data(),live.size(),true,layout->game,version));
         auto word=[&](unsigned at,unsigned value){live[0x10000+at]=value&255;live[0x10001+at]=value>>8;};
         ScoreboardState score;
         word(layout->player-4,2);word(layout->player+2,3);word(layout->player+4,2);
@@ -205,15 +248,15 @@ int main(int argc, char **argv) {
         assert(!arcade_has_calculated_moves(layout->game));
         std::printf("DL2 version %d: %u actionable records verified from complete %u-record ROM inventory\n",version,checked,layout->count);
         auto memory=original;memory[0xf0100]^=1;auto corrupted=memory;
-        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",version));
+        assert(!configure_dl2(memory.data(),memory.size(),true,"lair2",version));
         assert(memory==corrupted);
         assert(!arcade_dl2_busy_low());
         memory=original;
-        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"ace91",version));
+        assert(!configure_dl2(memory.data(),memory.size(),true,"ace91",version));
         assert(memory==original);
-        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",4));
+        assert(!configure_dl2(memory.data(),memory.size(),true,"lair2",4));
         assert(memory==original);
-        assert(!arcade_configure_dl2_moves(memory.data(),memory.size(),true,"lair2",version==6 ? 8 : 6));
+        assert(!configure_dl2(memory.data(),memory.size(),true,"lair2",version==6 ? 8 : 6));
         assert(memory==original);
         puts("Pinned DL2 ROM: read-only older guidance or exact native prompt gates; text, inventory, CRC and revision guards passed");
         return 0;
@@ -338,9 +381,9 @@ int main(int argc, char **argv) {
 
     std::vector<uint8_t> memory(0x100000, 0);
     // Unknown ROM bytes must never be patched, even under a supported name.
-    assert(!arcade_configure_dl2_moves(memory.data(), memory.size(), true));
-    assert(!arcade_configure_dl2_moves(memory.data(), memory.size(), false));
-    assert(!arcade_configure_dl2_moves(memory.data(), 1, true));
+    assert(!configure_dl2(memory.data(), memory.size(), true));
+    assert(!configure_dl2(memory.data(), memory.size(), false));
+    assert(!configure_dl2(memory.data(), 1, true));
     assert(memory[0xf27f9] == 0 && memory[0xf2804] == 0);
     char native_text[32];
     const uint8_t philips[]="D/W0807@LEFT    @";

@@ -5,6 +5,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+static inline uint32_t arcade_rom_crc(const uint8_t *memory, size_t size) {
+    uint32_t crc = UINT32_MAX;
+    for (size_t i = 0; i < size; ++i) {
+        crc ^= memory[i];
+        for (unsigned bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ (0xedb88320U & (0U - (crc & 1U)));
+    }
+    return ~crc;
+}
+
 /* Cinematronics input table, 16 records of 16 bytes. ROMs reuse these RAM
  * slots without clearing unused outcome bytes or scratch space after a death.
  * Hash only the input descriptor, window count and outcomes actually selected

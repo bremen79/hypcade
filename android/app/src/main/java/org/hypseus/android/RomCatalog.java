@@ -18,11 +18,13 @@ final class RomCatalog {
     private static final int FAST_BOOT = 1 << 3;
     private static final int SKILL_SELECTION = 1 << 4;
     private static final int SKILL_DISPLAY = 1 << 5;
+    private static final int LIVES = 1 << 6;
     private static final int UNLISTED = 1 << 7;
 
     private static final int PLACED_SCOREBOARD = SCOREBOARD | SCORE_PLACEMENT;
+    private static final int LIVES_AND_SCORE = PLACED_SCOREBOARD | LIVES;
     private static final int CLASSIC_SCOREBOARD = PLACED_SCOREBOARD | DEFAULT_SCOREBOARD;
-    private static final int CLASSIC_ACE = CLASSIC_SCOREBOARD | FAST_BOOT | SKILL_SELECTION | SKILL_DISPLAY;
+    private static final int CLASSIC_ACE = CLASSIC_SCOREBOARD | LIVES | FAST_BOOT | SKILL_SELECTION | SKILL_DISPLAY;
 
     private static final class Rom {
         final String name;
@@ -51,31 +53,31 @@ final class RomCatalog {
         add("cobraconv", "Cobra Command");
         add("cobram3", "Cobra Command");
 
-        add("lair", "Dragon’s Lair F2", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_f", "Dragon’s Lair F", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_e", "Dragon’s Lair E", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_d", "Dragon’s Lair D", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_c", "Dragon’s Lair C", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_b", "Dragon’s Lair B", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_a", "Dragon’s Lair A", CLASSIC_SCOREBOARD | FAST_BOOT);
-        add("lair_n1", "Dragon’s Lair serial no. 1", CLASSIC_SCOREBOARD);
-        add("lair_x", "Dragon’s Lair early revision", CLASSIC_SCOREBOARD);
-        add("laireuro", "Dragon’s Lair European", PLACED_SCOREBOARD);
-        add("lair_d2", "Dragon’s Lair European D2", PLACED_SCOREBOARD);
-        add("lair_ita", "Dragon’s Lair Italian", PLACED_SCOREBOARD);
-        add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("lair", "Dragon’s Lair F2", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_f", "Dragon’s Lair F", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_e", "Dragon’s Lair E", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_d", "Dragon’s Lair D", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_c", "Dragon’s Lair C", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_b", "Dragon’s Lair B", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_a", "Dragon’s Lair A", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair_n1", "Dragon’s Lair serial no. 1", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_x", "Dragon’s Lair early revision", CLASSIC_SCOREBOARD | LIVES);
+        add("laireuro", "Dragon’s Lair European", LIVES_AND_SCORE);
+        add("lair_d2", "Dragon’s Lair European D2", LIVES_AND_SCORE);
+        add("lair_ita", "Dragon’s Lair Italian", LIVES_AND_SCORE);
+        add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
         add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | FAST_BOOT | UNLISTED);
         add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD | FAST_BOOT);
 
-        add("lair2", "Dragon’s Lair II US 3.19", PLACED_SCOREBOARD);
-        add("lair2_318", "Dragon’s Lair II US 3.18", PLACED_SCOREBOARD);
-        add("lair2_315", "Dragon’s Lair II US 3.15", PLACED_SCOREBOARD);
-        add("lair2_314", "Dragon’s Lair II US 3.14", PLACED_SCOREBOARD);
-        add("lair2_300", "Dragon’s Lair II US 3.00", PLACED_SCOREBOARD);
-        add("lair2_211", "Dragon’s Lair II US 2.11", PLACED_SCOREBOARD);
-        add("lair2_319_euro", "Dragon’s Lair II European 3.19", PLACED_SCOREBOARD);
-        add("lair2_316_euro", "Dragon’s Lair II European 3.16", PLACED_SCOREBOARD);
-        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", PLACED_SCOREBOARD);
+        add("lair2", "Dragon’s Lair II US 3.19", LIVES_AND_SCORE);
+        add("lair2_318", "Dragon’s Lair II US 3.18", LIVES_AND_SCORE);
+        add("lair2_315", "Dragon’s Lair II US 3.15", LIVES_AND_SCORE);
+        add("lair2_314", "Dragon’s Lair II US 3.14", LIVES_AND_SCORE);
+        add("lair2_300", "Dragon’s Lair II US 3.00", LIVES_AND_SCORE);
+        add("lair2_211", "Dragon’s Lair II US 2.11", LIVES_AND_SCORE);
+        add("lair2_319_euro", "Dragon’s Lair II European 3.19", LIVES_AND_SCORE);
+        add("lair2_316_euro", "Dragon’s Lair II European 3.16", LIVES_AND_SCORE);
+        add("lair2_319_span", "Dragon’s Lair II Spanish 3.19", LIVES_AND_SCORE);
 
         add("esh", "Esh’s Aurunmilla");
         add("eshalt", "Esh’s Aurunmilla (alternate)");
@@ -92,10 +94,10 @@ final class RomCatalog {
         add("ace", "Space Ace A3", CLASSIC_ACE);
         add("ace_a2", "Space Ace A2", CLASSIC_ACE);
         add("ace_a", "Space Ace A", CLASSIC_ACE);
-        add("aceeuro", "Space Ace European", PLACED_SCOREBOARD | SKILL_DISPLAY);
+        add("aceeuro", "Space Ace European", LIVES_AND_SCORE | SKILL_DISPLAY);
         add("sae", "Space Ace Enhanced", CLASSIC_ACE);
-        add("ace91", "Space Ace ’91 US", PLACED_SCOREBOARD);
-        add("ace91_euro", "Space Ace ’91 European", PLACED_SCOREBOARD);
+        add("ace91", "Space Ace ’91 US", LIVES_AND_SCORE);
+        add("ace91_euro", "Space Ace ’91 European", LIVES_AND_SCORE);
 
         add("blazer", "Star Blazer");
         add("sdq", "Super Don Quix-ote");
@@ -135,6 +137,7 @@ final class RomCatalog {
     static boolean supportsScore(String game) { return has(game, SCOREBOARD); }
     static boolean supportsScorePlacement(String game) { return has(game, SCORE_PLACEMENT); }
     static boolean usesDefaultScoreboard(String game) { return has(game, DEFAULT_SCOREBOARD); }
+    static boolean supportsLives(String game) { return has(game, LIVES); }
     static boolean supportsFastBoot(String game) { return has(game, FAST_BOOT); }
     static boolean supportsSkillSelection(String game) { return has(game, SKILL_SELECTION); }
     static boolean supportsSkillDisplay(String game) { return has(game, SKILL_DISPLAY); }

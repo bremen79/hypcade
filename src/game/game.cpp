@@ -644,7 +644,11 @@ bool game::load_roms()
     auto load = [&](const char *filename, const char *archive, unsigned size,
                     Uint32 crc, Uint8 *destination) {
         const char *directory = archive ? archive : m_shortgamename;
-        const bool check_crc = !m_crc_disabled && crc != 0;
+        bool check_crc = !m_crc_disabled && crc != 0;
+#ifdef __ANDROID__
+        // In-memory life patches require the exact program revision.
+        if (m_lives >= 0) check_crc = true;
+#endif
         const auto result = reader.load(directory, filename, size, destination, check_crc);
         if (!result.loaded) {
             const string dir = g_homedir.get_romdir();
@@ -663,6 +667,9 @@ bool game::load_roms()
             snprintf(message, sizeof(message), "ROM CRC checked failed for %s, expected %x, got %x",
                      filename, crc, result.crc);
             LOGW << message;
+#ifdef __ANDROID__
+            if (m_lives >= 0) return false;
+#endif
         }
         return true;
     };

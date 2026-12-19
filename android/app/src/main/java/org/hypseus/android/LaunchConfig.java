@@ -51,6 +51,7 @@ public final class LaunchConfig {
     public final int skillLayout;
     public final int scoreLayout;
     public final int difficulty;
+    public final int lives;
     public final int skill;
 
     private static final Set<String> MANAGED_OPTIONS = new HashSet<>(Arrays.asList(
@@ -96,6 +97,14 @@ public final class LaunchConfig {
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments, int moveMode, boolean timingCue, int scoreLayout,
                         int difficulty, int skill, String defaultGame, String defaultVersion, int skillLayout) {
+        this(id, name, game, framefile, script, extraArguments, moveMode, timingCue, scoreLayout,
+                difficulty, skill, defaultGame, defaultVersion, skillLayout, 3);
+    }
+
+    LaunchConfig(String id, String name, String game, String framefile, String script,
+                 String extraArguments, int moveMode, boolean timingCue, int scoreLayout,
+                 int difficulty, int skill, String defaultGame, String defaultVersion, int skillLayout, int lives) {
+        this.lives = lives == 0 || lives == 5 ? lives : 3;
         this.skillLayout = skillLayout >= 0 && skillLayout < SKILL_LAYOUTS.length ? skillLayout : 0;
         this.defaultGame = clean(defaultGame).toLowerCase(Locale.ROOT);
         this.defaultVersion = clean(defaultVersion);
@@ -128,12 +137,12 @@ public final class LaunchConfig {
 
     public LaunchConfig withId(String newId) {
         return new LaunchConfig(newId, name, game, framefile, script,
-                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout);
+                extraArguments, moveMode, timingCue, scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout, lives);
     }
 
     LaunchConfig withDefault(String detected, String version) {
         return new LaunchConfig(id, name, game, framefile, script, extraArguments,
-                moveMode, timingCue, scoreLayout, difficulty, skill, detected, version, skillLayout);
+                moveMode, timingCue, scoreLayout, difficulty, skill, detected, version, skillLayout, lives);
     }
 
     LaunchConfig discoverDefault(File root) throws IOException {
@@ -226,6 +235,10 @@ public final class LaunchConfig {
         }
         inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash"));
         args.addAll(GameDifficulty.arguments(effective, difficulty, skill, inherited));
+        if (RomCatalog.supportsLives(effective)) {
+            args.add("-lives");
+            args.add(Integer.toString(lives));
+        }
         for (String argument : args) checkArgument(argument);
         return args.toArray(new String[0]);
     }

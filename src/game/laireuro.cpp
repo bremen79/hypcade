@@ -3,6 +3,7 @@
  * See android/MODIFICATIONS.md. Original notices are retained below. */
 #ifdef __ANDROID__
 #include "../../android/app/jni/arcade_guidance.h"
+#include "../../android/app/jni/arcade_lives.h"
 #include "../scoreboard/scoreboard_collection.h"
 #include "../scoreboard/scoreboard_state.h"
 #include "../video/video_android.h"
@@ -164,6 +165,7 @@ bool laireuro::init()
     if (!game::init()) return false;
     arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem),
         m_software_scoreboard || video::android_video::show_skill());
+    if (m_lives >= 0) arcade_lives::european(m_banks[3], m_shortgamename, m_lives);
     if (m_software_scoreboard) {
         ScoreboardState state;
         const bool ace = !strcmp(m_shortgamename,"aceeuro");
@@ -289,6 +291,10 @@ void laireuro::cpu_mem_write(Uint16 addr, Uint8 value)
 
     // ram
     else if (addr >= 0xa000 && addr <= 0xa7ff) {
+#ifdef __ANDROID__
+        if (m_lives == 0 && arcade_lives::euroDeath(m_shortgamename, addr, m_cpumem[addr], value))
+            return;
+#endif
         m_cpumem[addr] = value;
     }
 

@@ -1242,6 +1242,12 @@ bool parse_cmd_line(int argc, char **argv)
             } else if (strcasecmp(s, "-spaceace91") == 0) {
                 set_frame_modifier(MOD_SA91);
                 printline("Setting to play a Space Ace '91 disc");
+#ifdef __ANDROID__
+            } else if (strcasecmp(s, "-lives") == 0) {
+                get_next_word(s, sizeof(s));
+                if (strcmp(s, "3") && strcmp(s, "5") && strcmp(s, "0")) return false;
+                g_game->m_lives = atoi(s);
+#endif
             } else if (strcasecmp(s, "-preset") == 0) {
                 get_next_word(s, sizeof(s));
                 i = atoi(s);

@@ -28,6 +28,7 @@
 #include "game.h"
 #ifdef __ANDROID__
 class IScoreboard;
+struct Dl2Profile;
 #endif
 
 #define DL2_OVERLAY_W 320
@@ -109,6 +110,7 @@ class lair2 : public game
     bool m_difficulty_requested = false;
     bool m_difficulty_rom_verified = false;
 #ifdef __ANDROID__
+    const Dl2Profile *m_dl2_profile = nullptr;
     IScoreboard *m_android_scoreboard = nullptr;
     void update_android_scoreboard();
 #endif

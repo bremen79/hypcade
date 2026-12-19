@@ -3,6 +3,7 @@
  * integration. See android/MODIFICATIONS.md. Original notices are retained below. */
 #ifdef __ANDROID__
 #include "../../android/app/jni/arcade_guidance.h"
+#include "../../android/app/jni/arcade_lives.h"
 #endif
 /*
 * ____ DAPHNE COPYRIGHT NOTICE ____
@@ -632,6 +633,10 @@ SDL_Surface *lair_get_active_overlay()
 
 bool lair::init()
 {
+#ifdef __ANDROID__
+    if (m_lives >= 0)
+        arcade_lives::classic(m_switchA, m_switchB, m_game_type == GAME_ACE, m_lives);
+#endif
     bool bResult = true;
 
     cpu::init();

@@ -39,8 +39,8 @@ void arcade_watch_publish_game_started(bool started);
 unsigned arcade_visual_controls();
 bool arcade_dl2_busy_low();
 void arcade_prepare_dl2_eeprom(uint16_t &marker);
-bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
-                                const char *game = "lair2", int version = 6);
+struct Dl2Profile;
+void arcade_configure_dl2_moves(uint8_t *memory, const Dl2Profile *profile, bool visual);
 bool arcade_decode_dl2_philips_text(const uint8_t *command, size_t size, char (&text)[32]);
 
 // Read-only instruction observations, configured only for pinned extra layouts.

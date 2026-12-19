@@ -123,13 +123,14 @@ with tempfile.TemporaryDirectory(prefix="hypseus-guidance-") as tmp:
                     raw=Path(tmp)/('dl2-%d.bin'%version);raw.write_bytes(rom)
                     checked=subprocess.run([str(binary),str(raw),str(version)],check=True,text=True,capture_output=True)
                     print(checked.stdout,end="")
-                    audit=audit_dl2_instructions(rom,version,(root/'android/app/jni/arcade_guidance.cpp').read_text())
+                    audit=audit_dl2_instructions(rom,version,(root/'android/app/jni/arcade_dl2.h').read_text())
                     audit['actionable_records']=int(re.search(r': (\d+) actionable records',checked.stdout).group(1))
                     found[version]=dict(version=version,crc32='%08x'%crc,rom_sha256=hashlib.sha256(rom).hexdigest(),passed=True,rom_instructions=audit)
         if len(found)!=9:raise ValueError('Supply all nine upstream-supported DL2 ZIPs')
         if args.report:
             sources=['android/tests/arcade_guidance_test.cpp','android/tests/test_arcade_guidance.py',
                      'android/app/jni/arcade_guidance.cpp','android/app/jni/arcade_guidance.h',
+                     'android/app/jni/arcade_dl2.h','android/app/jni/arcade_signature.h','android/app/jni/arcade_lives.h',
                      'android/app/jni/android_philips_text.h','src/scoreboard/scoreboard_state.h']
             report=dict(scope='Host ROM identities, complete move-record inventories, live windows, native treasure selection and per-player collection, read-only older-ROM guidance, four-byte 3.19 prompt patches, score/life adapters and Philips text parsing; no Android runtime execution',
                         all_passed=True,cases=[found[k] for k in sorted(found)],sa_scoreboards=sa_results,

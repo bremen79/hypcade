@@ -130,6 +130,10 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private Button scoreLayoutButton;
     private int scoreLayout = LaunchConfig.defaultScoreLayout("");
     private Button difficultyButton;
+    private Button livesButton;
+    private static final String[] LIVES = {"3", "5", "Unlimited"};
+    private static final int[] LIFE_COUNTS = {3, 5, 0};
+    private int lives = 3;
     private Button skillButton;
     private Button skillDisplayButton;
     private int skillLayout;
@@ -380,6 +384,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         gameId = choiceOption(advancedSection, "Game / ROM override", view -> chooseGame());
         gameId.setHint("Choose ROM");
         fastBoot = option(advancedSection, "Fast startup");
+        livesButton = choiceOption(advancedSection, "Lives", view -> chooseSetting(
+                "Lives", LIVES, livesIndex(), value -> lives = LIFE_COUNTS[value]));
         difficultyButton = choiceOption(advancedSection, "Difficulty", view -> chooseDifficulty());
         skillButton = choiceOption(advancedSection, "Skill", view -> chooseSkill());
         showScore = option(advancedSection, "Show score and lives");
@@ -436,7 +442,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private LaunchConfig readProfile() {
         return new LaunchConfig(currentId, profileName.getText().length() == 0 ? profileTitle() : profileName.getText().toString(), selectedGame,
                 framefile.getText().toString(), script.getText().toString(), selectedOptions(),
-                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout);
+                moveMode, timingCue.isChecked(), scoreLayout, difficulty, skill, defaultGame, defaultVersion, skillLayout, lives);
     }
 
     private void applyProfile(LaunchConfig config) {
@@ -450,6 +456,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         script.setText(config.script);
         extras = config.extraArguments;
         difficulty = config.difficulty;
+        lives = config.lives;
         skill = config.skill;
         skillLayout = config.skillLayout;
         List<String> options = safeOptions();
@@ -1331,12 +1338,15 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
             difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
             skill = 0;
+            lives = 3;
             moveMode = MoveMode.OFF;
             profileName.setText(profileTitle());
         }
         updateGameOptions();
         saveManualSelection();
     }
+
+    private int livesIndex() { return lives == 0 ? 2 : lives == 5 ? 1 : 0; }
 
     private void updateGameOptions() {
         List<String> options = safeOptions();
@@ -1352,6 +1362,8 @@ public final class LauncherActivity extends Activity implements GameData.Listene
             if (difficulty < 0 || difficulty >= levels.length) difficulty = savedDl2Difficulty();
         } else if (difficulty < 0 || difficulty >= levels.length)
             difficulty = GameDifficulty.importedSelection(selectedGame, options);
+        setGameOption(livesButton, RomCatalog.supportsLives(game), available);
+        livesButton.setText(LIVES[livesIndex()]);
         setGameOption(difficultyButton, levels.length > 1, available);
         if (levels.length > 1) difficultyButton.setText(levels[difficulty]);
         setGameOption(skillButton, RomCatalog.supportsSkillSelection(game), available);

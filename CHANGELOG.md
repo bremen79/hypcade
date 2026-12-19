@@ -5,6 +5,7 @@ describes the current differences from upstream Hypseus Singe.
 
 ## TBD
 
+- Choose 3, 5 or unlimited lives for Dragon’s Lair, Dragon’s Lair II and Space Ace.
 - Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
 
 ## v0.3

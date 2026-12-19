@@ -56,6 +56,7 @@ final class GameProfiles {
         values.put("cue", game.timingCue);
         values.put("scoreLayout", game.scoreLayout);
         values.put("difficulty", game.difficulty);
+        values.put("lives", game.lives);
         values.put("skill", game.skill);
         values.put("skillLayout", game.skillLayout);
         values.put("defaultGame", game.defaultGame);
@@ -69,7 +70,8 @@ final class GameProfiles {
                 Integer.parseInt(get.apply("moves", "0")), Boolean.parseBoolean(get.apply("cue", "false")),
                 Integer.parseInt(get.apply("scoreLayout", "0")), Integer.parseInt(get.apply("difficulty", "-1")),
                 Integer.parseInt(get.apply("skill", "0")), get.apply("defaultGame", ""),
-                get.apply("defaultVersion", ""), Integer.parseInt(get.apply("skillLayout", "0")));
+                get.apply("defaultVersion", ""), Integer.parseInt(get.apply("skillLayout", "0")),
+                Integer.parseInt(get.apply("lives", "3")));
     }
 
     private String key(String name) { return name + ":" + directory; }

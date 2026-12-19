@@ -5,7 +5,7 @@
 // RAM layout knowledge adapted from Jeff Nyman's laser-vault (GPL-3.0),
 // commit 1f12c84dfabf3c8e5d028c8804b2f96678c798fa. See Android notices.
 #include "arcade_guidance.h"
-#include "arcade_signature.h"
+#include "arcade_dl2.h"
 #include "arcade_move_catalog.h"
 #include "arcade_euro_policy.h"
 #include <atomic>
@@ -54,38 +54,12 @@ ArcadeMove arcade_decode_euro(const uint8_t *memory, size_t size, const char *ga
     return result;
 }
 
-// Upstream-supported DL2 revisions. A zero gate means ROM-derived overlay
-// text, because that revision has no native gameplay prompt routine. Addresses
-// come from each ROM's move loader and prompt branch, not translated US RAM.
-struct Dl2PromptProfile {
-    const char *game;
-    int version;
-    uint32_t crc;
-    unsigned player, records, table, frame, opens, closes, gate, count;
-    unsigned items;
-};
-static const Dl2PromptProfile dl2_prompts[] = {
-    {"lair2_211",1,0x9f2660a3U,0x4cb8,0x4ca2,0x5214,0x9564,0x956c,0x9566,0,1192,0x961e},
-    {"lair2_300",2,0xdec4f2e3U,0x4bb6,0x4ba0,0x4eca,0x9434,0x943c,0x9436,0,1194,0x94ee},
-    {"lair2_314",3,0xaf92b612U,0x50e2,0x50cc,0x53b4,0x9a44,0x9a4c,0x9a46,0,1200,0x9afe},
-    {"lair2_315",0,0x13ec0600U,0x50ee,0x50d8,0x53c0,0x9a44,0x9a4c,0x9a46,0,1200,0x9afe},
-    {"lair2_316_euro",7,0xd68f1b13U,0x5086,0x5070,0x536a,0x9a36,0x9a3e,0x9a38,0,1200,0x9aee},
-    {"lair2_318",5,0x64706492U,0x54b2,0x549c,0x57b2,0x9ef8,0x9f00,0x9efa,0,1200,0x9fb2},
-    {"lair2",6,0xe9453a1bU,0x56aa,0x5694,0x5a24,0xa158,0xa160,0xa15a,0x27f9,1200,0xa27a},
-    {"lair2_319_euro",8,0xcc23ad9fU,0x5392,0x537c,0x570c,0x9e48,0x9e50,0x9e4a,0x24f1,1200,0x9f68},
-    {"lair2_319_span",9,0x4b9a811dU,0x564e,0x5638,0x59ce,0xa168,0xa170,0xa16a,0x27ab,1200,0xa222},
-};
-static const Dl2PromptProfile *verified_dl2 = nullptr;
+static const Dl2Profile *verified_dl2 = nullptr;
 static const uint8_t *dl2_memory = nullptr;
 static bool dl2_philips_prompt_ready = false;
-static const Dl2PromptProfile *dl2_profile(int version) {
-    for (const auto &profile : dl2_prompts) if (profile.version == version) return &profile;
-    return nullptr;
-}
-
 bool arcade_has_move_overlay(const char *game) {
     if (arcade_has_calculated_moves(game)) return true;
-    if (game) for (const auto &profile : dl2_prompts)
+    if (game) for (const auto &profile : dl2_profiles())
         if (!profile.gate && !std::strcmp(game,profile.game)) return true;
     return false;
 }
@@ -201,11 +175,6 @@ static bool euro_menu=false,euro_menu_completed=false;
 static unsigned extra_word(unsigned at) {
     return unsigned(extra_memory[at])|(unsigned(extra_memory[at+1])<<8);
 }
-static uint32_t rom_crc(const uint8_t *memory,size_t size) {
-    uint32_t crc=~uint32_t(0);
-    for(size_t i=0;i<size;++i){crc^=memory[i];for(unsigned b=0;b<8;++b)crc=(crc>>1)^(0xedb88320U&uint32_t(-int(crc&1)));}
-    return ~crc;
-}
 static void observe_i86(unsigned pc,unsigned base,unsigned si) {
     if((pc>>16)!=1 || !i86_profile || base!=0x10000)return;
     const unsigned off=pc&65535;
@@ -254,11 +223,11 @@ void arcade_prepare_rom_guidance(const char *game,const uint8_t *memory,size_t s
     if(!game || !memory || (!display && !arcade_guidance_enabled()))return;
     if(!strcmp(game,"aceeuro") && size>=0xa400) {
         static const uint32_t chips[]={0x41264d46U,0xbc1c70cfU,0xff3f77c7U,0x8c83ac81U,0x03b58fc3U};
-        for(unsigned i=0;i<5;++i)if(rom_crc(memory+i*8192,8192)!=chips[i])return;
+        for(unsigned i=0;i<5;++i)if(arcade_rom_crc(memory+i*8192,8192)!=chips[i])return;
         extra_memory=memory;arcade_m80_observer=observe_european_ace;
     }
     if(size>=0x100000)for(const auto &profile:arcade_i86_profiles) {
-        if(!strcmp(game,profile.game) && rom_crc(memory+0xf0000,65536)==profile.crc) {
+        if(!strcmp(game,profile.game) && arcade_rom_crc(memory+0xf0000,65536)==profile.crc) {
             extra_memory=memory;i86_profile=&profile;arcade_i86_observer=observe_i86;break;
         }
     }
@@ -457,18 +426,11 @@ void arcade_prepare_dl2_eeprom(uint16_t &marker) {
     if (verified_dl2 && verified_dl2->version == 7 && marker == 0x1239) marker = 0x1237;
 }
 
-bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
-                                const char *game, int version) {
-    verified_dl2 = nullptr;
-    dl2_memory = nullptr;
-    dl2_philips_prompt_ready = false;
-    const auto *profile = dl2_profile(version);
-    if (!memory || size < 0x100000 || !game || !profile ||
-        (std::strcmp(game,"lair2") && std::strcmp(game,profile->game)) ||
-        rom_crc(memory+0xf0000,65536) != profile->crc) return false;
+void arcade_configure_dl2_moves(uint8_t *memory, const Dl2Profile *profile, bool visual) {
     verified_dl2 = profile;
-    dl2_memory = memory;
-    if (!profile->gate) return true; // Older ROMs are read-only guidance sources.
+    dl2_memory = profile ? memory : nullptr;
+    dl2_philips_prompt_ready = false;
+    if (!profile || !profile->gate) return;
     // Each 3.19 ROM has the same two branches at revision-specific addresses.
     // Bypass difficulty/assistance for On; skip text entirely for Off.
     const unsigned gate = 0xf0000 + profile->gate;
@@ -476,7 +438,6 @@ bool arcade_configure_dl2_moves(uint8_t *memory, size_t size, bool visual,
     memory[gate+1] = visual ? 0x90 : 0x55;
     memory[gate+11] = visual ? 0x90 : 0xeb;
     memory[gate+12] = visual ? 0x90 : 0x4a;
-    return true;
 }
 
 bool arcade_decode_dl2_philips_text(const uint8_t *command, size_t size, char (&text)[32]) {

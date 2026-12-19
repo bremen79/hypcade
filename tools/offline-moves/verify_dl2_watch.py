@@ -167,6 +167,7 @@ def main():
     sources=[ROOT/'verify_dl2_watch.py',ROOT/'dl2_watch_machine.cpp',
              REPO/'android/app/src/main/java/org/hypseus/android/WatchModeController.java',
              REPO/'android/app/jni/arcade_guidance.cpp',REPO/'android/app/jni/arcade_guidance.h',
+             REPO/'android/app/jni/arcade_dl2.h',REPO/'android/app/jni/arcade_signature.h',
              REPO/'android/app/jni/arcade_moves.inc',REPO/'src/game/lair2.cpp',
              REPO/'src/ldp-in/ldp1000.cpp',REPO/'src/ldp-in/vp932.cpp',REPO/'src/io/numstr.cpp']
     sources+=list((REPO/'src/cpu/x86').rglob('*'))

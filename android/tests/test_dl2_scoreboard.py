@@ -27,14 +27,15 @@ def main():
     method = verify.driver_method((REPO / 'src/game/lair2.cpp').read_text(),
                                   'void lair2::update_android_scoreboard()')
     guidance=(REPO/'android/app/jni/arcade_guidance.cpp').read_text()
-    profiles=guidance[guidance.index('struct Dl2PromptProfile {'):guidance.index('bool arcade_has_move_overlay(')]
-    profiles=profiles.replace('static bool dl2_philips_prompt_ready = false;','')
     reader=verify.driver_method(guidance,'bool arcade_read_scoreboard(')
     auxiliary=verify.driver_method((REPO/'src/video/video.cpp').read_text(),
                                    'void set_aux_bezel(')
     source = r'''
 #include "scoreboard_state.h"
 #include "arcade_i86_policy.h"
+#include "arcade_dl2.h"
+static const Dl2Profile *verified_dl2=nullptr;
+static const uint8_t *dl2_memory=nullptr;
 static const uint8_t *extra_memory=nullptr;
 static const ArcadeI86Profile *i86_profile=nullptr;
 static unsigned score_players[2]={},score_participants=0;
@@ -43,7 +44,7 @@ static void (*arcade_m80_observer)(unsigned)=nullptr;
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
-''' + profiles + reader + r'''
+''' + reader + r'''
 namespace AuxiliaryDisplay {
 struct Game { bool m_software_scoreboard; } game, *g_game=&game;
 enum { FULLSCREEN=1, SCOREBOARD_BEZEL=2, SCALE_LINEAR=4, AUX_BEZEL=8 };
@@ -111,7 +112,7 @@ int main() {
         {"new single after two",1,1,0,3,3,0,56780,"000000","      ",3,15},
         {"unrepresentable lives",2,2,0,10,65535,12340,56780,"001234","005678",15,15},
     };
-    for (const auto &profile:dl2_prompts) {
+    for (const auto &profile:dl2_profiles()) {
       verified_dl2=dl2_profile(profile.version);
       for (const auto &c : cases) {
         machine.word(profile.player-4,c.players); machine.word(profile.player-6,c.limit);

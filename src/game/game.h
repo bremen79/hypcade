@@ -248,6 +248,7 @@ class game
     void disable_crc();       // skips CRC check on ROM load
     virtual bool load_roms(); // load roms into memory
 #ifdef __ANDROID__
+    int m_lives = -1; // Unspecified outside the launcher, zero for unlimited.
 #endif
     bool verify_required_file(const char *filename, const char *gamedir,
                               Uint32 filecrc32); // verifies existence of a

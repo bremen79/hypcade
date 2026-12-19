@@ -23,7 +23,7 @@ STAGES = ((1,), (2,), (3,), (4, 5), (6, 7), (8, 9), (10, 11), (12, 13), (14, 15)
 
 
 def profiles():
-    source = (watch.REPO / 'android/app/jni/arcade_guidance.cpp').read_text()
+    source = (watch.REPO / 'android/app/jni/arcade_dl2.h').read_text()
     rows = re.findall(r'\{"(lair2[^"]*)",(\d+),(0x[0-9a-f]+)U,([^}]+)\}', source)
     if len(rows) != 9:
         raise ValueError('Check DL2 profile layout')

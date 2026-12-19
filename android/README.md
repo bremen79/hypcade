@@ -276,8 +276,12 @@ Difficulty uses the existing game settings, with concrete values saved per game:
 European and Italian settings use upstream `-bank` support and preserve unrelated
 coinage/lives switches. The ROM retains its own progression during play.
 Space Ace has separate operator difficulty and skill choices.
-Volume, seek delays, lives and coinage remain native or game-menu settings where
-the game provides them.
+**Lives** offers **3**, **5** or **Unlimited** on the Dragon’s Lair,
+Dragon’s Lair II and Space Ace revisions in the [moves list](moves/README.md).
+Each game starts with 3 until you change its setting. Unlimited lets you retry
+after a mistake without spending a life. The score display keeps showing the
+ROM’s numeric counter. Volume, seek delays and coinage remain native or
+game-menu settings where available.
 
 ## Storage and permissions
 

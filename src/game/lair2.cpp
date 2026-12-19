@@ -3,6 +3,7 @@
  * integration. See android/MODIFICATIONS.md. Original notices are retained below. */
 #ifdef __ANDROID__
 #include "../../android/app/jni/arcade_guidance.h"
+#include "../../android/app/jni/arcade_lives.h"
 #endif
 /*
  * ____ DAPHNE COPYRIGHT NOTICE ____
@@ -229,6 +230,12 @@ bool lair2::init()
 #ifdef __ANDROID__
     arcade_prepare_dl2_eeprom(EEPROM_9536[0]);
     arcade_prepare_rom_guidance(m_shortgamename,m_cpumem,sizeof(m_cpumem),m_software_scoreboard);
+    if (m_lives >= 0) {
+        auto *rom = m_cpumem + 0xf0000;
+        if (m_game_type == GAME_ACE91 ? !arcade_lives::ace91(rom, m_lives)
+                                     : !arcade_lives::dl2(rom, m_dl2_profile, m_lives))
+            return false;
+    }
 #endif
     if (m_difficulty_requested) {
         if (m_difficulty < 0 || m_difficulty > 4) {
@@ -312,14 +319,16 @@ void lair2::set_preset(int preset)
 
 void lair2::patch_roms()
 {
-    // Check the original bytes before the existing serial/move patches run.
+    // Identify the unmodified program once for all Android features.
+#ifdef __ANDROID__
+    m_dl2_profile = verify_dl2_rom(m_cpumem, sizeof(m_cpumem), m_shortgamename, g_dl2_ver);
+    m_difficulty_rom_verified = m_dl2_profile && m_dl2_profile->version == 6;
+    arcade_configure_dl2_moves(m_cpumem, m_dl2_profile,
+        arcade_visual_moves_enabled() || arcade_watch_mode_enabled());
+#else
     if (m_difficulty_requested)
         m_difficulty_rom_verified = g_dl2_ver == 6 && strcmp(m_shortgamename, "lair2") == 0 &&
             crc32(crc32(0L, Z_NULL, 0), m_cpumem + 0xf0000, 0x10000) == 0xe9453a1b;
-#ifdef __ANDROID__
-    // Validate the unmodified ROM before serial fixes or cheats change bytes.
-    arcade_configure_dl2_moves(m_cpumem, sizeof(m_cpumem),
-        arcade_visual_moves_enabled() || arcade_watch_mode_enabled(), m_shortgamename, g_dl2_ver);
 #endif
     if (strcasecmp(m_shortgamename, "lair2") == 0)
     {

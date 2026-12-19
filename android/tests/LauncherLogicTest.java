@@ -154,6 +154,19 @@ public final class LauncherLogicTest {
                 check(placed.withId("copy").skillLayout==skillDisplay,"Saved skill layout");
             }
         }
+        int supportedLives = 0;
+        for (String game : RomCatalog.selectableGames()) {
+            if (!RomCatalog.supportsLives(game)) continue;
+            supportedLives++;
+            for (int lives : new int[]{3, 5, 0}) {
+                LaunchConfig config = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
+                        MoveMode.OFF, false, 0, -1, 0, game, "", 0, lives);
+                List<String> launch = Arrays.asList(config.withId("new").withDefault(game, "").arguments(root));
+                check(valueAfter(launch, "-lives").equals(Integer.toString(lives)), "Lives for " + game);
+            }
+        }
+        check(supportedLives == 29, "Lives coverage");
+        check(!RomCatalog.supportsLives("singe") && !RomCatalog.supportsLives("dle11"), "Unsupported lives");
         LaunchConfig noScore = new LaunchConfig("id","test","lair","vldp/demo/frames.txt","","",MoveMode.OFF,false,0);
         check(Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"),"Off suppresses legacy score overlay");
         for (String game : new String[]{"laireuro", "lair_ita"}) {
