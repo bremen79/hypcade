@@ -18,7 +18,8 @@ ScoreLayout score_layout = ScoreLayout::Native;
 bool skill_right = false, skill_enabled = false;
 bool mobile = false;
 SDL_Texture *g_ldp1450_font = nullptr;
-bool moves_overlay_enabled = false;
+const char *move_button = nullptr;
+unsigned previous_controls = 0;
 Ldp1450Text g_ldp1450_lines[27];
 bool rom_text_active = false;
 std::recursive_mutex yuv_mutex;
@@ -140,19 +141,18 @@ void draw_hud(SDL_Renderer *renderer, int height, double maximum)
 
 static void draw_recorded_move(SDL_Renderer *renderer, const SDL_FRect &picture)
 {
-    if (!moves_overlay_enabled || !g_ldp1450_font) return;
+    if (!move_button || !g_ldp1450_font) return;
     const unsigned controls = arcade_visual_controls();
     if (!controls) return;
-    static unsigned previous = 0;
     static char text[64] = {};
-    if (controls != previous) {
-        const char *names[] = {"UP", "DOWN", "LEFT", "RIGHT", "BUTTON"};
+    if (controls != previous_controls) {
+        const char *names[] = {"UP", "DOWN", "LEFT", "RIGHT", move_button};
         text[0] = 0;
         for (unsigned i = 0; i < 5; ++i) if (controls & (1u << i)) {
             if (text[0]) strcat(text, " + ");
             strcat(text, names[i]);
         }
-        previous = controls;
+        previous_controls = controls;
     }
     static Ldp1450Text line;
     line.set(text, 86, 200);
@@ -168,7 +168,7 @@ void release_retired_textures() {
 }
 void release_renderer(SDL_Renderer *renderer) {
     SDL_DestroyTexture(g_ldp1450_font); g_ldp1450_font = nullptr;
-    moves_overlay_enabled = false;
+    move_button = nullptr;
     for (auto &line : g_ldp1450_lines) line.dirty = true;
     SDL_DestroyTexture(crt_texture); crt_texture = nullptr;
     crt_width = crt_height = failed_width = failed_height = 0;
@@ -238,8 +238,10 @@ bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
     // Native ROM text needs the font independently of calculated guidance.
     // Ace91 has native score text and calculated moves; older DL2 ROMs
     // share this font for labels decoded directly from their live move records.
-    moves_overlay_enabled = arcade_has_move_overlay(game);
-    if (!has_native_text && !(arcade_visual_moves_enabled() && moves_overlay_enabled)) return true;
+    previous_controls = 0;
+    move_button = arcade_has_calculated_moves(game) ? "BUTTON" :
+                  arcade_has_move_overlay(game) ? "SWORD" : nullptr;
+    if (!has_native_text && !(arcade_visual_moves_enabled() && move_button)) return true;
     g_ldp1450_font = SDL_CreateTextureFromSurface(renderer, font);
     if (!g_ldp1450_font) {
         LOGE << "Cannot create LDP1450 font: " << SDL_GetError();

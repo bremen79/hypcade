@@ -148,7 +148,22 @@ static void checkMoveSources(SDL_Renderer *r) {
             }
         }
     }
-    testVisual=true;testControls=0;queue_text(2,"",20,22);release_renderer(r);SDL_DestroySurface(bitmap);
+    // Keep the same input across game changes to catch stale cached labels.
+    testVisual=true;testControls=16;queue_text(2,"",20,22);
+    SDL_Texture *atlas=SDL_CreateTextureFromSurface(r,bitmap);
+    assert(atlas && SDL_SetTextureScaleMode(atlas,SDL_SCALEMODE_NEAREST));
+    for(const auto &profile : moveRenderProfiles) {
+        if(!profile.overlay)continue;
+        release_renderer(r);assert(init_text(r,bitmap,false,profile.game,false));
+        assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
+        Pixels actual=capture(r);
+        video::Ldp1450Text expected;
+        expected.set(profile.calculated ? "BUTTON" : "SWORD",86,200);
+        assert(SDL_RenderClear(r));
+        assert(video::draw_singleline_LDP1450(r,atlas,expected,{0,0,320,240},{0,0,W,H},true));
+        assert(capture(r)==actual);
+    }
+    SDL_DestroyTexture(atlas);testControls=0;release_renderer(r);SDL_DestroySurface(bitmap);
     std::printf("Move-source rendering passed on %s: %zu published profiles; cardinal/button labels, required diagonals, guidance Off, native text coexistence, native-prompt DL2/unknown exclusion.\n",SDL_GetRendererName(r),sizeof(moveRenderProfiles)/sizeof(*moveRenderProfiles)-4);
 }
 

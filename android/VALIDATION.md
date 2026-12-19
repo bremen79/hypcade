@@ -139,8 +139,14 @@ on each 3.19 ROM. Each earlier ROM starts with a blank EEPROM at input phases
 their defaults for the initialized case. The others use level 4. All 21 runs
 finished with all starting lives, 313 matching prompts inside the accepted
 windows and 11 treasure choices. Omitting the first input on US 2.11 or the
-last on European 3.16 caused a detected death. These are video-less host
-checks. Android and installed-APK playback remain unverified for this change.
+last on European 3.16 caused a detected death.
+
+The video-less Java/JNI harness also passed on Android 7.1.1 (API 25, x86)
+at an 8 ms input phase and 17 ms seek delay. Each earlier revision started
+with a blank EEPROM and each 3.19 revision used level 4. All nine finished
+without losing a life, with 313 matching prompts inside the accepted windows
+and 11 treasure choices each. Both omitted-input checks detected a death.
+Installed-APK playback remains unverified for this change.
 
 The separate [offline score player](../tools/offline-moves/README.md#dl2-one-life-scores)
 completed all nine revisions without losing a life. See the

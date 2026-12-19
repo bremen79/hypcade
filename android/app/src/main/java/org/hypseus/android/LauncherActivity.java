@@ -1381,7 +1381,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         assistanceStatus.setText(support.scriptControlled
                 ? "Use the Game options / Service button to open the game's own options menu."
                 : !support.visual ? ""
-                : game.equals("lair2") ? "Moves come from the original ROM. Watch Mode follows them even when Show moves is Off."
+                : RomCatalog.isDl2(game) ? "Watch Mode follows the correct moves even when Show moves is Off."
                 : "Watch Mode uses the selected move strategy, or Max score when Show moves is Off.");
     }
 
