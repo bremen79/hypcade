@@ -47,6 +47,7 @@
 #include "framemod.h"
 #include "ldp-vldp.h"
 #ifdef __ANDROID__
+#include "../video/video_android.h"
 #include "../vldp/android_index.h"
 #endif
 #include <plog/Log.h>
@@ -159,6 +160,9 @@ bool ldp_vldp::init_player()
 #endif
 
             if (audio_init() && !get_quitflag()) {
+#ifdef __ANDROID__
+                video::android_video::hold_opening_frame(g_game->get_game_type() == GAME_LAIR2);
+#endif
                 g_local_info.prepare_frame         = prepare_frame_callback;
                 g_local_info.display_frame         = display_frame_callback;
                 g_local_info.report_parse_progress = report_parse_progress_callback;
@@ -506,6 +510,10 @@ int ldp_vldp::get_search_result()
 
     // if search is finished and has succeeded
     if (g_vldp_info->status == STAT_PAUSED) {
+#ifdef __ANDROID__
+        // The decoder keeps presenting the seek target while paused.
+        video::android_video::hold_opening_frame(false);
+#endif
         result = SEARCH_SUCCESS;
     }
 

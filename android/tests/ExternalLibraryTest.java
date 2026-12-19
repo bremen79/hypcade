@@ -45,6 +45,7 @@ public final class ExternalLibraryTest {
             JSONArray games = json.getJSONArray("games");
             check(json.getInt("version") == 1 && games.length() == 2, "Library schema");
             JSONObject first = games.getJSONObject(0);
+            check(!first.getString("extra").contains("-fastboot"), "Fast boot leaked into the library");
             check(first.getString("type").equals("daphne") && first.getString("title").equals(rom.name)
                     && first.getString("image").equals("artwork/ace.png"), "Daphne metadata");
             check(games.getJSONObject(1).getString("type").equals("singe")

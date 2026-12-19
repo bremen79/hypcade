@@ -43,6 +43,7 @@ public final class LaunchConfig {
     public final String framefile;
     public final String script;
     public final String extraArguments;
+    private final String effective;
     public final int moveMode;
     public final boolean timingCue;
     static final int SCORE_OFF = 0, SCORE_LEFT = 1, SCORE_RIGHT = 2, SCORE_CENTER = 3;
@@ -113,8 +114,18 @@ public final class LaunchConfig {
         this.game = clean(game).toLowerCase(Locale.ROOT);
         this.scoreLayout = scoreLayout >= SCORE_OFF && scoreLayout < scoreLayouts(this.game).length
                 ? scoreLayout : defaultScoreLayout(this.game);
-        this.extraArguments = clean(extraArguments);
-        String effective = effectiveGame();
+        String extra = clean(extraArguments);
+        String revision = "";
+        try {
+            List<String> options = splitArguments(extra);
+            if (options.removeIf(option -> option.equalsIgnoreCase("-fastboot")))
+                extra = VideoOptions.join(options);
+            revision = RomCatalog.effectiveGame(this.game, options);
+        } catch (IllegalArgumentException invalid) {
+            // Launch validation reports the invalid argument string.
+        }
+        this.extraArguments = extra;
+        this.effective = revision;
         this.moveMode = MoveMode.selected(effective, moveMode);
         this.difficulty = GameDifficulty.selected(effective, difficulty);
         this.skill = GameDifficulty.selectedSkill(skill);
@@ -123,13 +134,7 @@ public final class LaunchConfig {
         this.script = clean(script);
     }
 
-    String effectiveGame() {
-        try {
-            return RomCatalog.effectiveGame(game, splitArguments(extraArguments));
-        } catch (IllegalArgumentException invalid) {
-            return ""; // Launch validation reports the invalid argument string.
-        }
-    }
+    String effectiveGame() { return effective; }
 
     private static String clean(String text) {
         return text == null ? "" : text.trim();
@@ -149,7 +154,7 @@ public final class LaunchConfig {
         if (!defaultGame.isEmpty()) return this;
         String detected = inferGame(framefile);
         if (detected.isEmpty()) return this;
-        String imported = GameCommands.read(root, resolveFile(root, framefile, "framefile"), detected);
+        String imported = GameCommands.read(root, resolveFile(root, framefile, "framefile"));
         return withDefault(detected, RomCatalog.version(splitArguments(imported)));
     }
 
@@ -207,6 +212,7 @@ public final class LaunchConfig {
         args.add(root.getPath());
         args.add("-fullscreen");
         args.add("-nosplash");
+        args.add("-fastboot");
         args.add("-gamepad");
         args.add("-framefile");
         args.add(frames.getPath());
@@ -216,7 +222,6 @@ public final class LaunchConfig {
             args.add(lua.getPath());
         }
         List<String> inherited = new ArrayList<>(splitArguments(extraArguments));
-        String effective = RomCatalog.effectiveGame(game, inherited);
         inherited.removeIf(option -> Arrays.asList("-annunbezel","-dedannunbezel","-annunlamps")
                 .contains(option.toLowerCase(Locale.ROOT)));
         if (scoreLayout == SCORE_OFF && RomCatalog.usesDefaultScoreboard(effective))

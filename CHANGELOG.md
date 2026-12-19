@@ -5,6 +5,7 @@ describes the current differences from upstream Hypseus Singe.
 
 ## TBD
 
+- Fast startup is automatic where supported. Dragon’s Lair II keeps its opening image on screen during startup tests.
 - Choose 3, 5 or unlimited lives for Dragon’s Lair, Dragon’s Lair II and Space Ace.
 - Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
 

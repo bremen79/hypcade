@@ -143,6 +143,10 @@ hooks. Desktop-only bitmap text, CPU scanlines, the startup splash and the
 embedded desktop window icon are excluded from Android compilation; the app
 uses its Android icon and always launches without the desktop splash.
 
+The original Dragon’s Lair driver checks for both Z80 startup delay instructions
+before applying the F/F2 shortcut. Earlier revisions use those addresses for
+other data or code. See [startup behavior](README.md#video-sound-and-moves).
+
 The launcher exposes CRT, smoothing, V-sync and an optional
 FPS counter. Hardware MPEG-2 decoding is automatic, with software fallback and
 no launcher toggle. Deinterlacing remains available through the native `-blend` switch

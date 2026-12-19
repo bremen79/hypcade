@@ -14,12 +14,12 @@ import java.util.Locale;
 
 /** Imports argument lists once; native Hypseus remains the option parser. */
 final class GameCommands {
-    static String read(File root, File framefile, String game) throws IOException {
+    static String read(File root, File framefile) throws IOException {
         String name = framefile.getName();
         int dot = name.lastIndexOf('.');
         File file = new File(framefile.getParentFile(),
                 (dot < 0 ? name : name.substring(0, dot)) + ".commands");
-        if (!file.exists()) return RomCatalog.supportsFastBoot(game) ? "-fastboot -linear_scale" : "-linear_scale";
+        if (!file.exists()) return "-linear_scale";
         LaunchConfig.requireInside(root.getCanonicalFile(), file.getCanonicalFile());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (FileInputStream input = new FileInputStream(file)) {
@@ -64,7 +64,6 @@ final class GameCommands {
             } else if (!flags.contains(option)) kept.add(value);
         }
         RomCatalog.validateVersion(kept);
-        // With a commands file, absence of fastboot means off. Without one use our default.
         return new VideoOptions(kept).arguments(kept);
     }
 }

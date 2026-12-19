@@ -125,7 +125,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private String selectedGame = "";
     private String defaultGame = "";
     private String defaultVersion = "";
-    private Switch fastBoot;
     private Switch showScore;
     private Button scoreLayoutButton;
     private int scoreLayout = LaunchConfig.defaultScoreLayout("");
@@ -383,7 +382,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         advancedSection.addView(manualSection);
         gameId = choiceOption(advancedSection, "Game / ROM override", view -> chooseGame());
         gameId.setHint("Choose ROM");
-        fastBoot = option(advancedSection, "Fast startup");
         livesButton = choiceOption(advancedSection, "Lives", view -> chooseSetting(
                 "Lives", LIVES, livesIndex(), value -> lives = LIFE_COUNTS[value]));
         difficultyButton = choiceOption(advancedSection, "Difficulty", view -> chooseDifficulty());
@@ -436,7 +434,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private LaunchConfig emptyProfile() {
-        return new LaunchConfig("", "", "", "", "", "-fastboot -linear_scale");
+        return new LaunchConfig("", "", "", "", "", "-linear_scale");
     }
 
     private LaunchConfig readProfile() {
@@ -461,7 +459,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         skillLayout = config.skillLayout;
         List<String> options = safeOptions();
         VideoOptions video = new VideoOptions(options);
-        fastBoot.setChecked(video.fastBoot);
         showFps.setChecked(video.showFps);
         scoreLayout = config.scoreLayout;
         showScore.setChecked(scoreLayout != LaunchConfig.SCORE_OFF);
@@ -1006,7 +1003,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     if (!scripts) {
                         String detected = LaunchConfig.inferGame(path);
                         String version = detected.isEmpty() ? "" : RomCatalog.version(
-                                LaunchConfig.splitArguments(GameCommands.read(root, selected, detected)));
+                                LaunchConfig.splitArguments(GameCommands.read(root, selected)));
                         if (!detected.equals(selectedGame))
                             scoreLayout = LaunchConfig.defaultScoreLayout(detected);
                         selectedGame = detected;
@@ -1258,7 +1255,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private String selectedOptions() {
         List<String> inherited = safeOptions();
         VideoOptions video = new VideoOptions(inherited);
-        video.fastBoot = fastBoot.isChecked() && RomCatalog.supportsFastBoot(RomCatalog.effectiveGame(selectedGame, inherited));
         video.showFps = showFps.isChecked();
         video.smooth = linearScale.isChecked();
         video.scanlines = scanlines.isChecked();
@@ -1382,7 +1378,6 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         applyingOptions = true;
         showScore.setChecked(scoreLayout != LaunchConfig.SCORE_OFF);
         applyingOptions = wasApplying;
-        setGameOption(fastBoot, RomCatalog.supportsFastBoot(game), available);
         setGameOption(showMovesButton, support.visual, available);
         setGameOption(timingCue, support.cue, available);
         if (!support.visual) moveMode = MoveMode.OFF;

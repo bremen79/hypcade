@@ -157,13 +157,15 @@ arbitrary mistakes or deaths is outside this proof scope.
 
 
 **Video & performance** has CRT scanlines, smoothing,
-V-sync and Show FPS. **Game Options** has Fast startup and Show
-score and lives for supported games. See the [settings table](../README.md#game-settings).
+V-sync and Show FPS. **Game Options** includes Show score and lives for supported games.
 Changes take effect at the next launch. Unavailable controls are grayed out.
 
-Fast startup applies the supported ROM shortcut and skips the emulator splash.
-It does not skip video-index preparation. Dragon's Lair II has no ROM fast-boot
-implementation.
+Hypcade passes `-fastboot` once at every launch. It ignores the flag in
+`.commands` files and omits it from saved profiles. Only drivers with a
+supported shortcut shorten startup. All Dragon’s
+Lair II revisions hold the first video image until the ROM completes its first
+seek. This hides the test patterns without shortening the ROM’s startup.
+Video indexing still runs when needed.
 
 DL2's driver presents at a nominal 18.2 fps, independently of the disc video's
 frame rate. Its counter therefore shows `FPS: … (max 18.2)`; this is a driver
@@ -329,14 +331,12 @@ Files are limited to 8192 bytes and 128 arguments.
 For example:
 
 ```
--fastboot -scanlines -linear_scale
+-scanlines -linear_scale
 -bank 0 00100000
 ```
 
-Supported GUI flags initialize their switches: fast startup, CRT scanlines,
-smoothing, V-sync and FPS. Hardware decoding is automatic. With a command file,
-missing boolean flags use the native defaults (fast startup is off); without
-one Hypcade enables fast startup for supported games. Score/lives and Space Ace skill displays default to Off. Their native display
+Command files initialize the CRT scanlines, smoothing, V-sync and FPS switches.
+Hardware decoding is automatic. Score/lives and Space Ace skill displays default to Off. Their native display
 flags are controlled by the GUI rather than retained as independent switches.
 
 GUI changes take priority and are saved. All discovered games are saved,

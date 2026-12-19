@@ -78,8 +78,7 @@ public final class ArcadeSetupTest {
             check(detected.scoreLayout == expected, "Default scoreboard layout for " + detected.game);
             check(new VideoOptions(LaunchConfig.splitArguments(detected.extraArguments)).smooth,
                     "New game profiles default to smooth video scaling");
-            check(LaunchConfig.splitArguments(detected.extraArguments).contains("-fastboot") ==
-                    RomCatalog.supportsFastBoot(detected.game), "Fast boot defaults on where supported");
+            check(!detected.extraArguments.contains("-fastboot"), "Fast boot is not a profile setting");
         }
         Path commands = root.resolve("ace.daphne/ace.commands");
         Files.writeString(commands, "\ufeff# test\r\n-SCANLINES -novsync -software_video -showfps "
@@ -90,8 +89,10 @@ public final class ArcadeSetupTest {
                 .games.stream().filter(c->c.game.equals("ace")).findFirst().orElseThrow();
         java.util.List<String> importedArgs = LaunchConfig.splitArguments(imported.extraArguments);
         VideoOptions importedVideo = new VideoOptions(importedArgs);
+        check(java.util.Arrays.asList(imported.arguments(root.toFile())).contains("-fastboot"),
+                "Space Ace starts fast even when the commands file omits the flag");
         check(importedVideo.scanlines && !importedVideo.vsync && importedVideo.showFps
-                && !importedVideo.fastBoot && !importedVideo.smooth,
+                && !importedVideo.smooth,
                 "Command-file settings override new-profile defaults");
         check(importedArgs.contains("name # one.png") && java.util.Collections.frequency(importedArgs,"-bank")==2,
                 "Preserve quoted values, comments, repeated ROM banks");
@@ -100,7 +101,9 @@ public final class ArcadeSetupTest {
         importedVideo.scanlines=false; importedVideo.vsync=true;
         LaunchConfig edited = new LaunchConfig(imported.id, imported.name, imported.game, imported.framefile,
                 imported.script, importedVideo.arguments(importedArgs), MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
-        Files.writeString(commands, "-scanlines -novsync -fastboot -bank 0 1111");
+        Files.writeString(commands, "-scanlines -novsync -FASTBOOT -fastboot -bank 0 1111");
+        check(!GameCommands.read(root.toFile(), root.resolve("ace.daphne/ace.txt").toFile())
+                .toLowerCase(java.util.Locale.ROOT).contains("-fastboot"), "Ignore imported fast boot flags");
         LaunchConfig rescanned = GameScanner.scan(root.toFile(), Collections.singletonList(edited), ()->false)
                 .games.stream().filter(c->c.id.equals(edited.id)).findFirst().orElseThrow();
         check(rescanned == edited && rescanned.scoreLayout == LaunchConfig.SCORE_OFF && !new VideoOptions(LaunchConfig.splitArguments(rescanned.extraArguments)).scanlines
@@ -119,9 +122,9 @@ public final class ArcadeSetupTest {
         check(!GameScanner.scan(root.toFile(), Collections.emptyList(), ()->false).commandErrors.isEmpty(), "Reject escaped command symlink");
         Files.delete(commands);
         LaunchConfig original=found.games.get(0);
-        LaunchConfig saved=new LaunchConfig(original.id,"My custom settings",original.game,original.framefile,"","-fastboot",MoveMode.MAX_SCORE,true);
+        LaunchConfig saved=new LaunchConfig(original.id,"My custom settings",original.game,original.framefile,"","-scanlines",MoveMode.MAX_SCORE,true);
         GameScanner.Result again=GameScanner.scan(root.toFile(),Collections.singletonList(saved),()->false);
-        check(again.games.stream().anyMatch(c->c.id.equals(saved.id) && c.moveMode == MoveMode.MAX_SCORE && c.extraArguments.equals("-fastboot")),"Preserve saved settings");
+        check(again.games.stream().anyMatch(c->c.id.equals(saved.id) && c.moveMode == MoveMode.MAX_SCORE && c.extraArguments.equals("-scanlines")),"Preserve saved settings");
         check(GameScanner.scan(root.toFile(),Collections.emptyList(),()->true).games.isEmpty(),"Cancellation");
         Files.delete(root.resolve("ace.daphne/video.m2v"));
         check(GameScanner.scan(root.toFile(),Collections.emptyList(),()->false).games.size()==4,"Exclude missing media");
@@ -138,17 +141,14 @@ public final class ArcadeSetupTest {
             .anyMatch(c->c.id.equals("manual")),"Preserve explicit nonstandard framefiles");
         java.util.List<String> inherited=LaunchConfig.splitArguments("-SCANLINES -scanlines -BLEND -NOVSYNC -linear_scale -fastboot -bank 0 0010 -bezel \"name with spaces.png\"");
         VideoOptions video=new VideoOptions(inherited);
-        check(video.scanlines && video.smooth && !video.vsync && video.fastBoot,"Read legacy options case-insensitively");
+        check(video.scanlines && video.smooth && !video.vsync,"Read legacy options case-insensitively");
         video.scanlines=false;video.smooth=false;video.vsync=true;
         java.util.List<String> output=LaunchConfig.splitArguments(video.arguments(inherited));
-        check(output.equals(java.util.Arrays.asList("-BLEND","-bank","0","0010","-bezel","name with spaces.png","-fastboot")),"Disable flags without losing unrelated options");
+        check(output.equals(java.util.Arrays.asList("-BLEND","-bank","0","0010","-bezel","name with spaces.png")),"Disable flags without losing unrelated options");
         video.scanlines=true;video.vsync=false;
         output=LaunchConfig.splitArguments(video.arguments(inherited));
         check(java.util.Collections.frequency(output,"-scanlines")==1 && output.contains("-BLEND") && output.contains("-novsync"),"No duplicate flags");
         check(output.contains("-BLEND"), "Command-file blend is preserved without a GUI control");
-        video.fastBoot = false;
-        java.util.List<String> slow = LaunchConfig.splitArguments(video.arguments(output));
-        check(!slow.contains("-fastboot"), "Fast startup off removes the native fastboot flag");
         check(new VideoOptions(java.util.Collections.emptyList()).vsync,"Keep default V-sync enabled");
         VideoOptions fps=new VideoOptions(java.util.Collections.emptyList());
         check(!fps.showFps,"FPS defaults off");fps.showFps=true;

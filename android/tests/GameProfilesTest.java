@@ -68,6 +68,7 @@ final class GameProfilesTest {
         GameProfiles restart = new GameProfiles(preferences, secondLibrary.directory);
         check(restart.read("selected", "").equals(custom.id), "Lost launcher selection");
         Map<String, Object> fields = GameProfiles.fields(custom);
+        check(!fields.get("extra").toString().contains("-fastboot"), "Fast boot must not be saved");
         LaunchConfig decoded = GameProfiles.decode(custom.id, (key, fallback) ->
                 fields.getOrDefault(key, fallback).toString());
         check(decoded.lives == 0, "Lost unlimited lives");

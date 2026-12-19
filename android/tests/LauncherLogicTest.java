@@ -113,16 +113,16 @@ public final class LauncherLogicTest {
         text(media.resolve("main.m2v"), "fixture");
         text(media.resolve("frames.txt"), "./\r\n-20 intro.m2v\r\n+10 main.m2v ignored trailing text");
         File root = home.toFile();
-        LaunchConfig arcade = config("LAIR", "vldp/demo/frames.txt", "", "-fastboot -linear_scale");
+        LaunchConfig arcade = config("LAIR", "vldp/demo/frames.txt", "", "-FASTBOOT -fastboot -linear_scale");
         List<String> argv = Arrays.asList(arcade.arguments(root));
-        check(argv.contains("-fastboot") && java.util.Collections.frequency(argv,"-nosplash")==1,
+        check(java.util.Collections.frequency(argv,"-fastboot")==1 && !argv.contains("-FASTBOOT") && java.util.Collections.frequency(argv,"-nosplash")==1,
                 "Fast boot and splash suppression are independent launch options");
         for (String game : RomCatalog.selectableGames()) {
             if (game.equals("singe")) continue;
             List<String> startup = Arrays.asList(config(game,"vldp/demo/frames.txt","","-nosplash -NOSPLASH").arguments(root));
             check(java.util.Collections.frequency(startup,"-nosplash")==1 && !startup.contains("-NOSPLASH"),
                     "Suppress splash exactly once for " + game);
-            check(!startup.contains("-fastboot"), "Splash suppression must not enable fast boot for " + game);
+            check(java.util.Collections.frequency(startup,"-fastboot")==1, "Pass fast boot once for " + game);
         }
         check(!argv.contains("-scorebezel"), "Score/lives default off");
         for (String game : RomCatalog.selectableGames()) {
@@ -170,7 +170,6 @@ public final class LauncherLogicTest {
         LaunchConfig noScore = new LaunchConfig("id","test","lair","vldp/demo/frames.txt","","",MoveMode.OFF,false,0);
         check(Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"),"Off suppresses legacy score overlay");
         for (String game : new String[]{"laireuro", "lair_ita"}) {
-            check(!RomCatalog.supportsFastBoot(game), "European score support does not enable fastboot");
             LaunchConfig hidden = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
                     MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
             check(!Arrays.asList(hidden.arguments(root)).contains("-noscoreboard"), "Preserve European native ROM text");
@@ -182,12 +181,10 @@ public final class LauncherLogicTest {
         }
         for (String unsupported : new String[]{ "singe", "cliff"})
             check(!RomCatalog.supportsScore(unsupported), "No optional scoreboard for " + unsupported);
-        check(RomCatalog.supportsFastBoot("cliff"), "Fast boot can be supported independently of the scoreboard");
         check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "").arguments(root)).contains("-scorebezel"),
                 "DL2 US 3.19 score display defaults off");
         check(RomCatalog.supportsScore(RomCatalog.effectiveGame("lair2", Arrays.asList("-version", "5"))), "3.18 has its own scoreboard layout");
         check(RomCatalog.supportsScore(RomCatalog.effectiveGame("lair2", Arrays.asList("-version", "6"))), "Explicit 3.19 scoreboard");
-        check(!RomCatalog.supportsFastBoot("lair2"), "Score support must not enable unsupported fastboot");
         check(!Arrays.asList(config("lair2", "vldp/demo/frames.txt", "", "-version 5").arguments(root)).contains("-scorebezel"),
                 "DL2 US 3.18 score display defaults off");
         File privateState = Files.createDirectories(test.resolve("private-state")).toFile();
@@ -208,8 +205,8 @@ public final class LauncherLogicTest {
         text(home.resolve("singe/game with spaces/start.singe"), "fixture");
         List<String> singe = Arrays.asList(config("singe", "vldp/demo/frames.txt",
                 "singe/game with spaces/start.singe", "").arguments(root));
-        check(java.util.Collections.frequency(singe,"-nosplash")==1 && !singe.contains("-fastboot"),
-                "Singe suppresses the splash without a fastboot shortcut");
+        check(java.util.Collections.frequency(singe,"-nosplash")==1 && java.util.Collections.frequency(singe,"-fastboot")==1,
+                "Singe receives the same fixed launch flags");
         check(valueAfter(singe, "-script").endsWith("game with spaces/start.singe"), "Script path was split");
         check(!singe.contains("-zlua"), "Plain script passed as ZIP");
         text(home.resolve("roms/package.ZIP"), "fixture");
@@ -444,7 +441,7 @@ public final class LauncherLogicTest {
 
         for (String duplicate : List.of("-version 2 -version 3", "-version 2\n-VERSION 2")) {
             text(commands, duplicate);
-            rejects(() -> GameCommands.read(root.toFile(), framefile.toFile(), "lair"),
+            rejects(() -> GameCommands.read(root.toFile(), framefile.toFile()),
                     "Manual framefile selection accepted duplicate versions");
             GameScanner.Result scan = GameScanner.scan(root.toFile(), List.of(), () -> false);
             check(scan.games.isEmpty() && scan.commandErrors.size() == 1

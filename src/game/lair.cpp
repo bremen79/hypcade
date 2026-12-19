@@ -132,7 +132,9 @@ void lair::set_version(int version)
 
 void lair::patch_roms()
 {
-    if (m_fastboot) {
+    // Only F and F2 have both LD A, $F0 startup delays at these offsets.
+    if (m_fastboot && m_cpumem[0x121a] == 0x3e && m_cpumem[0x121b] == 0xf0 &&
+        m_cpumem[0x1234] == 0x3e && m_cpumem[0x1235] == 0xf0) {
         m_cpumem[0x121b] = 0x00;
         m_cpumem[0x1235] = 0x00;
     }

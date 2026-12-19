@@ -15,16 +15,15 @@ final class RomCatalog {
     private static final int SCOREBOARD = 1;
     private static final int SCORE_PLACEMENT = 1 << 1;
     private static final int DEFAULT_SCOREBOARD = 1 << 2;
-    private static final int FAST_BOOT = 1 << 3;
-    private static final int SKILL_SELECTION = 1 << 4;
-    private static final int SKILL_DISPLAY = 1 << 5;
-    private static final int LIVES = 1 << 6;
-    private static final int UNLISTED = 1 << 7;
+    private static final int SKILL_SELECTION = 1 << 3;
+    private static final int SKILL_DISPLAY = 1 << 4;
+    private static final int LIVES = 1 << 5;
+    private static final int UNLISTED = 1 << 6;
 
     private static final int PLACED_SCOREBOARD = SCOREBOARD | SCORE_PLACEMENT;
     private static final int LIVES_AND_SCORE = PLACED_SCOREBOARD | LIVES;
     private static final int CLASSIC_SCOREBOARD = PLACED_SCOREBOARD | DEFAULT_SCOREBOARD;
-    private static final int CLASSIC_ACE = CLASSIC_SCOREBOARD | LIVES | FAST_BOOT | SKILL_SELECTION | SKILL_DISPLAY;
+    private static final int CLASSIC_ACE = CLASSIC_SCOREBOARD | LIVES | SKILL_SELECTION | SKILL_DISPLAY;
 
     private static final class Rom {
         final String name;
@@ -45,29 +44,29 @@ final class RomCatalog {
         add("badlandp", "Badlands");
         add("bega", "Bega’s Battle");
         add("begar1", "Bega’s Battle (revision 1)");
-        add("cliff", "Cliff Hanger", FAST_BOOT);
-        add("cliffalt", "Cliff Hanger (alternate)", FAST_BOOT);
-        add("cliffalt2", "Cliff Hanger (alternate 2)", FAST_BOOT);
+        add("cliff", "Cliff Hanger");
+        add("cliffalt", "Cliff Hanger (alternate)");
+        add("cliffalt2", "Cliff Hanger (alternate 2)");
         add("cobra", "Cobra Command");
         add("cobraab", "Cobra Command");
         add("cobraconv", "Cobra Command");
         add("cobram3", "Cobra Command");
 
-        add("lair", "Dragon’s Lair F2", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_f", "Dragon’s Lair F", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_e", "Dragon’s Lair E", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_d", "Dragon’s Lair D", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_c", "Dragon’s Lair C", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_b", "Dragon’s Lair B", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("lair_a", "Dragon’s Lair A", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
+        add("lair", "Dragon’s Lair F2", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_f", "Dragon’s Lair F", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_e", "Dragon’s Lair E", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_d", "Dragon’s Lair D", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_c", "Dragon’s Lair C", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_b", "Dragon’s Lair B", CLASSIC_SCOREBOARD | LIVES);
+        add("lair_a", "Dragon’s Lair A", CLASSIC_SCOREBOARD | LIVES);
         add("lair_n1", "Dragon’s Lair serial no. 1", CLASSIC_SCOREBOARD | LIVES);
         add("lair_x", "Dragon’s Lair early revision", CLASSIC_SCOREBOARD | LIVES);
         add("laireuro", "Dragon’s Lair European", LIVES_AND_SCORE);
         add("lair_d2", "Dragon’s Lair European D2", LIVES_AND_SCORE);
         add("lair_ita", "Dragon’s Lair Italian", LIVES_AND_SCORE);
-        add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | LIVES | FAST_BOOT);
-        add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | FAST_BOOT | UNLISTED);
-        add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD | FAST_BOOT);
+        add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | LIVES);
+        add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | UNLISTED);
+        add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD);
 
         add("lair2", "Dragon’s Lair II US 3.19", LIVES_AND_SCORE);
         add("lair2_318", "Dragon’s Lair II US 3.18", LIVES_AND_SCORE);
@@ -84,7 +83,7 @@ final class RomCatalog {
         add("eshalt2", "Esh’s Aurunmilla (alternate 2)");
         add("galaxy", "Galaxy Ranger");
         add("galaxyp", "Galaxy Ranger");
-        add("gtg", "Goal to Go", FAST_BOOT);
+        add("gtg", "Goal to Go");
         add("gpworld", "GP World");
         add("interstellar", "Inter Stellar");
         add("mach3", "MACH 3");
@@ -138,7 +137,6 @@ final class RomCatalog {
     static boolean supportsScorePlacement(String game) { return has(game, SCORE_PLACEMENT); }
     static boolean usesDefaultScoreboard(String game) { return has(game, DEFAULT_SCOREBOARD); }
     static boolean supportsLives(String game) { return has(game, LIVES); }
-    static boolean supportsFastBoot(String game) { return has(game, FAST_BOOT); }
     static boolean supportsSkillSelection(String game) { return has(game, SKILL_SELECTION); }
     static boolean supportsSkillDisplay(String game) { return has(game, SKILL_DISPLAY); }
 

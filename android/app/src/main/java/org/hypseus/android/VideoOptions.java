@@ -13,12 +13,11 @@ import java.util.Set;
 final class VideoOptions {
     private static final Set<String> OWNED = new HashSet<>(Arrays.asList(
             "-showfps", "-fastboot", "-nosplash", "-linear_scale", "-scanlines", "-novsync"));
-    boolean fastBoot, smooth, scanlines, showFps;
+    boolean smooth, scanlines, showFps;
     boolean vsync = true;
     VideoOptions(List<String> options) {
         for (String option : options) switch (option.toLowerCase(Locale.ROOT)) {
             case "-showfps": showFps=true; break;
-            case "-fastboot": fastBoot=true; break;
             case "-linear_scale": smooth=true; break;
             case "-scanlines": scanlines=true; break;
             case "-novsync": vsync=false; break;
@@ -29,10 +28,13 @@ final class VideoOptions {
         List<String> options=new ArrayList<>();
         for(String value:inherited) if(!OWNED.contains(value.toLowerCase(Locale.ROOT))) options.add(value);
         if(showFps) options.add("-showfps");
-        if(fastBoot) options.add("-fastboot");
         if(smooth) options.add("-linear_scale");
         if(scanlines) options.add("-scanlines");
         if(!vsync) options.add("-novsync");
+        return join(options);
+    }
+
+    static String join(List<String> options) {
         StringBuilder result=new StringBuilder();
         for(String value:options) {
             if(result.length()>0) result.append(' ');

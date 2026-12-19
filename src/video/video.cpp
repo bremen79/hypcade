@@ -184,6 +184,21 @@ bool g_scoreboard_needs_update         = false;
 bool g_yuv_video_needs_update          = false;
 bool g_aux_needs_update                = false;
 bool g_yuv_skip                        = true;
+#ifdef __ANDROID__
+// Keep the first decoded DL2 picture in the existing YUV surface while the
+// player runs through the disc tests. Both threads hold android_video::mutex().
+enum class OpeningFrame { Off, Waiting, Held };
+static OpeningFrame opening_frame = OpeningFrame::Off;
+
+void android_video::hold_opening_frame(bool enable)
+{
+    std::lock_guard<std::recursive_mutex> lock(android_video::mutex());
+    // A split disc can request a shutter when it opens the first seek's clip.
+    if (opening_frame == OpeningFrame::Held && g_yuv_display == YUV_SHUTTER)
+        g_yuv_display = YUV_VISIBLE;
+    opening_frame = enable ? OpeningFrame::Waiting : OpeningFrame::Off;
+}
+#endif
 
 //////////////////////////////////////////////////////////////////////////////
 
@@ -944,6 +959,14 @@ exit:
 
 void reset_yuv_overlay()
 {
+#ifdef __ANDROID__
+    // DL2 can resize its driver overlay on the first repaint. The decoder
+    // already allocated the video surface at the actual clip dimensions.
+    {
+        std::lock_guard<std::recursive_mutex> lock(android_video::mutex());
+        if (opening_frame != OpeningFrame::Off) return;
+    }
+#endif
     vid_setup_yuv_overlay(g_probe_width, g_probe_height);
     SDL_Delay(2);
 }
@@ -2422,6 +2445,12 @@ int vid_update_yuv_overlay(uint8_t *Yplane, uint8_t *Uplane, uint8_t *Vplane,
 #ifdef __ANDROID__
     std::lock_guard<std::recursive_mutex> lock(android_video::mutex());
     if (!g_yuv_surface) return 0;
+    if (opening_frame == OpeningFrame::Held) return 0;
+    if (opening_frame == OpeningFrame::Waiting) {
+        // Opening a clip can request a one-frame shutter. Keep the logo instead.
+        g_yuv_display = YUV_VISIBLE;
+        opening_frame = OpeningFrame::Held;
+    }
 #endif
     // This function is called from the vldp thread, so access to the
     // yuv surface is protected (mutexed).
@@ -2884,6 +2913,10 @@ void vid_blit()
 
             g_yuv_video_needs_update = false;
 
+#ifdef __ANDROID__
+            // A held frame has no second upload to replace the initial blank.
+            if (opening_frame == OpeningFrame::Held) g_yuv_skip = false;
+#endif
             if (g_yuv_skip)
             {
                 if (g_yuv_display == YUV_VISIBLE)

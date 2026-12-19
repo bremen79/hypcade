@@ -11,6 +11,7 @@ namespace android_video {
 // Decoder and renderer share this lock. Destroy retired textures only on the
 // rendering thread; release it before SDL_RenderPresent/vsync.
 std::recursive_mutex &mutex();
+void hold_opening_frame(bool enable);
 void retire_texture(SDL_Texture *texture);
 void release_retired_textures();
 void release_renderer(SDL_Renderer *renderer);
