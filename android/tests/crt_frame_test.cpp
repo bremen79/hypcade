@@ -158,7 +158,7 @@ static void checkMoveSources(SDL_Renderer *r) {
         assert(SDL_RenderClear(r));draw_game_text(r,{0,0,320,240},{0,0,W,H});
         Pixels actual=capture(r);
         video::Ldp1450Text expected;
-        expected.set(profile.calculated ? "BUTTON" : "SWORD",86,200);
+        expected.set(profile.action,86,200);
         assert(SDL_RenderClear(r));
         assert(video::draw_singleline_LDP1450(r,atlas,expected,{0,0,320,240},{0,0,W,H},true));
         assert(capture(r)==actual);

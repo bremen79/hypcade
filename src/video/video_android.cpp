@@ -239,8 +239,11 @@ bool init_text(SDL_Renderer *renderer, SDL_Surface *font, bool linear,
     // Ace91 has native score text and calculated moves; older DL2 ROMs
     // share this font for labels decoded directly from their live move records.
     previous_controls = 0;
-    move_button = arcade_has_calculated_moves(game) ? "BUTTON" :
-                  arcade_has_move_overlay(game) ? "SWORD" : nullptr;
+    move_button = nullptr;
+    if (arcade_has_move_overlay(game)) {
+        const bool dragons_lair = !std::strncmp(game, "lair", 4) || !std::strncmp(game, "dle", 3);
+        move_button = dragons_lair ? "SWORD" : "BUTTON";
+    }
     if (!has_native_text && !(arcade_visual_moves_enabled() && move_button)) return true;
     g_ldp1450_font = SDL_CreateTextureFromSurface(renderer, font);
     if (!g_ldp1450_font) {

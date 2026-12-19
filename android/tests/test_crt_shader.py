@@ -58,13 +58,18 @@ def main():
             sys.path.insert(0,str(root/'tools/offline-moves'))
             from rom_registry import PROFILES
             profiles=json.loads((root/'android/moves/strategies/delivery.json').read_text())['profiles']
-            fixture=['struct MoveRenderProfile {const char *game;bool calculated,overlay,diagonals;};',
+            fixture=['struct MoveRenderProfile {const char *game;bool calculated,overlay,diagonals;const char *action;};',
                      'static const MoveRenderProfile moveRenderProfiles[]={']
-            fixture += ['{'+json.dumps(game)+',true,true,'+str(PROFILES[game]['requires_diagonals']).lower()+'},' for game in profiles]
-            fixture += ['{'+json.dumps(game)+',false,true,false},' for game in
+            for game in profiles:
+                profile = PROFILES[game]
+                action = 'SWORD' if profile['engine'] == 'dl1' else 'BUTTON'
+                diagonals = str(profile['requires_diagonals']).lower()
+                fixture.append(f'{{{json.dumps(game)},true,true,{diagonals},"{action}"}},')
+            fixture += ['{'+json.dumps(game)+',false,true,false,"SWORD"},' for game in
                         ('lair2_211','lair2_300','lair2_314','lair2_315','lair2_316_euro','lair2_318')]
-            fixture += ['{"lair2",false,false,false},{"lair2_319_euro",false,false,false},'
-                        '{"lair2_319_span",false,false,false},{"unknown",false,false,false}};']
+            fixture += ['{'+json.dumps(game)+',false,false,false,nullptr},' for game in
+                        ('lair2','lair2_319_euro','lair2_319_span','unknown')]
+            fixture.append('};')
             (Path(folder)/'move_render_profiles.inc').write_text('\n'.join(fixture)+'\n')
             subprocess.run([os.environ.get('CXX','c++'),'-std=c++11','-O2','-Wall','-Wextra','-Werror',
                 '-I'+folder,
