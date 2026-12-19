@@ -76,8 +76,7 @@ public final class ArcadeSetupTest {
         for (LaunchConfig detected : found.games) {
             int expected = LaunchConfig.SCORE_OFF;
             check(detected.scoreLayout == expected, "Default scoreboard layout for " + detected.game);
-            check(new VideoOptions(LaunchConfig.splitArguments(detected.extraArguments)).smooth,
-                    "New game profiles default to smooth video scaling");
+            check(!detected.extraArguments.contains("-linear_scale"), "Scaling is not a profile setting");
             check(!detected.extraArguments.contains("-fastboot"), "Fast boot is not a profile setting");
         }
         Path commands = root.resolve("ace.daphne/ace.commands");
@@ -91,14 +90,13 @@ public final class ArcadeSetupTest {
         VideoOptions importedVideo = new VideoOptions(importedArgs);
         check(java.util.Arrays.asList(imported.arguments(root.toFile())).contains("-fastboot"),
                 "Space Ace starts fast even when the commands file omits the flag");
-        check(importedVideo.scanlines && !importedVideo.vsync && importedVideo.showFps
-                && !importedVideo.smooth,
+        check(importedVideo.scanlines && importedVideo.showFps && !importedArgs.contains("-novsync"),
                 "Command-file settings override new-profile defaults");
         check(importedArgs.contains("name # one.png") && java.util.Collections.frequency(importedArgs,"-bank")==2,
                 "Preserve quoted values, comments, repeated ROM banks");
         check(!importedArgs.contains("-framefile") && !importedArgs.contains("-x") && !importedArgs.contains("-config")
                 && !importedArgs.contains("-nojoystick") && !importedArgs.contains("2"), "Android owns paths, display, controls and score");
-        importedVideo.scanlines=false; importedVideo.vsync=true;
+        importedVideo.scanlines=false;
         LaunchConfig edited = new LaunchConfig(imported.id, imported.name, imported.game, imported.framefile,
                 imported.script, importedVideo.arguments(importedArgs), MoveMode.OFF, false, LaunchConfig.SCORE_OFF);
         Files.writeString(commands, "-scanlines -novsync -FASTBOOT -fastboot -bank 0 1111");
@@ -106,8 +104,7 @@ public final class ArcadeSetupTest {
                 .toLowerCase(java.util.Locale.ROOT).contains("-fastboot"), "Ignore imported fast boot flags");
         LaunchConfig rescanned = GameScanner.scan(root.toFile(), Collections.singletonList(edited), ()->false)
                 .games.stream().filter(c->c.id.equals(edited.id)).findFirst().orElseThrow();
-        check(rescanned == edited && rescanned.scoreLayout == LaunchConfig.SCORE_OFF && !new VideoOptions(LaunchConfig.splitArguments(rescanned.extraArguments)).scanlines
-                && !new VideoOptions(LaunchConfig.splitArguments(rescanned.extraArguments)).smooth,
+        check(rescanned == edited && rescanned.scoreLayout == LaunchConfig.SCORE_OFF && !new VideoOptions(LaunchConfig.splitArguments(rescanned.extraArguments)).scanlines,
                 "Rescan preserves GUI choices and imported native options despite changed file");
         check(!java.util.Arrays.asList(edited.arguments(root.toFile())).contains("-scorebezel"), "GUI score off wins");
         Files.writeString(commands, "-bezel \"unfinished");
@@ -141,15 +138,14 @@ public final class ArcadeSetupTest {
             .anyMatch(c->c.id.equals("manual")),"Preserve explicit nonstandard framefiles");
         java.util.List<String> inherited=LaunchConfig.splitArguments("-SCANLINES -scanlines -BLEND -NOVSYNC -linear_scale -fastboot -bank 0 0010 -bezel \"name with spaces.png\"");
         VideoOptions video=new VideoOptions(inherited);
-        check(video.scanlines && video.smooth && !video.vsync,"Read legacy options case-insensitively");
-        video.scanlines=false;video.smooth=false;video.vsync=true;
+        check(video.scanlines,"Read legacy options case-insensitively");
+        video.scanlines=false;
         java.util.List<String> output=LaunchConfig.splitArguments(video.arguments(inherited));
         check(output.equals(java.util.Arrays.asList("-BLEND","-bank","0","0010","-bezel","name with spaces.png")),"Disable flags without losing unrelated options");
-        video.scanlines=true;video.vsync=false;
+        video.scanlines=true;
         output=LaunchConfig.splitArguments(video.arguments(inherited));
-        check(java.util.Collections.frequency(output,"-scanlines")==1 && output.contains("-BLEND") && output.contains("-novsync"),"No duplicate flags");
+        check(java.util.Collections.frequency(output,"-scanlines")==1 && output.contains("-BLEND") && !output.contains("-novsync"),"No duplicate flags");
         check(output.contains("-BLEND"), "Command-file blend is preserved without a GUI control");
-        check(new VideoOptions(java.util.Collections.emptyList()).vsync,"Keep default V-sync enabled");
         VideoOptions fps=new VideoOptions(java.util.Collections.emptyList());
         check(!fps.showFps,"FPS defaults off");fps.showFps=true;
         java.util.List<String> fpsArgs=LaunchConfig.splitArguments(fps.arguments(java.util.Collections.emptyList()));

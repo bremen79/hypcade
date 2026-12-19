@@ -60,7 +60,7 @@ not the ROM revision. For Singe, it pairs a matching `.singe` or `.zip` file,
 or a single adjacent `.singe` script. The emulator checks ROM contents at launch.
 
 Use **Rescan games** after adding files. Incomplete or ambiguous entries are
-skipped. Use **Game Options** for manual framefile/script selection or a ROM
+skipped. Use **Options** for manual framefile/script selection or a ROM
 revision override. Completed selections and settings save automatically.
 Each game folder has its own saved profiles and selected game. Switching
 folders loads that folder's settings, even when both use the same filenames.
@@ -156,8 +156,8 @@ results are conditional on the ROM-created queue. Optimal continuation after
 arbitrary mistakes or deaths is outside this proof scope.
 
 
-**Video & performance** has CRT scanlines, smoothing,
-V-sync and Show FPS. **Game Options** includes Show score and lives for supported games.
+**Options** includes Show FPS, CRT scanlines and game-specific settings.
+Smooth video scaling and V-sync are enabled for every game.
 Changes take effect at the next launch. Unavailable controls are grayed out.
 
 Hypcade passes `-fastboot` once at every launch. It ignores the flag in
@@ -331,11 +331,11 @@ Files are limited to 8192 bytes and 128 arguments.
 For example:
 
 ```
--scanlines -linear_scale
+-scanlines
 -bank 0 00100000
 ```
 
-Command files initialize the CRT scanlines, smoothing, V-sync and FPS switches.
+Command files initialize the CRT scanlines and FPS switches.
 Hardware decoding is automatic. Score/lives and Space Ace skill displays default to Off. Their native display
 flags are controlled by the GUI rather than retained as independent switches.
 

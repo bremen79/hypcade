@@ -118,7 +118,8 @@ public final class LaunchConfig {
         String revision = "";
         try {
             List<String> options = splitArguments(extra);
-            if (options.removeIf(option -> option.equalsIgnoreCase("-fastboot")))
+            if (options.removeIf(option -> option.equalsIgnoreCase("-fastboot")
+                    || option.equalsIgnoreCase("-linear_scale") || option.equalsIgnoreCase("-novsync")))
                 extra = VideoOptions.join(options);
             revision = RomCatalog.effectiveGame(this.game, options);
         } catch (IllegalArgumentException invalid) {
@@ -213,6 +214,7 @@ public final class LaunchConfig {
         args.add("-fullscreen");
         args.add("-nosplash");
         args.add("-fastboot");
+        args.add("-linear_scale");
         args.add("-gamepad");
         args.add("-framefile");
         args.add(frames.getPath());

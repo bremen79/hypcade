@@ -140,10 +140,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     private int skill;
     private Switch showFps;
     private boolean applyingOptions;
-    private Switch linearScale;
     private Switch scanlines;
-    private Switch syncVideo;
-    private LinearLayout videoSection;
     private Button showMovesButton;
     private int moveMode;
     private Switch timingCue;
@@ -358,27 +355,15 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         scriptSection.setOrientation(LinearLayout.VERTICAL);
         script = fileField(scriptSection, "Singe script or ZIP", "Choose script or ZIP", true);
         manualSection.addView(scriptSection);
-        Button videoMenu = input(action("Video & performance", false, view -> {
-            toggleSection(videoSection);
-        }));
-        game.addView(videoMenu, spaced(-1, dp(48), 14));
-        videoSection = new LinearLayout(this);
-        videoSection.setOrientation(LinearLayout.VERTICAL);
-        styleSection(videoMenu, videoSection, "Video & performance", false);
-        showFps = option(videoSection, "Show FPS");
-        scanlines = option(videoSection, "CRT scanlines (GPU)");
-        linearScale = option(videoSection, "Smooth video scaling");
-        syncVideo = option(videoSection, "V-sync");
-        videoSection.addView(text("Scanlines and smoothing add rendering work. Turning off V-sync can reduce display waits but may make presentation less smooth.", 12, MUTED), spaced(-1, -2, 6));
-        game.addView(videoSection, sectionLayout());
-
-        Button advanced = input(action("Game Options", false, view -> {
+        Button advanced = input(action("Options", false, view -> {
             toggleSection(advancedSection);
         }));
         game.addView(advanced, spaced(-1, dp(44), 14));
         advancedSection = new LinearLayout(this);
         advancedSection.setOrientation(LinearLayout.VERTICAL);
-        styleSection(advanced, advancedSection, "Game Options", false);
+        styleSection(advanced, advancedSection, "Options", false);
+        showFps = option(advancedSection, "Show FPS");
+        scanlines = option(advancedSection, "CRT scanlines (GPU)");
         advancedSection.addView(manualSection);
         gameId = choiceOption(advancedSection, "Game / ROM override", view -> chooseGame());
         gameId.setHint("Choose ROM");
@@ -434,7 +419,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private LaunchConfig emptyProfile() {
-        return new LaunchConfig("", "", "", "", "", "-linear_scale");
+        return new LaunchConfig("", "", "", "", "", "");
     }
 
     private LaunchConfig readProfile() {
@@ -462,14 +447,11 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         showFps.setChecked(video.showFps);
         scoreLayout = config.scoreLayout;
         showScore.setChecked(scoreLayout != LaunchConfig.SCORE_OFF);
-        linearScale.setChecked(video.smooth);
         scanlines.setChecked(video.scanlines);
-        syncVideo.setChecked(video.vsync);
         moveMode = config.moveMode;
         timingCue.setChecked(config.timingCue);
         updateGameOptions();
         setSectionExpanded(advancedSection, false);
-        setSectionExpanded(videoSection, false);
         applyingOptions = false;
     }
 
@@ -568,7 +550,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                 activity.scanStatus.setText(failure!=null ? failure : found.games.size()+" games available"
                     +(found.commandErrors.isEmpty() ? "" : " · Commands: " + android.text.TextUtils.join("; ", found.commandErrors))
                     +(found.limited ? " · Scan limit reached; choose a smaller folder." : "")
-                    +(found.skipped>0 ? " · "+found.skipped+" unrecognized, incomplete or unreadable entries skipped. Game Options allow manual setup." : ""));
+                    +(found.skipped>0 ? " · "+found.skipped+" unrecognized, incomplete or unreadable entries skipped. Use Options for manual setup." : ""));
                 activity.playButton.setEnabled(activity.setupComplete() && activity.setup.canPlay() && !activity.work.busy && !found.games.isEmpty() && !activity.emulatorOpen);
             });
         });
@@ -1256,9 +1238,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         List<String> inherited = safeOptions();
         VideoOptions video = new VideoOptions(inherited);
         video.showFps = showFps.isChecked();
-        video.smooth = linearScale.isChecked();
         video.scanlines = scanlines.isChecked();
-        video.vsync = syncVideo.isChecked();
         return video.arguments(inherited);
     }
 

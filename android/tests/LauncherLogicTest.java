@@ -119,9 +119,11 @@ public final class LauncherLogicTest {
                 "Fast boot and splash suppression are independent launch options");
         for (String game : RomCatalog.selectableGames()) {
             if (game.equals("singe")) continue;
-            List<String> startup = Arrays.asList(config(game,"vldp/demo/frames.txt","","-nosplash -NOSPLASH").arguments(root));
+            List<String> startup = Arrays.asList(config(game,"vldp/demo/frames.txt","","-nosplash -NOSPLASH -NOVSYNC -linear_scale -LINEAR_SCALE").arguments(root));
             check(java.util.Collections.frequency(startup,"-nosplash")==1 && !startup.contains("-NOSPLASH"),
                     "Suppress splash exactly once for " + game);
+            check(java.util.Collections.frequency(startup,"-linear_scale")==1 && !startup.contains("-LINEAR_SCALE")
+                    && !startup.contains("-NOVSYNC"), "Fixed scaling and V-sync for " + game);
             check(java.util.Collections.frequency(startup,"-fastboot")==1, "Pass fast boot once for " + game);
         }
         check(!argv.contains("-scorebezel"), "Score/lives default off");
@@ -205,7 +207,8 @@ public final class LauncherLogicTest {
         text(home.resolve("singe/game with spaces/start.singe"), "fixture");
         List<String> singe = Arrays.asList(config("singe", "vldp/demo/frames.txt",
                 "singe/game with spaces/start.singe", "").arguments(root));
-        check(java.util.Collections.frequency(singe,"-nosplash")==1 && java.util.Collections.frequency(singe,"-fastboot")==1,
+        check(java.util.Collections.frequency(singe,"-nosplash")==1 && java.util.Collections.frequency(singe,"-fastboot")==1
+                && singe.contains("-linear_scale") && !singe.contains("-novsync"),
                 "Singe receives the same fixed launch flags");
         check(valueAfter(singe, "-script").endsWith("game with spaces/start.singe"), "Script path was split");
         check(!singe.contains("-zlua"), "Plain script passed as ZIP");

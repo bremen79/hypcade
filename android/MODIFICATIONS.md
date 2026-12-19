@@ -31,8 +31,7 @@ automatically, and highlights the selected control. Opening a settings section
 scrolls its contents into view. Options unsupported by the selected game or ROM
 are hidden, and the help text describes the available controls.
 Multiple-choice settings place their label on the left and a separate selector
-on the right. New game profiles default to smooth video scaling; saved settings
-and imported command-file settings retain their selected behavior.
+on the right.
 The ROM selector checks the game folder’s ROM files for the expected names,
 sizes and CRC32 values when supplied by the driver. The picker and game launch
 share the native ROM definitions, revision selection and file reader.
@@ -74,7 +73,7 @@ selector follows Euro's global cutoff and level-zero bypass, and Italian's
 per-player signed comparison. DLE21 has no difficulty setting, as specified by
 its author.
 
-Game Options exposes difficulty for supported games. For Dragon's Lair II US
+The Options menu includes difficulty for supported games. For Dragon's Lair II US
 3.19, a small driver addition uses the existing `-preset` hook for levels 0–4
 to set the EEPROM difficulty at startup. It preserves other valid saved
 operator data and high scores, and checks the original ROM's checksum before
@@ -147,7 +146,7 @@ The original Dragon’s Lair driver checks for both Z80 startup delay instructio
 before applying the F/F2 shortcut. Earlier revisions use those addresses for
 other data or code. See [startup behavior](README.md#video-sound-and-moves).
 
-The launcher exposes CRT, smoothing, V-sync and an optional
+The launcher exposes CRT scanlines and an optional
 FPS counter. Hardware MPEG-2 decoding is automatic, with software fallback and
 no launcher toggle. Deinterlacing remains available through the native `-blend` switch
 in command files. The FPS counter measures presentation rate; for Dragon's Lair

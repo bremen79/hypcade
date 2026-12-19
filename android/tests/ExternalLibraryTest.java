@@ -35,7 +35,7 @@ public final class ExternalLibraryTest {
             File home = root.toFile();
             LaunchConfig script = GameScanner.scan(home, List.of(), () -> false).games.get(0);
             LaunchConfig rom = new LaunchConfig("existing-id", "Ace \"A\" · 日本語", "ace",
-                    "ace.txt", "", "-version 3 -fastboot", MoveMode.MAX_SCORE, true,
+                    "ace.txt", "", "-version 3 -fastboot -linear_scale -novsync", MoveMode.MAX_SCORE, true,
                     LaunchConfig.SCORE_LEFT, 2, 1, "ace", "3", 2);
             Files.write(Files.createDirectories(root.resolve("artwork")).resolve("ace.png"), new byte[]{1});
             File file = Path.of(args[0], "Hypcade", ExternalLibrary.FILE).toFile();
@@ -45,7 +45,8 @@ public final class ExternalLibraryTest {
             JSONArray games = json.getJSONArray("games");
             check(json.getInt("version") == 1 && games.length() == 2, "Library schema");
             JSONObject first = games.getJSONObject(0);
-            check(!first.getString("extra").contains("-fastboot"), "Fast boot leaked into the library");
+            check(LaunchConfig.splitArguments(first.getString("extra")).equals(List.of("-version", "3")),
+                    "Fixed launch flags leaked into the library");
             check(first.getString("type").equals("daphne") && first.getString("title").equals(rom.name)
                     && first.getString("image").equals("artwork/ace.png"), "Daphne metadata");
             check(games.getJSONObject(1).getString("type").equals("singe")
