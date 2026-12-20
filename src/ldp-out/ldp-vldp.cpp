@@ -161,7 +161,7 @@ bool ldp_vldp::init_player()
 
             if (audio_init() && !get_quitflag()) {
 #ifdef __ANDROID__
-                video::android_video::hold_opening_frame(g_game->get_game_type() == GAME_LAIR2);
+                video::android_video::hold_opening_frame(true);
 #endif
                 g_local_info.prepare_frame         = prepare_frame_callback;
                 g_local_info.display_frame         = display_frame_callback;

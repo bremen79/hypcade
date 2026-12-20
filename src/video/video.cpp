@@ -185,9 +185,8 @@ bool g_yuv_video_needs_update          = false;
 bool g_aux_needs_update                = false;
 bool g_yuv_skip                        = true;
 #ifdef __ANDROID__
-// Keep the first decoded DL2 picture in the existing YUV surface while the
-// player runs through the disc tests. Both threads hold android_video::mutex().
-enum class OpeningFrame { Off, Waiting, Held };
+// Hold one picture in the existing YUV surface until the first successful seek.
+enum class OpeningFrame { Off, First, Blank, Held };
 static OpeningFrame opening_frame = OpeningFrame::Off;
 
 void android_video::hold_opening_frame(bool enable)
@@ -196,7 +195,19 @@ void android_video::hold_opening_frame(bool enable)
     // A split disc can request a shutter when it opens the first seek's clip.
     if (opening_frame == OpeningFrame::Held && g_yuv_display == YUV_SHUTTER)
         g_yuv_display = YUV_VISIBLE;
-    opening_frame = enable ? OpeningFrame::Waiting : OpeningFrame::Off;
+    opening_frame = OpeningFrame::Off;
+    if (!enable) return;
+
+    // DL2 opens on a logo. DL1 and Space Ace discs can start on diagnostics.
+    switch (g_game->get_game_type()) {
+    case GAME_LAIR2:
+        opening_frame = OpeningFrame::First;
+        break;
+    case GAME_LAIR: case GAME_DLE1: case GAME_DLE2: case GAME_LAIREURO:
+    case GAME_ACE: case GAME_SAE: case GAME_ACE91:
+        opening_frame = OpeningFrame::Blank;
+        break;
+    }
 }
 #endif
 
@@ -2446,9 +2457,8 @@ int vid_update_yuv_overlay(uint8_t *Yplane, uint8_t *Uplane, uint8_t *Vplane,
     std::lock_guard<std::recursive_mutex> lock(android_video::mutex());
     if (!g_yuv_surface) return 0;
     if (opening_frame == OpeningFrame::Held) return 0;
-    if (opening_frame == OpeningFrame::Waiting) {
-        // Opening a clip can request a one-frame shutter. Keep the logo instead.
-        g_yuv_display = YUV_VISIBLE;
+    if (opening_frame != OpeningFrame::Off) {
+        g_yuv_display = opening_frame == OpeningFrame::Blank ? YUV_SHUTTER : YUV_VISIBLE;
         opening_frame = OpeningFrame::Held;
     }
 #endif

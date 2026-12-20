@@ -162,9 +162,9 @@ Changes take effect at the next launch. Unavailable controls are grayed out.
 
 Hypcade passes `-fastboot` once at every launch. It ignores the flag in
 `.commands` files and omits it from saved profiles. Only drivers with a
-supported shortcut shorten startup. All Dragon’s
-Lair II revisions hold the first video image until the ROM completes its first
-seek. This hides the test patterns without shortening the ROM’s startup.
+supported shortcut shorten startup. Until the first successful disc seek,
+Dragon’s Lair and Space Ace keep the video blank and Dragon’s Lair II holds
+its opening image. This hides test patterns without changing ROM timing.
 Video indexing still runs when needed.
 
 DL2's driver presents at a nominal 18.2 fps, independently of the disc video's

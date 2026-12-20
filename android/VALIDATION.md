@@ -152,6 +152,24 @@ The separate [offline score player](../tools/offline-moves/README.md#dl2-one-lif
 completed all nine revisions without losing a life. See the
 [one-life replays](moves/verification/dl2/one-life-scores.json) for offline scores.
 
+## Startup video
+
+Video-less traces covered 15 Dragon’s Lair and seven Space Ace ROMs.
+US Dragon’s Lair and Enhanced 1.1 and 2.0 first sought frame 323. US Space
+Ace sought frame 148, the European and Italian drivers sought frame 166,
+and both Space Ace ’91 revisions sought frame 421.
+The harness modeled the driver’s earlier splash
+seeks to 355 for Dragon’s Lair Enhanced 2.1 and 162 for Space Ace Enhanced.
+
+Enhanced 1.1 reached frame 323 with both startup delays removed. Enhanced 2.0
+requires separate handling. Applying the same shortcut caused repeated seeks
+to frames 176 and 0 throughout a 110-second replay. The standard driver keeps
+both delays and reached frame 323, then played the attract sequence.
+
+Host checks exercised the [opening picture](README.md#video-sound-and-moves)
+through pending, failed and successful seeks, including a simulated clip change
+and texture recreation. These checks do not verify every video transfer on Android.
+
 ## Lives
 
 Video-less tests covered 29 ROMs with all three [Lives settings](README.md#video-sound-and-moves).
