@@ -115,10 +115,9 @@ asset layout and use private copies for supported writable settings.
 
 ## Video decoding and rendering
 
-Hypcade can use Android's hardware MPEG-2 decoder when a suitable codec is
-available. Unsupported streams and decoder failures fall back to software.
-The software decoder includes ARM NEON acceleration for motion compensation
-and parts of the inverse transform, while retaining a portable fallback.
+Both builds use libmpeg2 for software decoding. ARM NEON accelerates motion
+compensation and parts of the inverse transform where available. When switching
+clips, Hypcade loads the new audio track while the video seek runs.
 Seeking, frame ordering and game timing remain under the emulator's control.
 
 Video normally draws directly to the OpenGL ES window. Rotation and unusual
@@ -148,8 +147,7 @@ before applying the F/F2 shortcut. Earlier revisions use those addresses for
 other data or code. See [startup behavior](README.md#video-sound-and-moves).
 
 The launcher exposes CRT scanlines and an optional
-FPS counter. Hardware MPEG-2 decoding is automatic, with software fallback and
-no launcher toggle. Deinterlacing remains available through the native `-blend` switch
+FPS counter. Deinterlacing remains available through the native `-blend` switch
 in command files. The FPS counter measures presentation rate; for Dragon's Lair
 II it also shows the driver's nominal 18.2 fps limit.
 

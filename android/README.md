@@ -176,11 +176,7 @@ Deinterlacing has no GUI switch. A game's `.commands` file can still pass
 `-blend` to the native emulator. No configuration migration or cleanup is
 performed.
 
-Hardware MPEG-2 decoding is automatic and has no launcher toggle. Unsupported formats, devices,
-field-coded streams and clips shorter than 12 frames use the software decoder.
-A decoder failure also falls back to software; recovery can briefly pause the
-video. ARM software decoding uses NEON where available. Neither path changes
-emulated CPU timing or disc frame numbers.
+Both builds use [software MPEG-2 decoding](MODIFICATIONS.md#video-decoding-and-rendering).
 
 CRT scanlines use a lightweight zfast-crt GPU shader. Video sampling, colour
 conversion and the CRT pattern share one draw. Scanlines follow the final video
@@ -336,7 +332,7 @@ For example:
 ```
 
 Command files initialize the Scanlines and Show FPS switches.
-Hardware decoding is automatic. Score/lives and Space Ace skill displays default to Off. Their native display
+Score/lives and Space Ace skill displays default to Off. Their native display
 flags are controlled by the GUI rather than retained as independent switches.
 
 GUI changes take priority and are saved. All discovered games are saved,

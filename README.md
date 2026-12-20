@@ -20,8 +20,8 @@ Features of Hypcade:
 - Automatic scan of game folder.
 - Configuration of arcade joystick and buttons.
 - Small use of internal memory.
-- Use arcade hardware MPEG-2 decoding with an ARM NEON software fallback and OpenGL ES
-  rendering, with optional scanlines.
+- Software MPEG-2 decoding with ARM NEON acceleration and OpenGL ES rendering
+  with optional scanlines.
 - Shows moves for Dragon’s Lair I/II and Space Ace.
 - "Watch Mode", where the computer plays with the selected correct moves.
 

@@ -358,6 +358,9 @@ bool ldp_vldp::wait_for_status(unsigned int uStatus, const string &strFilename)
 {
     bool bResult = false;
 
+    // Indexed clips normally open in a few milliseconds. Back off for
+    // longer operations such as building a new index.
+    unsigned delay = 1;
     while (g_vldp_info->status == STAT_BUSY) {
         // if we got a parse update, then show it ...
         if (g_bGotParseUpdate) {
@@ -368,7 +371,8 @@ bool ldp_vldp::wait_for_status(unsigned int uStatus, const string &strFilename)
         }
 
         SDL_check_input(); // so that windows events are handled
-        make_delay(20);    // be nice to CPU
+        make_delay(delay);
+        if (delay < 20) delay++;
     }
 
     // if opening succeeded
@@ -426,32 +430,12 @@ bool ldp_vldp::nonblocking_search(char *frame)
     if (filename != "") {
         result = true; // now we assume success unless we fail
 
-        // if the file to be opened is different from the one we have opened
-        // OR if we don't yet have a file open ...
-        // THEN open the file! :)
-        if (filename != m_cur_mpeg_filename) {
-            // if we were able to successfully open the video file
-            if (open_and_block(filename)) {
-                result = true;
-
-                // this is done inside open_and_block now ...
-                // m_cur_mpeg_filename = filename; // make video file our new
-                // current file
-
-                // if sound is enabled, try to open an audio stream to match the
-                // video stream
-                if (sound::is_enabled()) {
-                    // try to open an optional audio file to go along with video
-                    oggize_path(oggname, filename);
-                    m_audio_file_opened = open_audio_stream(oggname.c_str());
-                }
-            } else {
-                LOGW << fmt("LDP-VLDP: Could not open video file %s", filename.c_str());
-                result = false;
-            }
+        const bool switching = filename != m_cur_mpeg_filename;
+        if (switching && !open_and_block(filename)) {
+            LOGW << fmt("LDP-VLDP: Could not open video file %s", filename.c_str());
+            result = false;
         }
 
-        // if we're ok so far, try the search
         if (result) {
             // IMPORTANT : 'uFPKS' _must_ be queried AFTER a new mpeg has been
             // opened, because sometimes a framefile can include mpegs that have
@@ -479,8 +463,14 @@ bool ldp_vldp::nonblocking_search(char *frame)
                 }
             }
 
-            // try to search to the requested frame
-            if (g_vldp_info->search((Uint32)m_target_mpegframe, seek_delay_ms)) {
+            // Start video decoding while we load the matching audio. Audio
+            // stays paused until both streams are positioned.
+            const bool searching = g_vldp_info->search((Uint32)m_target_mpegframe, seek_delay_ms);
+            if (switching && sound::is_enabled()) {
+                oggize_path(oggname, filename);
+                m_audio_file_opened = open_audio_stream(oggname.c_str());
+            }
+            if (searching) {
                 // if we have an audio file opened, do an audio seek also
                 if (m_audio_file_opened) {
                     result = seek_audio(u64AudioTargetPos);
@@ -489,7 +479,6 @@ bool ldp_vldp::nonblocking_search(char *frame)
                 LOGW << "Search failed in video file";
             }
         }
-        // else opening the file failed
     }
     // else mpeg_info() wasn't able to provide a filename ...
     else {

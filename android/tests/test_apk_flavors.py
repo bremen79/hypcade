@@ -26,7 +26,7 @@ a=p.parse_args()
 for apk,arcade,abi in [(a.arcade,True,'armeabi-v7a'),(a.mobile,False,'arm64-v8a')]:
     with zipfile.ZipFile(apk) as z:
         dex=b''.join(z.read(n) for n in z.namelist() if re.fullmatch(r'classes\d*\.dex',n))
-        assert b'Hardware MPEG-2 decoding (automatic fallback)' not in dex, 'Decoder selection is automatic'
+        assert b'Landroid/media/MediaCodec;' not in dex, (apk, 'Unexpected MediaCodec dependency')
         native=b''.join(z.read(n) for n in z.namelist() if n.startswith('lib/') and n.endswith('.so'))
         assert all(image not in native for image in desktop_images), 'Desktop icon/splash must be excluded from Android'
         engine = z.read(f'lib/{abi}/libmain.so')

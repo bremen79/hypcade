@@ -4,6 +4,11 @@ A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
 
+## TBD
+
+- Use software MPEG-2 decoding on arcade and mobile to avoid driver stalls.
+- Reduce pauses when switching between video clips.
+
 ## v0.3
 
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.

@@ -14,7 +14,3 @@
 
 # Retain useful crash locations; keep mapping.txt with validation artifacts.
 -keepattributes SourceFile,LineNumberTable
-
-# Native MPEG-2 backend resolves this class and these methods by JNI names.
--keep class org.hypseus.android.Mpeg2HardwareDecoder { public *; }
--keep class org.hypseus.android.Mpeg2PacketReader { public *; }

@@ -1,7 +1,6 @@
 /* Hypcade: Copyright (C) 2026 Francesco Orabona. */
 #ifdef __ANDROID__
 #include "../video/video_android.h"
-#include "../../android/app/jni/android_video_codec.h"
 #endif
 /* Hypcade modification notice (2026-11-08): modified for Android arcade
  * integration. See android/MODIFICATIONS.md. Original notices are retained below. */
@@ -1006,11 +1005,6 @@ bool parse_cmd_line(int argc, char **argv)
                 video::set_forcetop(true);
                 printline("Setting WINDOW_ALWAYS_ON_TOP");
             }
-#ifdef __ANDROID__
-            else if (strcasecmp(s, "-software_video") == 0) {
-                android_video_disable();
-            }
-#endif
             else if (strcasecmp(s, "-novsync") == 0) {
                 video::set_vsync(false);
             }

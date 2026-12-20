@@ -74,7 +74,6 @@ public final class HypseusActivity extends SDLActivity {
 
     public static native void nativeQuit();
     public static native void nativeConfigureDisplay(boolean mobile);
-    public static native void nativeConfigureVideo(boolean enabled);
     public static native void nativeArcadeInput(int action, boolean down);
     public static native void nativeConfigureStartSkill(int skill);
     public static native void nativeEnableGuidance(int mode, boolean cue, boolean watch);
@@ -99,7 +98,6 @@ public final class HypseusActivity extends SDLActivity {
 
     @Override protected String[] getArguments() {
         nativeConfigureDisplay(!BuildConfig.ARCADE);
-        nativeConfigureVideo(true);
         nativeConfigureStartSkill(getIntent().getIntExtra(EXTRA_START_SKILL, 0));
         String[] arguments = getIntent().getStringArrayExtra(EXTRA_ARGUMENTS);
         GuidanceSupport support = GuidanceSupport.forArguments(arguments);

@@ -80,7 +80,7 @@ public final class ArcadeSetupTest {
             check(!detected.extraArguments.contains("-fastboot"), "Fast boot is not a profile setting");
         }
         Path commands = root.resolve("ace.daphne/ace.commands");
-        Files.writeString(commands, "\ufeff# test\r\n-SCANLINES -novsync -software_video -showfps "
+        Files.writeString(commands, "\ufeff# test\r\n-SCANLINES -novsync -showfps "
                 + "-bank 0 0010 -bank 1 1000 -version 1 -bezel \"name # one.png\" "
                 + "-framefile \"/desktop/frame file.txt\" -x 640 -y 480 -rotate -90 "
                 + "-config old.ini -nojoystick -useoverlaysb 2 # trailing comment\n");
@@ -160,7 +160,6 @@ public final class ArcadeSetupTest {
         check(java.util.Arrays.equals(ArcadeDisplay.arguments(new String[]{"--android-smoke-test"},1280,960),new String[]{"--android-smoke-test"}),"Keep smoke-test entry point");
         java.util.List<String> rotated=java.util.Arrays.asList(ArcadeDisplay.arguments(old,600,800));
         check(rotated.get(rotated.indexOf("-x")+1).equals("800") && rotated.get(rotated.indexOf("-y")+1).equals("600"),"Native landscape size on other cabinets");
-        check(!new VideoOptions(java.util.Collections.emptyList()).arguments(java.util.Collections.emptyList()).contains("-software_video"),"Automatic hardware decoding needs no launcher flag");
         ControlMap map=new ControlMap();
         check(map.add(new ControlMap.Binding(0,"USB|日本語",19,2,-1,0)),"First binding");
         check(!map.add(new ControlMap.Binding(1,"USB|日本語",19,2,-1,0)),"Reject duplicate physical button");
