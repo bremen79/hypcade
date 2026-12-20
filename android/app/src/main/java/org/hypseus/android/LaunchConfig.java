@@ -243,6 +243,7 @@ public final class LaunchConfig {
         }
         inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash")
                 || !RomCatalog.acceptsFrameOption(effective, option));
+        GameCommands.removeWithValue(inherited, "-lives");
         args.addAll(GameDifficulty.arguments(effective, difficulty, skill, inherited));
         if (RomCatalog.supportsLives(effective)) {
             args.add("-lives");

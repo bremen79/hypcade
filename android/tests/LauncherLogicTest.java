@@ -161,9 +161,11 @@ public final class LauncherLogicTest {
             if (!RomCatalog.supportsLives(game)) continue;
             supportedLives++;
             for (int lives : new int[]{3, 5, 0}) {
-                LaunchConfig config = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "",
+                LaunchConfig config = new LaunchConfig("id", "test", game, "vldp/demo/frames.txt", "", "-LIVES 5 -lives 9",
                         MoveMode.OFF, false, 0, -1, 0, game, "", 0, lives);
                 List<String> launch = Arrays.asList(config.withId("new").withDefault(game, "").arguments(root));
+                check(java.util.Collections.frequency(launch, "-lives") == 1 && !launch.contains("-LIVES"),
+                        "Only the selected lives option should reach the driver");
                 check(valueAfter(launch, "-lives").equals(Integer.toString(lives)), "Lives for " + game);
             }
         }

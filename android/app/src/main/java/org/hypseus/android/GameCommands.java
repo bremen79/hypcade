@@ -14,6 +14,15 @@ import java.util.Locale;
 
 /** Imports argument lists once; native Hypseus remains the option parser. */
 final class GameCommands {
+    static void removeWithValue(List<String> options, String key) {
+        for (int i = options.size() - 1; i >= 0; i--) {
+            if (!key.equalsIgnoreCase(options.get(i))) continue;
+            if (i + 1 == options.size() || options.get(i + 1).startsWith("-"))
+                throw new IllegalArgumentException("Missing value for " + key);
+            options.subList(i, i + 2).clear();
+        }
+    }
+
     static String read(File root, File framefile) throws IOException {
         String name = framefile.getName();
         int dot = name.lastIndexOf('.');
