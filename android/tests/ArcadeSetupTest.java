@@ -131,6 +131,31 @@ public final class ArcadeSetupTest {
         Files.writeString(singe.resolve("custom.singe"),"-- fixture");
         check(GameScanner.scan(root.toFile(),Collections.emptyList(),()->false).games.stream()
             .anyMatch(c->c.game.equals("singe") && c.script.equals("singe/custom/custom.singe")),"Pair Singe script automatically");
+        Files.writeString(singe.resolve("DL2e.txt"), ".\n0 video.m2v\n");
+        Files.writeString(singe.resolve("DL2e.zip"), "fixture");
+        Files.writeString(singe.resolve("MyGame.FRAME"), ".\n0 video.m2v\n");
+        Files.writeString(singe.resolve("MyGame.singe"), "-- fixture");
+        var paired = GameScanner.scan(root.toFile(), Collections.emptyList(), () -> false).games;
+        LaunchConfig dl2e = paired.stream().filter(c -> c.framefile.endsWith("/DL2e.txt")).findFirst()
+                .orElseThrow(() -> new AssertionError("Mixed-case Singe ZIP was not discovered"));
+        check(dl2e.script.equals("singe/custom/DL2e.zip"), "Preserve Singe ZIP casing during discovery");
+        var launch = java.util.Arrays.asList(dl2e.arguments(root.toFile()));
+        check(launch.contains("-zlua") && launch.get(launch.indexOf("-zlua") + 1).endsWith("/DL2e.zip"),
+                "Singe derives the case-sensitive startup script name from the ZIP path");
+        check(paired.stream().anyMatch(c -> c.framefile.endsWith("/MyGame.FRAME")
+                && c.script.equals("singe/custom/MyGame.singe")), "Match mixed-case loose scripts");
+        Files.writeString(singe.resolve("other.framefile"), ".\n0 video.m2v\n");
+        Files.writeString(singe.resolve("Other.ZIP"), "fixture");
+        check(GameScanner.scan(root.toFile(), Collections.emptyList(), () -> false).games.stream()
+                .anyMatch(c -> c.script.equals("singe/custom/Other.ZIP")), "Keep original ZIP name on case-insensitive match");
+        if (!Files.exists(singe.resolve("OTHER.zip"))) {
+            Files.writeString(singe.resolve("OTHER.zip"), "fixture");
+            check(GameScanner.scan(root.toFile(), Collections.emptyList(), () -> false).games.stream()
+                    .noneMatch(c -> c.framefile.endsWith("/other.framefile")), "Skip ambiguous ZIP names");
+            Files.writeString(singe.resolve("other.zip"), "fixture");
+            check(GameScanner.scan(root.toFile(), Collections.emptyList(), () -> false).games.stream()
+                    .anyMatch(c -> c.script.equals("singe/custom/other.zip")), "Prefer exact ZIP name");
+        }
         Files.writeString(root.resolve("ace.daphne/custom.lst"),".\n0 video.m2v\n");
         Files.write(root.resolve("ace.daphne/video.m2v"),new byte[]{0,0,1});
         LaunchConfig manual=new LaunchConfig("manual","Manual legacy game","ace","ace.daphne/custom.lst","","");

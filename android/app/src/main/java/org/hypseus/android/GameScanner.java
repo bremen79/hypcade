@@ -8,9 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -49,6 +51,7 @@ final class GameScanner {
             File[] files = dir.listFiles();
             if (files == null) { result.skipped++; continue; }
             Arrays.sort(files, Comparator.comparing(File::getName));
+            SingeScripts scripts = null;
             for (File file : files) {
                 if (cancelled.getAsBoolean()) return result;
                 if (++count > 40000) { result.limited = true; pending.clear(); break; }
@@ -69,18 +72,8 @@ final class GameScanner {
                     if (selected == null) {
                         if (game.isEmpty()) { result.skipped++; continue; }
                         if (game.equals("singe")) {
-                            File chosen = null;
-                            String stem = name.replaceFirst("[.][^.]+$", "");
-                            for (String suffix : new String[]{".singe", ".zip"}) {
-                                File candidate = new File(dir, stem + suffix);
-                                if (candidate.isFile()) { chosen = candidate; break; }
-                            }
-                            if (chosen == null) {
-                                for (File candidate : files) if (candidate.isFile() && candidate.getName().toLowerCase(Locale.ROOT).endsWith(".singe")) {
-                                    if (chosen != null) { chosen = null; break; }
-                                    chosen = candidate;
-                                }
-                            }
+                            if (scripts == null) scripts = new SingeScripts(files);
+                            File chosen = scripts.forFramefile(file.getName());
                             if (chosen == null) { result.skipped++; continue; }
                             script = LaunchConfig.relativePath(root, chosen);
                         }
@@ -105,6 +98,35 @@ final class GameScanner {
         result.games.sort(Comparator.comparing((LaunchConfig c) -> c.name, String.CASE_INSENSITIVE_ORDER).thenComparing(c -> c.framefile));
         return result;
     }
+
+    // Index once per Singe directory. The actual ZIP basename selects the startup script.
+    private static final class SingeScripts {
+        private final Map<String, List<File>> byName = new HashMap<>();
+        private final List<File> loose = new ArrayList<>();
+
+        SingeScripts(File[] files) {
+            for (File file : files) {
+                String name = file.getName().toLowerCase(Locale.ROOT);
+                if ((!name.endsWith(".singe") && !name.endsWith(".zip")) || !file.isFile()) continue;
+                byName.computeIfAbsent(name, key -> new ArrayList<>()).add(file);
+                if (name.endsWith(".singe")) loose.add(file);
+            }
+        }
+
+        File forFramefile(String framefile) {
+            String stem = framefile.substring(0, framefile.lastIndexOf('.'));
+            for (String suffix : new String[]{".singe", ".zip"}) {
+                String expected = stem + suffix;
+                List<File> matches = byName.get(expected.toLowerCase(Locale.ROOT));
+                if (matches == null) continue;
+                if (matches.size() == 1) return matches.get(0);
+                for (File file : matches) if (file.getName().equals(expected)) return file;
+                return null;
+            }
+            return loose.size() == 1 ? loose.get(0) : null;
+        }
+    }
+
     private static String title(String game, String path) {
         File parent = new File(path).getParentFile();
         String title = game.equals("singe") && parent != null ? parent.getName() : RomCatalog.name(game);
