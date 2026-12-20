@@ -124,8 +124,16 @@ final class GameDifficulty {
     static List<String> arguments(String game, int selection, int skill, List<String> inherited) {
         List<String> result = new ArrayList<>(inherited);
         int level = selected(game, selection);
-        if (game.equals("lair2")) {
-            if (level < 0) return result;
+        // The i86 driver accepts -preset only on US DL2 3.19. Preserve the
+        // imported value in the profile, but emit only the selected level.
+        if (RomCatalog.isDl2(game) || game.equals("ace91") || game.equals("ace91_euro")) {
+            for (int i = result.size() - 1; i >= 0; i--) {
+                if (!result.get(i).equalsIgnoreCase("-preset")) continue;
+                if (i + 1 >= result.size() || result.get(i + 1).startsWith("-"))
+                    throw new IllegalArgumentException("Missing value for -preset");
+                result.subList(i, i + 2).clear();
+            }
+            if (!game.equals("lair2") || level < 0) return result;
             result.add("-preset"); result.add(Integer.toString(level));
         } else {
             Dip layout = DIPS.get(game);

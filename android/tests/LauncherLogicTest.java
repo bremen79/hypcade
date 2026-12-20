@@ -300,6 +300,7 @@ public final class LauncherLogicTest {
             check(options.get(options.size() - 2).equals("-preset"), "DL2 must use the existing preset hook");
             check(options.get(options.size() - 1).equals(Integer.toString(i)), "Wrong DL2 difficulty argument");
             check(options.contains("-blend"), "DL2 difficulty dropped other options");
+            check(options.size() == 3, "Duplicate DL2 preset");
         }
         check(GameDifficulty.importedSelection("lair2", Arrays.asList("-preset", "3")) == 3, "Command-file difficulty not imported");
         List<String> aceBanks = Arrays.asList("-bank", "0", "11000010", "-bank", "1", "00000001", "-blend");
@@ -464,6 +465,14 @@ public final class LauncherLogicTest {
                     .arguments(root.toFile())).contains(flag), "Lost conversion on restore " + flag);
         }
 
+        for (String rom : List.of("lair2_318", "lair2_319_euro", "ace91")) {
+            LaunchConfig other = config(rom, frames, "", "-PRESET 4 -blend");
+            List<String> args = Arrays.asList(other.arguments(root.toFile()));
+            check(!args.contains("-PRESET") && !args.contains("4") && args.contains("-blend"),
+                    "Incompatible i86 preset " + rom);
+        }
+        List<String> unrelated = List.of("-preset", "1");
+        check(GameDifficulty.arguments("badlands", 0, 0, unrelated).equals(unrelated), "Unrelated preset");
         for (String duplicate : List.of("-version 2 -version 3", "-version 2\n-VERSION 2")) {
             text(commands, duplicate);
             rejects(() -> GameCommands.read(root.toFile(), framefile.toFile()),

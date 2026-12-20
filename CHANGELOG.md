@@ -8,6 +8,7 @@ describes the current differences from upstream Hypseus Singe.
 
 - Use software MPEG-2 decoding on arcade and mobile to avoid driver stalls.
 - Reduce pauses when switching between video clips.
+- Keep incompatible disc conversions and difficulty presets out of ROM overrides.
 
 ## v0.3
 
