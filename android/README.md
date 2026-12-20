@@ -77,7 +77,8 @@ default initialize it from the current framefile name and adjacent `.commands`
 file when discovered; an ambiguous name has no automatic Default entry.
 
 A framefile starts with the media directory, relative to the framefile's folder.
-Each following line gives a disc frame number and video filename:
+List up to 500 video entries in order of increasing disc frame number.
+Signed frame numbers are supported.
 
 ```text
 .

@@ -20,6 +20,8 @@ fixture = r'''
 #include <cstdint>
 #include <sstream>
 #include <map>
+#include <cstdlib>
+using Sint32 = int32_t;
 using Uint32 = uint32_t;
 using Uint64 = uint64_t;
 std::ostringstream LOGW;
@@ -67,6 +69,10 @@ struct ldp_vldp {
 '''
 checks = r'''
 int main() {
+    Sint32 number;
+    for (auto zero : {"+0", "-0", "00"}) assert(parse_frame_number(zero, number) && number == 0);
+    assert(parse_frame_number("-2147483648", number) && number == INT32_MIN);
+    for (auto bad : {"", "+", "1x", "2147483648", "-2147483649"}) assert(!parse_frame_number(bad, number));
     ldp_vldp disc;
     assert(!disc.open_and_block("missing"));
     assert(player.normal == 1 && player.cached == 0);
@@ -93,7 +99,9 @@ int main() {
 '''
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)
-    (path / 'test.cpp').write_text(fixture + method('open_and_block') + method('nonblocking_search') + checks)
+    start = source.index('static bool parse_frame_number(')
+    parser = source[start:source.index('\n}', start) + 2]
+    (path / 'test.cpp').write_text(fixture + parser + method('open_and_block') + method('nonblocking_search') + checks)
     subprocess.run(['c++', '-std=c++17', '-D_GLIBCXX_ASSERTIONS', str(path / 'test.cpp'),
                     '-o', str(path / 'test')], check=True)
     subprocess.run([str(path / 'test')], check=True)

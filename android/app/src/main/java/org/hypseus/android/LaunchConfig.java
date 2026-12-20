@@ -330,7 +330,8 @@ public final class LaunchConfig {
 
             String line;
             int lineNumber = 1;
-            boolean foundFrame = false;
+            final int maxEntries = 500; // MAX_MPEG_FILES in ldp-vldp.h
+            int entries = 0, previous = Integer.MIN_VALUE;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
                 if (line.trim().isEmpty()) continue;
@@ -340,7 +341,10 @@ public final class LaunchConfig {
                             + " must contain a frame number followed by an MPEG filename.");
                 }
                 try {
-                    Integer.parseInt(words[0]);
+                    int frame = Integer.parseInt(words[0]);
+                    if (frame < previous) throw new IOException("Frame numbers go backwards on line " + lineNumber + ".");
+                    previous = frame;
+                    if (++entries > maxEntries) throw new IOException("Framefiles support at most " + maxEntries + " entries.");
                 } catch (NumberFormatException error) {
                     throw new IOException("Frame number is out of range on line " + lineNumber + ".");
                 }
@@ -350,9 +354,8 @@ public final class LaunchConfig {
                     throw new IOException("Video missing on framefile line " + lineNumber + ": "
                             + words[1] + ". Names are case-sensitive; place the matching MPEG file in that folder.");
                 }
-                foundFrame = true;
             }
-            if (!foundFrame) throw new IOException("The framefile has no frame-to-video entries.");
+            if (entries == 0) throw new IOException("The framefile has no frame-to-video entries.");
         }
     }
 

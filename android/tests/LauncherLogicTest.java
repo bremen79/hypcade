@@ -248,7 +248,10 @@ public final class LauncherLogicTest {
             System.out.println("Symlink fixture unavailable on this host: " + unsupported.getClass().getSimpleName());
         }
 
-        for (String contents : Arrays.asList("", "\n0 main.m2v\n", "\ufeff./\n0 main.m2v\n",
+        String full = "./\n-5 main.m2v\n+0 main.m2v\n00 main.m2v\n" + "1 main.m2v\n".repeat(497);
+        text(media.resolve("full.txt"), full);
+        config("lair", "vldp/demo/full.txt", "", "").arguments(root);
+        for (String contents : Arrays.asList(full + "2 main.m2v\n", "./\n1 main.m2v\n0 main.m2v\n", "", "\n0 main.m2v\n", "\ufeff./\n0 main.m2v\n",
                 "C:\\videos\n0 main.m2v\n", "./\n# standalone comment\n", "./\n0 absent.m2v\n",
                 "./\n2147483648 main.m2v\n", "./\n")) {
             text(media.resolve("bad.txt"), contents);

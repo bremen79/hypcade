@@ -1325,6 +1325,16 @@ bool ldp_vldp::unlock_overlay(Uint32 timeout)
     return (g_vldp_info->unlock(timeout) == VLDP_TRUE);
 }
 
+static bool parse_frame_number(const string &word, Sint32 &frame)
+{
+    char *end;
+    const long long value = strtoll(word.c_str(), &end, 10);
+    if (end == word.c_str() || *end || value < INT32_MIN || value > INT32_MAX)
+        return false;
+    frame = static_cast<Sint32>(value);
+    return true;
+}
+
 bool ldp_vldp::parse_framefile(const char *pszInBuf,
                                const char *pszFramefileFullPath, string &sMpegPath,
                                struct fileframes *pFrames, Uint32 &frame_idx,
@@ -1410,15 +1420,13 @@ bool ldp_vldp::parse_framefile(const char *pszInBuf,
                 break;
             }
 
-            frame = numstr::ToInt32(word.c_str()); // this should work, even
-                                                   // with whitespace after it
-
-            // If frame is valid AND we are able to find the name of the
-            // (a non-integer will be converted to 0, so we need to make sure it
-            // really is supposed to be 0)
-            if (((frame != 0) || (word == "0")) &&
+            if (parse_frame_number(word, frame) &&
                 find_word(remaining.c_str(), word, remaining)) {
-                pFrames[frame_idx].frame = (Sint32)frame;
+                if (frame_idx && frame < pFrames[frame_idx - 1].frame) {
+                    err_msg = "Frame numbers go backwards on line " + numstr::ToStr(line_number);
+                    return false;
+                }
+                pFrames[frame_idx].frame = frame;
                 pFrames[frame_idx].name  = word;
                 ++frame_idx;
             } else {
