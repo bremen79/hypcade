@@ -9,11 +9,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /** The launcher model and argument validation; deliberately independent of Android UI classes. */
 public final class LaunchConfig {
@@ -55,11 +52,6 @@ public final class LaunchConfig {
     public final int lives;
     public final int skill;
 
-    private static final Set<String> MANAGED_OPTIONS = new HashSet<>(Arrays.asList(
-            "-homedir", "-datadir", "-romdir", "-ramdir", "-framefile", "-script", "-zlua", "-scorebezel", "-scorebezel_layout", "-skillbezel_layout", "-useoverlaysb"));
-    private static final Set<String> UNSUPPORTED_OPTIONS = new HashSet<>(Arrays.asList(
-            "-manymouse", "-scoreboard", "-scoreport", "-usbscoreboard", "-scorepanel"));
-
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments) {
         this(id, name, game, framefile, script, extraArguments, MoveMode.OFF, false);
@@ -74,7 +66,7 @@ public final class LaunchConfig {
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments, int moveMode, boolean timingCue, int scoreLayout) {
         this(id, name, game, framefile, script, extraArguments, moveMode, timingCue, scoreLayout,
-                GameDifficulty.importedSelection(clean(game).toLowerCase(Locale.ROOT), splitArguments(clean(extraArguments))));
+                GameDifficulty.importedSelection(clean(game).toLowerCase(Locale.ROOT), GameCommands.split(clean(extraArguments))));
     }
 
     public LaunchConfig(String id, String name, String game, String framefile, String script,
@@ -85,7 +77,7 @@ public final class LaunchConfig {
     public LaunchConfig(String id, String name, String game, String framefile, String script,
                         String extraArguments, int moveMode, boolean timingCue, int scoreLayout, int difficulty, int skill) {
         this(id, name, game, framefile, script, extraArguments, moveMode, timingCue,
-                scoreLayout, difficulty, skill, game, RomCatalog.version(splitArguments(clean(extraArguments))));
+                scoreLayout, difficulty, skill, game, GameCommands.version(GameCommands.split(clean(extraArguments))));
     }
 
     public LaunchConfig(String id, String name, String game, String framefile, String script,
@@ -117,11 +109,8 @@ public final class LaunchConfig {
         String extra = clean(extraArguments);
         String revision = "";
         try {
-            List<String> options = splitArguments(extra);
-            if (options.removeIf(option -> option.equalsIgnoreCase("-fastboot")
-                    || option.equalsIgnoreCase("-software_video")
-                    || option.equalsIgnoreCase("-linear_scale") || option.equalsIgnoreCase("-novsync")))
-                extra = VideoOptions.join(options);
+            List<String> options = GameCommands.split(extra);
+            if (options.removeIf(GameCommands::fixedOption)) extra = GameCommands.join(options);
             revision = RomCatalog.effectiveGame(this.game, options);
         } catch (IllegalArgumentException invalid) {
             // Launch validation reports the invalid argument string.
@@ -157,7 +146,7 @@ public final class LaunchConfig {
         String detected = inferGame(framefile);
         if (detected.isEmpty()) return this;
         String imported = GameCommands.read(root, resolveFile(root, framefile, "framefile"));
-        return withDefault(detected, RomCatalog.version(splitArguments(imported)));
+        return withDefault(detected, GameCommands.version(GameCommands.split(imported)));
     }
 
     static String[] scoreLayouts(String game) { return SCORE_LAYOUTS; }
@@ -165,26 +154,19 @@ public final class LaunchConfig {
     static int defaultScoreLayout(String game) { return SCORE_OFF; }
 
     public void validateSettings() {
+        validatedOptions();
+    }
+
+    private List<String> validatedOptions() {
         if (!game.matches("[a-z][a-z0-9_]{0,62}")) {
             throw new IllegalArgumentException("Enter a game ID such as lair, ace or singe.");
         }
         if (name.length() > 100) {
             throw new IllegalArgumentException("Keep the profile name under 101 characters.");
         }
-        List<String> options = splitArguments(extraArguments);
-        RomCatalog.validateVersion(options);
-        for (String argument : options) {
-            String option = argument.toLowerCase(Locale.ROOT);
-            if (MANAGED_OPTIONS.contains(option)) {
-                throw new IllegalArgumentException(option
-                        + " is set by the launcher. Use the file fields above.");
-            }
-            if (UNSUPPORTED_OPTIONS.contains(option)) {
-                throw new IllegalArgumentException(option
-                        + " requires desktop input or scoreboard hardware and is unavailable on Android.");
-            }
-            checkArgument(argument);
-        }
+        List<String> options = GameCommands.split(extraArguments);
+        GameCommands.validate(options);
+        return options;
     }
 
     /** Returns argv after the executable name; SDL supplies argv[0]. */
@@ -193,7 +175,7 @@ public final class LaunchConfig {
     }
 
     public String[] arguments(File home, File stateHome) throws IOException {
-        validateSettings();
+        List<String> options = validatedOptions();
         File root = home.getCanonicalFile();
         if (!root.isDirectory()) {
             throw new IOException("Game storage is unavailable. Choose the game folder first.");
@@ -212,11 +194,7 @@ public final class LaunchConfig {
         args.add(new File(stateHome, "ram").getCanonicalPath());
         args.add("-datadir");
         args.add(root.getPath());
-        args.add("-fullscreen");
-        args.add("-nosplash");
-        args.add("-fastboot");
-        args.add("-linear_scale");
-        args.add("-gamepad");
+        args.addAll(GameCommands.STARTUP);
         args.add("-framefile");
         args.add(frames.getPath());
         if (game.equals("singe")) {
@@ -224,9 +202,6 @@ public final class LaunchConfig {
             args.add(script.toLowerCase(Locale.ROOT).endsWith(".zip") ? "-zlua" : "-script");
             args.add(lua.getPath());
         }
-        List<String> inherited = new ArrayList<>(splitArguments(extraArguments));
-        inherited.removeIf(option -> Arrays.asList("-annunbezel","-dedannunbezel","-annunlamps")
-                .contains(option.toLowerCase(Locale.ROOT)));
         if (scoreLayout == SCORE_OFF && RomCatalog.usesDefaultScoreboard(effective))
             args.add("-noscoreboard");
         if (scoreLayout != SCORE_OFF && RomCatalog.supportsScore(effective)) {
@@ -241,25 +216,14 @@ public final class LaunchConfig {
             args.add("-skillbezel_layout");
             args.add(SKILL_LAYOUTS[skillLayout].toLowerCase(Locale.ROOT));
         }
-        inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash")
-                || !RomCatalog.acceptsFrameOption(effective, option));
-        GameCommands.removeWithValue(inherited, "-lives");
+        List<String> inherited = GameCommands.inherited(effective, options);
         args.addAll(GameDifficulty.arguments(effective, difficulty, skill, inherited));
         if (RomCatalog.supportsLives(effective)) {
             args.add("-lives");
             args.add(Integer.toString(lives));
         }
-        for (String argument : args) checkArgument(argument);
+        for (String argument : args) GameCommands.checkArgument(argument);
         return args.toArray(new String[0]);
-    }
-
-    private static void checkArgument(String argument) {
-        // Some upstream game-specific parsers still use 400-byte argument buffers.
-        if (argument.isEmpty() || argument.indexOf('\0') >= 0
-                || argument.getBytes(StandardCharsets.UTF_8).length > 398) {
-            throw new IllegalArgumentException("A launch argument is empty or too long. "
-                    + "Use shorter folder names and arguments (at most 398 UTF-8 bytes each).");
-        }
     }
 
     public static File resolveFile(File home, String relativePath, String label) throws IOException {
@@ -358,58 +322,5 @@ public final class LaunchConfig {
             }
             if (entries == 0) throw new IOException("The framefile has no frame-to-video entries.");
         }
-    }
-
-    /**
-     * Tokenize quoted arguments without invoking a shell or expanding variables.
-     * Backslash escapes the next character outside single quotes.
-     */
-    public static List<String> splitArguments(String input) {
-        List<String> result = new ArrayList<>();
-        if (input == null || input.isEmpty()) return result;
-        if (input.length() > 8192) {
-            throw new IllegalArgumentException("Extra arguments are too long (maximum 8192 characters).");
-        }
-        StringBuilder word = new StringBuilder();
-        char quote = 0;
-        boolean escaped = false;
-        boolean started = false;
-        for (int i = 0; i < input.length(); i++) {
-            char ch = input.charAt(i);
-            if (ch == 0) throw new IllegalArgumentException("Arguments cannot contain NUL characters.");
-            if (escaped) {
-                word.append(ch);
-                escaped = false;
-                started = true;
-            } else if (ch == '\\' && quote != '\'') {
-                escaped = true;
-                started = true;
-            } else if (quote != 0) {
-                if (ch == quote) quote = 0;
-                else word.append(ch);
-            } else if (ch == '\'' || ch == '"') {
-                quote = ch;
-                started = true;
-            } else if (Character.isWhitespace(ch)) {
-                if (started) {
-                    addWord(result, word);
-                    started = false;
-                }
-            } else {
-                word.append(ch);
-                started = true;
-            }
-        }
-        if (escaped) throw new IllegalArgumentException("Extra arguments end with an unfinished backslash escape.");
-        if (quote != 0) throw new IllegalArgumentException("Close the quotation mark in extra arguments.");
-        if (started) addWord(result, word);
-        return result;
-    }
-
-    private static void addWord(List<String> result, StringBuilder word) {
-        if (word.length() == 0) throw new IllegalArgumentException("An empty quoted argument is not supported.");
-        result.add(word.toString());
-        word.setLength(0);
-        if (result.size() > 128) throw new IllegalArgumentException("Use at most 128 extra arguments.");
     }
 }

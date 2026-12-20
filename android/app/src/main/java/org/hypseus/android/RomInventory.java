@@ -70,7 +70,7 @@ final class RomInventory {
         for (int i = 0; i < games.length; i++) {
             LaunchConfig config = profiles.get(i);
             games[i] = config.game;
-            configureVersion(games, versions, i, RomCatalog.version(LaunchConfig.splitArguments(config.extraArguments)));
+            configureVersion(games, versions, i, GameCommands.version(GameCommands.split(config.extraArguments)));
         }
         String[] matches = Driver.validate(romDirectory(home), games, versions);
         if (matches == null) throw new IOException("Could not check the installed ROMs.");

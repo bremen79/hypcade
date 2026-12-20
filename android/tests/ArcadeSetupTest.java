@@ -86,7 +86,7 @@ public final class ArcadeSetupTest {
                 + "-config old.ini -nojoystick -useoverlaysb 2 # trailing comment\n");
         LaunchConfig imported = GameScanner.scan(root.toFile(), Collections.emptyList(), ()->false)
                 .games.stream().filter(c->c.game.equals("ace")).findFirst().orElseThrow();
-        java.util.List<String> importedArgs = LaunchConfig.splitArguments(imported.extraArguments);
+        java.util.List<String> importedArgs = GameCommands.split(imported.extraArguments);
         VideoOptions importedVideo = new VideoOptions(importedArgs);
         check(java.util.Arrays.asList(imported.arguments(root.toFile())).contains("-fastboot"),
                 "Space Ace starts fast even when the commands file omits the flag");
@@ -104,7 +104,7 @@ public final class ArcadeSetupTest {
                 .toLowerCase(java.util.Locale.ROOT).contains("-fastboot"), "Ignore imported fast boot flags");
         LaunchConfig rescanned = GameScanner.scan(root.toFile(), Collections.singletonList(edited), ()->false)
                 .games.stream().filter(c->c.id.equals(edited.id)).findFirst().orElseThrow();
-        check(rescanned == edited && rescanned.scoreLayout == LaunchConfig.SCORE_OFF && !new VideoOptions(LaunchConfig.splitArguments(rescanned.extraArguments)).scanlines,
+        check(rescanned == edited && rescanned.scoreLayout == LaunchConfig.SCORE_OFF && !new VideoOptions(GameCommands.split(rescanned.extraArguments)).scanlines,
                 "Rescan preserves GUI choices and imported native options despite changed file");
         check(!java.util.Arrays.asList(edited.arguments(root.toFile())).contains("-scorebezel"), "GUI score off wins");
         Files.writeString(commands, "-bezel \"unfinished");
@@ -136,19 +136,19 @@ public final class ArcadeSetupTest {
         LaunchConfig manual=new LaunchConfig("manual","Manual legacy game","ace","ace.daphne/custom.lst","","");
         check(GameScanner.scan(root.toFile(),Collections.singletonList(manual),()->false).games.stream()
             .anyMatch(c->c.id.equals("manual")),"Preserve explicit nonstandard framefiles");
-        java.util.List<String> inherited=LaunchConfig.splitArguments("-SCANLINES -scanlines -BLEND -NOVSYNC -linear_scale -fastboot -bank 0 0010 -bezel \"name with spaces.png\"");
+        java.util.List<String> inherited=GameCommands.split("-SCANLINES -scanlines -BLEND -NOVSYNC -linear_scale -fastboot -bank 0 0010 -bezel \"name with spaces.png\"");
         VideoOptions video=new VideoOptions(inherited);
         check(video.scanlines,"Read legacy options case-insensitively");
         video.scanlines=false;
-        java.util.List<String> output=LaunchConfig.splitArguments(video.arguments(inherited));
+        java.util.List<String> output=GameCommands.split(video.arguments(inherited));
         check(output.equals(java.util.Arrays.asList("-BLEND","-bank","0","0010","-bezel","name with spaces.png")),"Disable flags without losing unrelated options");
         video.scanlines=true;
-        output=LaunchConfig.splitArguments(video.arguments(inherited));
+        output=GameCommands.split(video.arguments(inherited));
         check(java.util.Collections.frequency(output,"-scanlines")==1 && output.contains("-BLEND") && !output.contains("-novsync"),"No duplicate flags");
         check(output.contains("-BLEND"), "Command-file blend is preserved without a GUI control");
         VideoOptions fps=new VideoOptions(java.util.Collections.emptyList());
         check(!fps.showFps,"FPS defaults off");fps.showFps=true;
-        java.util.List<String> fpsArgs=LaunchConfig.splitArguments(fps.arguments(java.util.Collections.emptyList()));
+        java.util.List<String> fpsArgs=GameCommands.split(fps.arguments(java.util.Collections.emptyList()));
         check(new VideoOptions(fpsArgs).showFps,"FPS persists");fps.showFps=false;
         check(!fps.arguments(fpsArgs).contains("-showfps"),"FPS can be disabled");
         String[] old={"dle21","vldp","-framefile","/sd/games.txt","-ROTATE","90","-x","1920","-y","1080","-scanlines"};

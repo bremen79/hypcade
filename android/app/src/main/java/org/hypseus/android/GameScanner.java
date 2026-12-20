@@ -87,7 +87,7 @@ final class GameScanner {
                         String id = UUID.nameUUIDFromBytes((path+"\n"+script).getBytes(StandardCharsets.UTF_8)).toString();
                         try {
                             String commands = GameCommands.read(root, file);
-                            String effective = RomCatalog.effectiveGame(game, LaunchConfig.splitArguments(commands));
+                            String effective = RomCatalog.effectiveGame(game, GameCommands.split(commands));
                             String title = title(effective.isEmpty() ? game : effective, path);
                             selected = new LaunchConfig(id, title, game, path, script, commands);
                             selected.validateSettings();

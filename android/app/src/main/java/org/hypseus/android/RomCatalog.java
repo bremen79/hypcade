@@ -163,7 +163,7 @@ final class RomCatalog {
 
     /** Resolve the driver's effective ROM for launcher features. Empty means unrecognized. */
     static String effectiveGame(String game, List<String> options) {
-        String revision = readVersion(options);
+        String revision = GameCommands.readVersion(options);
         return revision == null ? "" : RomInventory.resolve(game, revision);
     }
 
@@ -175,44 +175,6 @@ final class RomCatalog {
     static String label(String game) {
         Rom rom = ROMS.get(game);
         return rom == null ? game : rom.name + " (" + game + ")";
-    }
-
-    static String version(List<String> options) {
-        String revision = readVersion(options);
-        return revision == null ? "" : revision;
-    }
-
-    static void validateVersion(List<String> options) {
-        if (readVersion(options) == null)
-            throw new IllegalArgumentException("Use at most one -version option and supply its revision.");
-    }
-
-    private static String readVersion(List<String> options) {
-        String revision = "";
-        for (int i = 0; i < options.size(); i++) {
-            if (!options.get(i).equalsIgnoreCase("-version")) continue;
-            if (!revision.isEmpty() || ++i == options.size()) return null;
-            revision = options.get(i);
-            if (revision.isEmpty() || revision.equalsIgnoreCase("-version")) return null;
-        }
-        return revision;
-    }
-
-    /** Explicit selections supersede any imported -version; Default can restore it. */
-    static String arguments(List<String> options, String version) {
-        List<String> result = new ArrayList<>();
-        for (int i = 0; i < options.size(); i++) {
-            if (options.get(i).equalsIgnoreCase("-version")) {
-                if (i + 1 < options.size()) i++;
-            } else result.add(options.get(i));
-        }
-        if (!version.isEmpty()) { result.add("-version"); result.add(version); }
-        StringBuilder text = new StringBuilder();
-        for (String word : result) {
-            if (text.length() > 0) text.append(' ');
-            text.append('"').append(word.replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
-        }
-        return text.toString();
     }
 
     static String label(String game, String version) {

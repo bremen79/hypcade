@@ -71,21 +71,23 @@ public final class LauncherLogicTest {
         }
         LaunchConfig assisted = new LaunchConfig("old", "Game", "dle21", "game.txt", "", "", MoveMode.MAX_SCORE, true).withId("new");
         check(assisted.moveMode == MoveMode.MAX_SCORE && assisted.timingCue, "Profile identity changes preserve assistance");
-        check(LaunchConfig.splitArguments(null).isEmpty(), "Null extra options should be empty");
-        check(LaunchConfig.splitArguments("  \t \n ").isEmpty(), "Whitespace should be empty");
-        List<String> actual = LaunchConfig.splitArguments(
+        List<String> words = List.of("-bezel", "a # b\\c\".png", "single'quote", "-blend");
+        check(GameCommands.split(GameCommands.join(words)).equals(words), "Lossless argument quoting");
+        check(GameCommands.split(null).isEmpty(), "Null extra options should be empty");
+        check(GameCommands.split("  \t \n ").isEmpty(), "Whitespace should be empty");
+        List<String> actual = GameCommands.split(
                 "-bezel \"pics/art with spaces.png\" 'literal $HOME' escaped\\ value \"quote\\\"value\"");
         check(actual.equals(Arrays.asList("-bezel", "pics/art with spaces.png", "literal $HOME",
                 "escaped value", "quote\"value")), "Quoted arguments or literal content changed: " + actual);
-        check(LaunchConfig.splitArguments("'literal\\path'").equals(Arrays.asList("literal\\path")),
+        check(GameCommands.split("'literal\\path'").equals(Arrays.asList("literal\\path")),
                 "Single-quoted backslash should remain literal");
-        rejects(() -> LaunchConfig.splitArguments("\"unterminated"), "Unclosed quote accepted");
-        rejects(() -> LaunchConfig.splitArguments("dangling\\"), "Dangling escape accepted");
-        rejects(() -> LaunchConfig.splitArguments("''"), "Empty quoted argument accepted");
-        rejects(() -> LaunchConfig.splitArguments("unsafe\0suffix"), "NUL accepted");
-        check(LaunchConfig.splitArguments(repeat("x ", 128)).size() == 128, "128-argument boundary changed");
-        rejects(() -> LaunchConfig.splitArguments(repeat("x ", 129)), "Unbounded argument count");
-        rejects(() -> LaunchConfig.splitArguments(repeat("x", 8193)), "Unbounded input length");
+        rejects(() -> GameCommands.split("\"unterminated"), "Unclosed quote accepted");
+        rejects(() -> GameCommands.split("dangling\\"), "Dangling escape accepted");
+        rejects(() -> GameCommands.split("''"), "Empty quoted argument accepted");
+        rejects(() -> GameCommands.split("unsafe\0suffix"), "NUL accepted");
+        check(GameCommands.split(repeat("x ", 128)).size() == 128, "128-argument boundary changed");
+        rejects(() -> GameCommands.split(repeat("x ", 129)), "Unbounded argument count");
+        rejects(() -> GameCommands.split(repeat("x", 8193)), "Unbounded input length");
     }
 
     private static void settingsBounds() throws Exception {
@@ -411,11 +413,11 @@ public final class LauncherLogicTest {
                 "A version argument checks the effective revision");
         check(RomCatalog.checkedMenuIndex(new String[]{"singe", "ace_a2"}, "ace", false, false) == -1,
                 "A missing or unvalidated revision checks no row");
-        List<String> explicit = LaunchConfig.splitArguments(RomCatalog.arguments(options, ""));
+        List<String> explicit = GameCommands.split(GameCommands.withVersion(options, ""));
         check(explicit.equals(options.subList(2, options.size())), "Override removes only version and preserves quoted arguments");
-        List<String> restored = LaunchConfig.splitArguments(RomCatalog.arguments(explicit, "2"));
-        check(RomCatalog.version(restored).equals("2"), "Default restores imported revision");
-        check(RomCatalog.version(LaunchConfig.splitArguments(RomCatalog.arguments(
+        List<String> restored = GameCommands.split(GameCommands.withVersion(explicit, "2"));
+        check(GameCommands.version(restored).equals("2"), "Default restores imported revision");
+        check(GameCommands.version(GameCommands.split(GameCommands.withVersion(
                 Arrays.asList("-version", "1", "-version", "3"), "2"))).equals("2"), "Replace repeated revision switches");
 
         Path root = temporary.resolve("rom-menu");
@@ -431,11 +433,11 @@ public final class LauncherLogicTest {
         List<String> launch = Arrays.asList(fromOverride.arguments(root.toFile()));
         check(fromOverride.effectiveGame().equals("lair_ita") && launch.contains("-scorebezel"),
                 "Score settings must follow the effective ROM");
-        check(launch.get(0).equals("laireuro") && RomCatalog.version(launch).equals("2"),
+        check(launch.get(0).equals("laireuro") && GameCommands.version(launch).equals("2"),
                 "Preserve the native game and version arguments");
         check(lastBank(launch, 0) == 0xdf, "Use the Italian factory bank when launching the override");
         LaunchConfig overridden = new LaunchConfig(discovered.id, discovered.name, "ace_a", discovered.framefile,
-                "", RomCatalog.arguments(LaunchConfig.splitArguments(discovered.extraArguments), ""),
+                "", GameCommands.withVersion(GameCommands.split(discovered.extraArguments), ""),
                 MoveMode.OFF, false, LaunchConfig.SCORE_LEFT, -1, 0, discovered.defaultGame, discovered.defaultVersion);
         text(commands, "-version 3");
         LaunchConfig saved = GameScanner.scan(root.toFile(), Arrays.asList(overridden), () -> false).games.get(0);
@@ -480,7 +482,7 @@ public final class LauncherLogicTest {
         check(GameDifficulty.arguments("badlands", 0, 0, unrelated).equals(unrelated), "Unrelated preset");
         text(commands, "-SOFTWARE_VIDEO -blend");
         String clean = GameCommands.read(root.toFile(), framefile.toFile());
-        check(LaunchConfig.splitArguments(clean).equals(List.of("-blend")), "Retired command imported");
+        check(GameCommands.split(clean).equals(List.of("-blend")), "Retired command imported");
         LaunchConfig saved = config("lair", frames, "", "-software_video -blend");
         check(!Arrays.asList(saved.arguments(root.toFile())).contains("-software_video")
                 && saved.extraArguments.contains("-blend"), "Retired flag in saved arguments");
@@ -498,11 +500,15 @@ public final class LauncherLogicTest {
             check(Files.readString(commands).equals(duplicate), "Discovery rewrote the command file");
         }
 
+        text(commands, "-version -fullscreen 2");
+        rejects(() -> GameCommands.read(root.toFile(), framefile.toFile()), "Filtered flag supplied a revision");
+        check(GameCommands.split(GameCommands.withVersion(List.of("-version", "-blend"), "2"))
+                .equals(List.of("-blend", "-version", "2")), "Repair version without losing next flag");
         text(commands, "-VERSION 2 # -version 3\n-linear_scale");
         LaunchConfig valid = GameScanner.scan(root.toFile(), List.of(), () -> false).games.get(0);
         check(valid.defaultVersion.equals("2") && valid.effectiveGame().equals("lair_f"),
                 "A single version must still select the same ROM in the picker and at launch");
-        check(RomCatalog.version(Arrays.asList(valid.arguments(root.toFile()))).equals("2"),
+        check(GameCommands.version(Arrays.asList(valid.arguments(root.toFile()))).equals("2"),
                 "Launch must pass the same single version");
     }
 

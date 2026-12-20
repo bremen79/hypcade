@@ -45,7 +45,7 @@ public final class ExternalLibraryTest {
             JSONArray games = json.getJSONArray("games");
             check(json.getInt("version") == 1 && games.length() == 2, "Library schema");
             JSONObject first = games.getJSONObject(0);
-            check(LaunchConfig.splitArguments(first.getString("extra")).equals(List.of("-version", "3")),
+            check(GameCommands.split(first.getString("extra")).equals(List.of("-version", "3")),
                     "Fixed launch flags leaked into the library");
             check(first.getString("type").equals("daphne") && first.getString("title").equals(rom.name)
                     && first.getString("image").equals("artwork/ace.png"), "Daphne metadata");

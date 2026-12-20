@@ -984,14 +984,14 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     String path = LaunchConfig.relativePath(root, selected);
                     if (!scripts) {
                         String detected = LaunchConfig.inferGame(path);
-                        String version = detected.isEmpty() ? "" : RomCatalog.version(
-                                LaunchConfig.splitArguments(GameCommands.read(root, selected)));
+                        String version = detected.isEmpty() ? "" : GameCommands.version(
+                                GameCommands.split(GameCommands.read(root, selected)));
                         if (!detected.equals(selectedGame))
                             scoreLayout = LaunchConfig.defaultScoreLayout(detected);
                         selectedGame = detected;
                         defaultGame = detected;
                         defaultVersion = version;
-                        extras = RomCatalog.arguments(safeOptions(), defaultVersion);
+                        extras = GameCommands.withVersion(safeOptions(), defaultVersion);
                     }
                     field.setText(path);
                     if (!scripts) updateGameOptions();
@@ -1230,7 +1230,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
     }
 
     private List<String> safeOptions() {
-        try { return LaunchConfig.splitArguments(extras); }
+        try { return GameCommands.split(extras); }
         catch (IllegalArgumentException invalid) { return new ArrayList<>(); }
     }
 
@@ -1250,7 +1250,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         if (!setupComplete() || work.busy || emulatorOpen) return;
         File home = work.home;
         String game = selectedGame;
-        String version = RomCatalog.version(safeOptions());
+        String version = GameCommands.version(safeOptions());
         String detectedGame = defaultGame;
         String detectedVersion = defaultVersion;
         AlertDialog checking = dialogBuilder().setTitle("Checking ROM files…")
@@ -1264,7 +1264,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
                     checking.dismiss();
                     if (!home.equals(work.home) || !game.equals(selectedGame)
                             || !detectedGame.equals(defaultGame) || !detectedVersion.equals(defaultVersion)
-                            || !version.equals(RomCatalog.version(safeOptions()))) return;
+                            || !version.equals(GameCommands.version(safeOptions()))) return;
                     showGameChoices(inventory.games, inventory.active, inventory.detected);
                 });
             } catch (IOException | LinkageError error) {
@@ -1291,7 +1291,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         }
         int offset = hasDefault ? 1 : 0;
         boolean defaultSelected = !currentRom.isEmpty() && selectedGame.equals(defaultGame)
-                && RomCatalog.version(safeOptions()).equals(defaultVersion);
+                && GameCommands.version(safeOptions()).equals(defaultVersion);
         int checked = RomCatalog.checkedMenuIndex(games, currentRom, hasDefault, defaultSelected);
         String[] labels = new String[games.length + offset];
         if (hasDefault) labels[0] = "Default — " + RomCatalog.label(defaultRom);
@@ -1309,7 +1309,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
 
     private void applyGameChoice(String game, String version, String currentRom, String nextRom) {
         selectedGame = game;
-        extras = RomCatalog.arguments(safeOptions(), version);
+        extras = GameCommands.withVersion(safeOptions(), version);
         if (!currentRom.equals(nextRom)) {
             scoreLayout = LaunchConfig.defaultScoreLayout(selectedGame);
             difficulty = GameDifficulty.importedSelection(selectedGame, safeOptions());
@@ -1328,7 +1328,7 @@ public final class LauncherActivity extends Activity implements GameData.Listene
         List<String> options = safeOptions();
         GuidanceSupport support = GuidanceSupport.forGame(selectedGame, options);
         String game = support.game;
-        String label = game.isEmpty() ? RomCatalog.label(selectedGame, RomCatalog.version(options)) : RomCatalog.label(game);
+        String label = game.isEmpty() ? RomCatalog.label(selectedGame, GameCommands.version(options)) : RomCatalog.label(game);
         gameId.setText(label);
         detectedGame.setText(selectedGame.isEmpty() ? "Choose a framefile to detect the game." : "Game: " + label);
         scriptSection.setVisibility(selectedGame.equals("singe") ? View.VISIBLE : View.GONE);
