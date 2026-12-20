@@ -473,6 +473,13 @@ public final class LauncherLogicTest {
         }
         List<String> unrelated = List.of("-preset", "1");
         check(GameDifficulty.arguments("badlands", 0, 0, unrelated).equals(unrelated), "Unrelated preset");
+        text(commands, "-SOFTWARE_VIDEO -blend");
+        String clean = GameCommands.read(root.toFile(), framefile.toFile());
+        check(LaunchConfig.splitArguments(clean).equals(List.of("-blend")), "Retired command imported");
+        LaunchConfig saved = config("lair", frames, "", "-software_video -blend");
+        check(!Arrays.asList(saved.arguments(root.toFile())).contains("-software_video")
+                && saved.extraArguments.contains("-blend"), "Retired flag in saved arguments");
+
         for (String duplicate : List.of("-version 2 -version 3", "-version 2\n-VERSION 2")) {
             text(commands, duplicate);
             rejects(() -> GameCommands.read(root.toFile(), framefile.toFile()),

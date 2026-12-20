@@ -12,7 +12,7 @@ import java.util.Set;
 /** Launcher-owned options; preserve unrelated inherited arguments and their quoting. */
 final class VideoOptions {
     private static final Set<String> OWNED = new HashSet<>(Arrays.asList(
-            "-showfps", "-fastboot", "-nosplash", "-linear_scale", "-scanlines", "-novsync"));
+            "-showfps", "-fastboot", "-nosplash", "-linear_scale", "-scanlines", "-novsync", "-software_video"));
     boolean scanlines, showFps;
     VideoOptions(List<String> options) {
         for (String option : options) switch (option.toLowerCase(Locale.ROOT)) {

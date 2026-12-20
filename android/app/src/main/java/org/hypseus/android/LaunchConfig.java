@@ -119,6 +119,7 @@ public final class LaunchConfig {
         try {
             List<String> options = splitArguments(extra);
             if (options.removeIf(option -> option.equalsIgnoreCase("-fastboot")
+                    || option.equalsIgnoreCase("-software_video")
                     || option.equalsIgnoreCase("-linear_scale") || option.equalsIgnoreCase("-novsync")))
                 extra = VideoOptions.join(options);
             revision = RomCatalog.effectiveGame(this.game, options);
