@@ -17,17 +17,15 @@ native-panel output (1280×960 on the Yoga Flame) with aspect-ratio preservation
 The "mobile" build is for phones, with touch controls and mobile orientation behavior retained.
 
 Features of Hypcade:
+
 - Automatic scan of game folder.
+- Direct game launches from [compatible Android launchers](android/README.md#external-launchers).
 - Configuration of arcade joystick and buttons.
 - Small use of internal memory.
-- Software MPEG-2 decoding with ARM NEON acceleration and OpenGL ES rendering
-  with optional scanlines.
+- MPEG-2 decoding with ARM NEON acceleration with optional scanlines.
 - Shows moves for Dragon’s Lair I/II and Space Ace.
 - "Watch Mode", where the computer plays with the selected correct moves.
 
-No commercial game ROMs or laserdisc media are included. Supply your own game
-files. The repository includes emulator support assets, synthetic test fixtures
-and ROM-derived move metadata, with their existing notices.
 
 ## Install and run
 
@@ -38,8 +36,8 @@ and ROM-derived move metadata, with their existing notices.
 
 A mobile APK is available for ARM64 phones. On mobile, controller configuration is optional:
 choose the game folder and play using the on-screen controls, enabled by default.
-If you turn those controls off, configure a controller before starting a game. Both builds use the same Android application ID and signing identity and replace one another when installed; they are not
-separate applications.
+Both builds use the same Android application ID and signing identity, so
+installing one replaces the other.
 
 See the [Android setup and build guide](android/README.md) for folder layouts,
 permissions, supported ROM revisions, options and troubleshooting.
@@ -85,6 +83,9 @@ contents, scripts and additional assets supplied with your game. Games can use
 several video/audio files. Do not substitute a different ROM revision while
 keeping another set’s name. Hypcade includes neither the ROMs nor the videos.
 
+Some ROM revisions require different video files. For example, Space Ace ’91
+expects the 1991 video layout. Selecting a different ROM does not convert the video.
+
 **A framefile is a text file that tells the emulator where the video is and
 which disc frame begins each video file.** Its first line gives the media
 directory, relative to the framefile’s own folder; subsequent lines contain a
@@ -95,11 +96,13 @@ frame number and MPEG filename. For example, a single-file layout might use:
 0 video.m2v
 ```
 
-Here `.` means “the same folder as this framefile.” 
+Here `.` means “the same folder as this framefile.”
 Preserve your game’s actual frame numbers and file mappings. Replace PC-only directory paths
 such as `C:\Games\...` with the correct relative directory. Android filenames
 are case-sensitive, and every referenced media file must stay inside the game
 folder selected in Hypcade. External Ogg audio uses the video’s matching basename.
+Frame numbers may be negative and must appear in ascending order. A framefile
+supports up to 500 entries.
 
 For Singe, keep the script and its relative asset layout intact. Matching names
 such as `mygame.txt` and `mygame.singe` allow the scanner to pair them. Other
@@ -116,41 +119,45 @@ After copying your files to the SD card:
 
 Recognizable framefile/folder names identify the game; the framefile itself
 contains media mappings, not a definitive ROM identity. If detection is wrong,
-use **Game Options → Game / ROM override**. If a game is missing, check that
+use **Options → Game / ROM override**. If a game is missing, check that
 its framefile points to existing MPEG files and that the matching ROM ZIP or
-Singe script is present. Saves, settings and logs use small private app directories.
-Video indexes (`.dat`) are validated for every clip before gameplay. Missing or
+Singe script is present.
+
+The first preparation can take time because it generates the video indexes (`.dat`). Missing or
 invalid indexes are generated beside writable videos, or internally if that fails.
-The first preparation can take time; valid indexes are reused. Hypcade does not
-import or duplicate the videos.
 
 
 ## Detailed Instructions
 
-
-
 Settings save automatically and take effect the next time you start a game.
-
-The following game options are available:
+Available options depend on the selected game and ROM revision.
 
 | Setting | What it does |
 | --- | --- |
-| CRT scanlines | Adds a lightweight zfast-crt GPU effect. |
-| Smooth video scaling | Softens enlarged pixels. |
-| V-sync | Matches presentation to display refresh. Turning it off may reduce waiting but make motion less smooth. |
-| Show FPS | Shows rendered frames per second in the bottom-left corner. |
-| Fast startup | Shortens startup in supported games. |
-| Show score and lives | Enables the optional scoreboard in supported games. |
+| Show FPS | Displays the rendering frame rate. |
+| Scanlines | Adds a CRT effect. |
+| Game / ROM override | Selects an installed, validated ROM revision. |
+| Lives | Selects 3, 5 or Unlimited. |
+| Difficulty | Sets the game's difficulty. |
+| Skill | Selects the Space Ace skill level. |
+| Show score and lives | Displays the optional scoreboard. |
+| Show skill level | Displays the Space Ace skill level. |
+| Show moves | Displays suggested moves. |
+| Play move audio cue | Plays a sound when a move becomes available. |
 
+Smooth video scaling and V-sync are always enabled. Fast startup is automatic
+where supported.
 
-**Show moves** offers **Off / On** when one strategy is available, or
-**Off / Max score / Fewest moves** when both are available. On uses Max score.
-Watch Mode follows the selected strategy; with moves Off, it uses Max score
-and hides the hints. Dragon’s Lair II uses ROM hints. Singe keeps its script menus.
+For Dragon’s Lair and Space Ace, **Show moves** offers **Off / On** when only
+Max score is available, or **Off / Max score / Fewest moves** when both
+strategies are available. Watch Mode uses Max score when hints are off.
+
+Dragon’s Lair II offers **Off / On**. Version 3.19 uses native prompts.
+Earlier versions display hints derived from the running ROM.
 
 Move guidance supports:
 
-- **Dragon’s Lair** — US A–F/F2, serial no. 1, early revision, European, European D2, Italian and Enhanced 2.1.
+- **Dragon’s Lair** — US A–F/F2, serial no. 1, early revision, European, European D2, Italian and Enhanced 1.1, 2.0 and 2.1.
 - **Space Ace** — A, A2, A3, European, Enhanced and ’91 US/European.
 - **Dragon’s Lair II** — US 2.11, 3.00, 3.14, 3.15, 3.18, 3.19; European 3.16/3.19; Spanish 3.19.
 
@@ -165,26 +172,24 @@ Singe games keep their own options menus. Assign **Game options / Service**
 in controller setup to open a game's menu where supported. On mobile, use the
 **Options** touch button.
 
-Pressing Coin plays a short coin-slot sound to confirm the input. The game
-itself decides whether to award a credit.
-
 Optional `.commands` files initialize a game's settings when it is first
 found. Saved GUI choices take priority and survive rescans. See the
 [command-file guide](android/README.md#game-command-files).
 
 ## Storage and video
 
-ROMs and videos stay in the selected folder. Settings, controller mappings,
-saves and logs use private internal storage. Uninstalling or clearing app data removes these settings and saves.
+ROMs and videos stay in the selected folder. Hypcade saves game settings in
+`Hypcade/hypcade-library.json` on shared internal storage. Controller mappings,
+launcher preferences, saves and logs use private app storage. Uninstalling
+Hypcade or clearing app data removes these private files.
 
 The arcade build uses the panel's landscape resolution, which is 1280×960 on
 the tested Yoga Flame.
 The mobile build also follows window changes when a phone folds or
 unfolds. Both preserve the game's aspect ratio.
 
-The CRT effect runs in the existing GPU draw, after video sampling, with one
-dark row every two display pixels. Moves and game overlays remain sharp.
-Unsupported renderers show plain video.
+Scanlines apply to video, native game text and move hints. Added scoreboards,
+subtitles and the FPS counter remain sharp. Unsupported renderers show plain video.
 
 
 ## Upstream and attribution
