@@ -331,6 +331,11 @@ For example:
 -bank 0 00100000
 ```
 
+Hypcade applies disc conversion flags only to compatible ROMs. US Dragon’s
+Lair uses `-pal_dl` or `-pal_dl_sc`. Original US Space Ace uses `-pal_sa`,
+`-pal_sa_sc` or `-spaceace91`. Restoring a compatible ROM restores the
+imported conversion.
+
 Command files initialize the Scanlines and Show FPS switches.
 Score/lives and Space Ace skill displays default to Off. Their native display
 flags are controlled by the GUI rather than retained as independent switches.

@@ -451,6 +451,19 @@ public final class LauncherLogicTest {
         text(framefile, ".\n0 video.m2v\n");
         text(root.resolve("lair.daphne/video.m2v"), "fixture");
 
+        for (String flag : List.of("-pal_sa", "-PAL_SA_SC", "-spaceace91", "-pal_dl", "-pal_dl_sc")) {
+            boolean lair = flag.startsWith("-pal_dl");
+            String source = lair ? "lair" : "ace";
+            String other = lair ? "laireuro" : "ace91";
+            text(commands, flag + " -blend");
+            String imported = GameCommands.read(root.toFile(), framefile.toFile());
+            LaunchConfig override = config(other, frames, "", imported);
+            List<String> args = Arrays.asList(override.arguments(root.toFile()));
+            check(!args.contains(flag) && args.contains("-blend"), "Incompatible conversion " + flag);
+            check(Arrays.asList(config(source, frames, "", override.extraArguments + " -version 2")
+                    .arguments(root.toFile())).contains(flag), "Lost conversion on restore " + flag);
+        }
+
         for (String duplicate : List.of("-version 2 -version 3", "-version 2\n-VERSION 2")) {
             text(commands, duplicate);
             rejects(() -> GameCommands.read(root.toFile(), framefile.toFile()),

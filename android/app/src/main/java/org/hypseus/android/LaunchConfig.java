@@ -240,7 +240,8 @@ public final class LaunchConfig {
             args.add("-skillbezel_layout");
             args.add(SKILL_LAYOUTS[skillLayout].toLowerCase(Locale.ROOT));
         }
-        inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash"));
+        inherited.removeIf(option -> option.equalsIgnoreCase("-nosplash")
+                || !RomCatalog.acceptsFrameOption(effective, option));
         args.addAll(GameDifficulty.arguments(effective, difficulty, skill, inherited));
         if (RomCatalog.supportsLives(effective)) {
             args.add("-lives");
