@@ -60,12 +60,12 @@ def audit_us(roms, output):
     return results
 
 
-def audit_dle(roms,output):
-    folder=output/'dle';rom_path=roms/'dle21.zip'
-    subprocess.run([sys.executable,str(ROOT/'verify_dle_rules.py'),'--rom',str(rom_path),
+def audit_dle(roms,output,game='dle21'):
+    folder=output/game;rom_path=roms/(game+'.zip')
+    subprocess.run([sys.executable,str(ROOT/'verify_dle_rules.py'),'--game',game,'--rom',str(rom_path),
                     '--output',str(folder)],check=True)
     native=json.loads((folder/'report.json').read_text())
-    actual=dle_scheduler_graph.compose(rom_tables.load(rom_path,'dle21'),native)
+    actual=dle_scheduler_graph.compose(rom_tables.load(rom_path,game),native)
     dle_scheduler_graph.verify(actual)
     expected=json.loads((INPUTS/'dle-scheduler.json').read_text())
     # Ignore old execution times/source fingerprints; compare every semantic
@@ -73,7 +73,7 @@ def audit_dle(roms,output):
     if any(json.loads(json.dumps(value))!=expected[key] for key,value in actual.items()):
         raise ValueError('Native DLE scheduler reconstruction differs from saved certificate')
     (folder/'macro.json').write_text(json.dumps(actual,separators=(',',':'))+'\n')
-    print('dle21',len(actual['states']),'macro states reconstructed from original selector',flush=True)
+    print(game,len(actual['states']),'macro states reconstructed from original selector',flush=True)
     return dict(native_cases=native['native_cases'],macro_states=len(actual['states']),initial=actual['initial'])
 
 
@@ -102,7 +102,7 @@ def main():
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);started=time.monotonic()
     boards=set(a.board or ('classic','space-ace','european'))
     us=audit_us(a.roms,a.output) if 'classic' in boards else []
-    dle=audit_dle(a.roms,a.output) if 'classic' in boards else None
+    dle={g:audit_dle(a.roms,a.output,g) for g in ('dle20','dle21')} if 'classic' in boards else None
     space_ace=audit_space_ace(a.roms,a.output) if 'space-ace' in boards else None
     euro=None
     if 'european' in boards:

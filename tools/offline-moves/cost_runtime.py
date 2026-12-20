@@ -197,7 +197,7 @@ def generate(roms,output,*,games=None,no_diagonals=None,delivery=None,control_mo
                 rom=rom_tables.load(roms/(game+'.zip'),game)
                 if spec['engine']=='dl1':
                     table,_=cine_rules.room_candidate(rom,game,work,no_diagonals=restricted)
-                    if game!='dle21' and not spec['optional_rooms']:table['certificate']['allocation_ranges']=policy_ranges(rom,game,table)
+                    if spec["family"]!="dle21" and not spec["optional_rooms"]:table['certificate']['allocation_ranges']=policy_ranges(rom,game,table)
                 elif spec['engine']=='ace':table,_=cine_rules.ace_candidate(rom,game,work,no_diagonals=restricted)
                 else:
                     scene_strategies.generate(roms/(game+'.zip'),work)

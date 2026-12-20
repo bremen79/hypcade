@@ -107,6 +107,16 @@ aceeuro,captain,2,highest-score,167,167,288502,288502,ROM policy support; primar
 aceeuro,captain,2,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
 aceeuro,captain,3,highest-score,167,167,288502,288502,ROM policy support; primary endpoint physically attained
 aceeuro,captain,3,shortest,111,111,213098,213098,ROM policy support; primary endpoint physically attained
+dle11,ace,0,highest-score,198,198,328648,328648,ROM policy support; primary endpoint physically attained
+dle11,ace,0,shortest,189,189,311982,311982,ROM policy support; primary endpoint physically attained
+dle11,ace,1,highest-score,194,194,319089,319089,ROM policy support; primary endpoint physically attained
+dle11,ace,1,shortest,193,193,318594,318594,ROM policy support; primary endpoint physically attained
+dle11,ace,2,highest-score,198,200,320642,322802,ROM policy support; primary endpoint physically attained
+dle11,ace,2,shortest,196,198,319768,321928,ROM policy support; primary endpoint physically attained
+dle11,ace,3,highest-score,198,200,320642,330436,ROM policy support; primary endpoint physically attained
+dle11,ace,3,shortest,192,198,317829,324592,ROM policy support; primary endpoint physically attained
+dle20,ace,0,highest-score,155,155,333333,333333,ROM policy support; primary endpoint physically attained
+dle20,ace,0,shortest,147,147,314457,314457,ROM policy support; primary endpoint physically attained
 dle21,ace,0,highest-score,155,155,333333,333333,ROM decision-DAG policy support; primary endpoint physically attained
 dle21,ace,0,shortest,147,147,314457,314457,ROM decision-DAG policy support; primary endpoint physically attained
 lair,ace,0,highest-score,198,198,326248,326248,ROM policy support; primary endpoint physically attained

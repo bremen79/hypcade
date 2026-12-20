@@ -517,7 +517,7 @@ static bool parse_options(RouteOptions *options, int argc, char **argv) {
 bool graph_boot(RouteGraph *graph) {
     Machine *machine = &graph->base;
     if (!cine_load_roms(&machine->board, graph->options.rom)) return false;
-    bool dle = strcmp(graph->options.game, "dle21") == 0;
+    bool dle = !strncmp(graph->options.game, "dle2", 4);
     bool sae = strcmp(graph->options.game, "sae") == 0;
     const OfflineRom *spec=offline_rom_by_game(graph->options.game);
     if(!spec)return false;
@@ -533,7 +533,7 @@ bool graph_boot(RouteGraph *graph) {
             return false;
         }
     }
-    if (dle) memset(machine->board.rom + 0x6000, 0, 0x4000);
+    if (dle) memset(machine->board.rom + chips * 8192, 0, sizeof machine->board.rom - chips * 8192);
     hash_bytes(machine->board.rom, sizeof machine->board.rom, &graph->rom_a, &graph->rom_b);
     ldp_init(&machine->ldp, 24000.0 / 1001.0, 0);
     ldv1000_init(&machine->player, &machine->ldp, CINE_CPU_HZ);
@@ -551,6 +551,8 @@ bool graph_boot(RouteGraph *graph) {
         static const unsigned a[]={4,4,0,0},b[]={0x10,0,0,0x10};
         machine->board.dsw1=(machine->board.dsw1&~4)|a[graph->options.difficulty];
         machine->board.dsw2=(machine->board.dsw2&~0x90)|b[graph->options.difficulty];
+        // Enhanced 1.1 tests B8 before the hard-room and progression gates.
+        if (!strcmp(spec->game, "dle11") && !graph->options.difficulty) machine->board.dsw2 |= 0x80;
     }
     if (sae) {
         // SAE's operator skill selector avoids losing a momentary skill-button

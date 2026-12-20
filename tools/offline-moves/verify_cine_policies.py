@@ -14,6 +14,7 @@ from types import SimpleNamespace
 import zipfile
 
 import cine_rules as cine
+import moves
 import verify_counted_watch as counted
 import verify_watch_moves as watch
 
@@ -25,7 +26,7 @@ def prepare(roms,candidate,output,games=None):
     for game in games or cine.SPECS:
         if cine.SPECS[game]['hardware']!='cine':continue
         rom=cine.load(roms/(game+'.zip'),game);spec=cine.layout(game)
-        names=[f'{spec["prefix"]}_u{i+1}.bin' for i in range(spec['chips'])]
+        names=[name for name,_ in moves.CHIPS[game]]
         with zipfile.ZipFile(machine/(game+'.zip'),'w',zipfile.ZIP_DEFLATED) as z:
             for i,name in enumerate(names):z.writestr(name,rom[i*8192:(i+1)*8192])
         ace=spec['engine'] in ('ace','sae');dips=spec.get('dips',(0x3d,0xfe) if ace else (0x22,0xd8))

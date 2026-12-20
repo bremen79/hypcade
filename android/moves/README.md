@@ -1,6 +1,6 @@
 # ROM policy results
 
-Readable summary of the canonical [one-life results](verification/one-life-ranges.json) ([CSV](verification/one-life-ranges.csv)). All 20 calculated ROM profiles and 218 setting/objective combinations share one [source bundle](strategies/). DL2 uses [native prompts or live ROM-derived labels](../README.md#video-sound-and-moves), separately from these calculated policies.
+Readable summary of the canonical [one-life results](verification/one-life-ranges.json) ([CSV](verification/one-life-ranges.csv)). All 22 calculated ROM profiles and 228 setting/objective combinations share one [source bundle](strategies/). DL2 uses its native ROM prompts.
 
 ## Calculated and packaged guidance
 
@@ -15,6 +15,8 @@ Both objectives are calculated for every profile. Max score alone is retained wh
 <tr><td><code>ace_a</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
 <tr><td><code>ace_a2</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
 <tr><td><code>aceeuro</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
+<tr><td><code>dle11</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
+<tr><td><code>dle20</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
 <tr><td><code>dle21</code></td><td>Max score / Fewest moves</td><td>Yes</td></tr>
 <tr><td><code>lair</code></td><td>Max score</td><td>Yes</td></tr>
 <tr><td><code>lair_a</code></td><td>Max score</td><td>Yes</td></tr>
@@ -42,11 +44,16 @@ Inputs are accepted commands, excluding coins, Start and ignored pulses. Cardina
 
 The objectives concern surviving one-life play: a non-zero possibility of attaining the objective, without probabilities or deliberate deaths. Optimal continuation after arbitrary mistakes or deaths is outside this proof scope. See [validation](../VALIDATION.md) for execution evidence and limitations.
 
-## Dragon’s Lair Enhanced 2.1
+## Dragon’s Lair Enhanced
 
 <table border="1" rules="all" cellspacing="0" cellpadding="6" style="border-collapse: collapse;">
 <thead><tr><th scope="col">ROM</th><th scope="col">Skill / operator level</th><th scope="col">Fewest inputs: inputs min - max</th><th scope="col">Fewest inputs: score min - max</th><th scope="col">Max score: score min - max</th><th scope="col">Max score: inputs min - max</th></tr></thead>
 <tbody>
+<tr><td><code>dle11</code></td><td>0</td><td><strong>189</strong></td><td>311,982</td><td><strong>328,648</strong></td><td>198</td></tr>
+<tr><td><code>dle11</code></td><td>1</td><td><strong>193</strong></td><td>318,594</td><td><strong>319,089</strong></td><td>194</td></tr>
+<tr><td><code>dle11</code></td><td>2</td><td><strong>196</strong> - 198</td><td>319,768 - (321,928)</td><td>(320,642) - <strong>322,802</strong></td><td>(198) - 200</td></tr>
+<tr><td><code>dle11</code></td><td>3</td><td><strong>192</strong> - (198)</td><td>(317,829) - (324,592)</td><td>(320,642) - <strong>330,436</strong></td><td>(198) - 200</td></tr>
+<tr><td><code>dle20</code></td><td>Fixed</td><td><strong>147</strong></td><td>314,457</td><td><strong>333,333</strong></td><td>155</td></tr>
 <tr><td><code>dle21</code></td><td>Fixed</td><td><strong>147</strong></td><td>314,457</td><td><strong>333,333</strong></td><td>155</td></tr>
 </tbody>
 </table>

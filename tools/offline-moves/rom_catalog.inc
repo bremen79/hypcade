@@ -3,6 +3,8 @@ static const OfflineRom offline_roms[] = {
     {"ace", 5, {"sa_a3_u1.bin", "sa_a3_u2.bin", "sa_a3_u3.bin", "sa_a3_u4.bin", "sa_a3_u5.bin"}, {0x427522d0U, 0x18d0262dU, 0x4646832dU, 0x57db2a79U, 0x85cbcdc4U}, true, false, 4, 61, 254},
     {"ace_a", 5, {"sa_a_u1.bin", "sa_a_u2.bin", "sa_a_u3.bin", "sa_a_u4.bin", "sa_a_u5.bin"}, {0x8eb1889eU, 0x18d0262dU, 0x4646832dU, 0x57db2a79U, 0x85cbcdc4U}, true, false, 4, 61, 254},
     {"ace_a2", 5, {"sa_a2_u1.bin", "sa_a2_u2.bin", "sa_a2_u3.bin", "sa_a2_u4.bin", "sa_a2_u5.bin"}, {0x71b39e27U, 0x18d0262dU, 0x4646832dU, 0x57db2a79U, 0x85cbcdc4U}, true, false, 4, 61, 254},
+    {"dle11", 4, {"dle11u1l.bin", "dle11u2l.bin", "dle11u3l.bin", "dle11u4l.bin"}, {0x9e65b33dU, 0xf16fa36fU, 0xb8d07a16U, 0x20fc79b7U}, false, false, 4, 34, 216},
+    {"dle20", 4, {"dle20_u1.bin", "dle20_u2.bin", "dle20_u3.bin", "dle20_u4.bin"}, {0x0aca15b4U, 0x1cea7622U, 0x21a7e7caU, 0x4ae26073U}, false, false, 1, 34, 216},
     {"dle21", 3, {"dle21_u1.bin", "dle21_u2.bin", "dle21_u3.bin"}, {0x4f8af481U, 0x5fca04c5U, 0xc14f36b3U}, false, false, 1, 34, 216},
     {"lair", 4, {"dl_f2_u1.bin", "dl_f2_u2.bin", "dl_f2_u3.bin", "dl_f2_u4.bin"}, {0xf5ea3b9dU, 0xdcc1dff2U, 0xab514e5bU, 0xf5ec23d2U}, false, false, 4, 34, 216},
     {"lair_a", 5, {"dl_a_u1.bin", "dl_a_u2.bin", "dl_a_u3.bin", "dl_a_u4.bin", "dl_a_u5.bin"}, {0xd76e83ecU, 0xa6a723d8U, 0x52c59014U, 0x924d12f2U, 0x6ec2f9c1U}, false, true, 4, 0, 8},

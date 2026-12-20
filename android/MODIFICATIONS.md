@@ -70,8 +70,9 @@ European and Italian Dragon’s Lair expose four native operator levels through
 upstream `-bank`, with defaults read from their distinct factory switch bytes.
 The catalog masks only difficulty bits and preserves other settings. The move
 selector follows Euro's global cutoff and level-zero bypass, and Italian's
-per-player signed comparison. DLE21 has no difficulty setting, as specified by
-its author.
+per-player signed comparison. Enhanced 1.1 starts on Easy with switch B8 set for
+its enhanced gameplay. The other three settings use the original F rules.
+Enhanced 2.0 and 2.1 have fixed difficulty.
 
 The Options menu includes difficulty for supported games. For Dragon's Lair II US
 3.19, a small driver addition uses the existing `-preset` hook for levels 0–4

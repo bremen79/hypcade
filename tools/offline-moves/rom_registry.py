@@ -393,6 +393,16 @@ PROFILES = {'ace': {'chips': 5,
          'policy_model': 'sae'}}
 
 
+# Enhanced 1.1 uses the F2 table layout. 2.0 has the same authored
+# chapters as 2.1, with the tables relocated in its four-chip program.
+PROFILES['dle11'] = dict(PROFILES['lair'], prefix='dle11', chip_pattern='dle11u{}l.bin',
+    crc=[0x9e65b33d, 0xf16fa36f, 0xb8d07a16, 0x20fc79b7], family='dle11',
+    normal_groups=(13, 0, 4, 8), no_restart=(38,))
+PROFILES['dle20'] = dict(PROFILES['dle21'], prefix='dle20', chips=4,
+    crc=[0x0aca15b4, 0x1cea7622, 0x21a7e7ca, 0x4ae26073], roots=0x251c, score=0x24ae)
+PROFILES = dict(sorted(PROFILES.items()))
+
+
 def layouts(decoder):
     return {game:deepcopy(spec) for game,spec in PROFILES.items() if spec['decoder']==decoder}
 

@@ -43,6 +43,18 @@ them. The source bundle contains complete calculated policies for every profile;
 which profiles enter the APK. This selection does not change calculation or
 verification. See [COST-FUTURE.md](COST-FUTURE.md) for publication details.
 
+## Enhanced one-life replays
+
+The [Enhanced replay records](../../android/moves/verification/enhanced-plays.json)
+give delays in 8 ms polls for each one-based press attempt. Omit delays for
+normal Watch timing. The delays apply only to host verification.
+
+```sh
+python3 tools/offline-moves/verify_counted_watch.py --rom /path/to/dle11.zip \
+  --game dle11 --difficulty 2 --mode 1 --delay-polls 5 12 --delay-polls 15 4 \
+  --output local-tools/dle11-replay
+```
+
 ## DL2 runtime moves
 
 DL2 has no generated policy tables. Display selections and Watch

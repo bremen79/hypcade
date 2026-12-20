@@ -17,6 +17,9 @@ import rom_proof
 import rom_tables
 import verify_dl1_scheduler as scheduler
 
+REGULAR_GAMES = tuple(g for g,spec in cine.SPECS.items() if spec['engine']=='dl1'
+                      and spec['family'] not in ('dle11','dle21') and not spec['optional_rooms'])
+
 def audit(rom,game,folder):
  model=cine.RoomModel(rom,game);graph=model.graph();values=rom_proof.solve(graph)
  desc=scheduler.descriptors(rom,game);offset=cine.SPECS[game]['harder_offset']
@@ -73,27 +76,34 @@ def audit(rom,game,folder):
 def policy_ranges(rom,game,table):
     desc=scheduler.descriptors(rom,game);graph=table['certificate']['graph'];values=table['certificate']['values']
     index={tuple(state):u for u,state in enumerate(graph['states'])};offset=cine.SPECS[game]['harder_offset'];rows=[]
+    # DLE 1.1 replaces the fourth group with a one-time drawbridge in
+    # descriptor 1. B8 forces the normal table throughout the enhanced game.
+    enhanced=game=='dle11'
+    if enhanced and desc[1]!=dict(flags=8,mask=1,scenes=[0]):
+        raise ValueError('Unexpected DLE 1.1 opening descriptor')
     for level,normal in enumerate(cine.SPECS[game]['normal_groups']):
-        result={}
-        for objective,fields in [('shortest',('fewest','score_at_fewest')),('highest-score',('fewest_at_score','highest_score'))]:
-            def value(scene):return tuple(values[k][index[scene,0]] for k in fields)
-            low=list(value(0));high=list(low)
-            for group in range(1,14):
-                roots=desc[group]['scenes'];orders=[tuple(reversed(roots))] if group==13 else list(itertools.permutations(roots));pairs=[]
-                for order in orders:
-                    costs=[value(scene+(0 if lap==0 and group<=normal else offset)) for lap,scene in enumerate(order)]
-                    pairs.append(tuple(sum(v[i] for v in costs) for i in range(2)))
-                for i in range(2):low[i]+=min(p[i] for p in pairs);high[i]+=max(p[i] for p in pairs)
-            result[objective]=dict(inputs=[low[0],high[0]],score=[low[1],high[1]])
-        gaps=[]
-        for group in range(1,14):
-            roots=desc[group]['scenes'];orders=[tuple(reversed(roots))] if group==13 else list(itertools.permutations(roots));sums=[]
-            for order in orders:
-                states=[index[scene+(0 if lap==0 and group<=normal else offset),0] for lap,scene in enumerate(order)]
-                sums.append(sum(values['fewest_at_score'][u]-values['fewest'][u] for u in states))
-            gaps.append(max(sums))
-        result.update(level=level,max_extra_inputs=sum(gaps)+values['fewest_at_score'][index[0,0]]-values['fewest'][index[0,0]])
-        rows.append(result)
+        opening=offset if enhanced and level==1 else 0
+        groups=[[(index[opening,0],)]]
+        for group in range(2 if enhanced else 1,14):
+            roots=desc[group]['scenes']
+            orders=[reversed(roots)] if group==13 else itertools.permutations(roots)
+            # Count only three-variant groups, excluding the direct bridge.
+            first_normal = group - int(enhanced) <= normal
+            variants = [0 if first_normal else offset, offset, offset]
+            if enhanced and level == 0:
+                variants = [0, 0, 0]
+            groups.append([tuple(index[scene+delta,0] for scene,delta in zip(order,variants))
+                           for order in orders])
+        def extrema(cost):
+            totals=[[sum(cost(u) for u in order) for order in choices] for choices in groups]
+            return [sum(f(group) for group in totals) for f in (min,max)]
+        def bounds(key):return extrema(values[key].__getitem__)
+        rows.append({
+            'level': level,
+            'shortest': dict(inputs=bounds('fewest'),score=bounds('score_at_fewest')),
+            'highest-score': dict(inputs=bounds('fewest_at_score'),score=bounds('highest_score')),
+            'max_extra_inputs': extrema(lambda u:values['fewest_at_score'][u]-values['fewest'][u])[1],
+        })
     return rows
 
 
@@ -104,7 +114,7 @@ def initial_progress(roms,candidate,folder):
  folder=folder.resolve();folder.mkdir(parents=True,exist_ok=True)
  binary,machine,pcs,observer=prepare(roms,candidate,folder)
  source=folder/'build/counted-watch.c';text=source.read_text();clauses=[]
- for game in (g for g,spec in cine.SPECS.items() if spec['engine']=='dl1' and g!='dle21' and not spec['optional_rooms']):
+ for game in REGULAR_GAMES:
   rom=cine.load(roms/(game+'.zip'),game);pc=dl1_selector.entry_pc(rom,game)
   clauses.append(f'(watch_accept_pc=={counted.acceptance_pc(rom,game)} && address=={pc})')
  text=text.replace('static unsigned watch_accept_pc=0x1850;','static unsigned watch_accept_pc=0x1850;\nstatic bool initial_counter_seen;')
@@ -114,7 +124,7 @@ def initial_progress(roms,candidate,folder):
  source.write_text(text);vendor=cine.ROOT/'vendor/src'
  subprocess.run([os.environ.get('CC','cc'),'-O2','-std=c11','-D_POSIX_C_SOURCE=200809L','-DHYPCADE_OFFLINE_ROM_CATALOG="'+str(folder/'rom-catalog.inc')+'"','-DHYPCADE_MOVES_INCLUDE="'+str((candidate/'rom_moves.inc').resolve())+'"','-I'+str(cine.ROOT),'-I'+str(vendor),str(source),*[str(vendor/p) for p in moves.SOURCES],'-lz','-lm','-o',str(binary)],check=True)
  results={}
- for game in (g for g,spec in cine.SPECS.items() if spec['engine']=='dl1' and g!='dle21' and not spec['optional_rooms']):
+ for game in REGULAR_GAMES:
   command=[str(binary),str(machine/(game+'.zip')),game,'ace','0','3600','1','2','0','0','0']
   log=folder/(game+'.log')
   with log.open('w') as stream:run=subprocess.run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=120)
@@ -125,7 +135,7 @@ def initial_progress(roms,candidate,folder):
 
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--roms',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--candidate',type=Path);p.add_argument('--audit-initial-progress',action='store_true');p.add_argument('--game',action='append',choices=[g for g,spec in cine.SPECS.items() if spec['engine']=='dl1' and g!='dle21' and not spec['optional_rooms']]);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);results=[];initial=initial_progress(a.roms,a.candidate,a.output/'initial-progress') if a.audit_initial_progress and a.candidate else {}
- for game in a.game or [g for g,spec in cine.SPECS.items() if spec['engine']=='dl1' and g!='dle21' and not spec['optional_rooms']]:
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--roms',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--candidate',type=Path);p.add_argument('--audit-initial-progress',action='store_true');p.add_argument('--game',action='append',choices=REGULAR_GAMES);a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);results=[];initial=initial_progress(a.roms,a.candidate,a.output/'initial-progress') if a.audit_initial_progress and a.candidate else {}
+ for game in a.game or REGULAR_GAMES:
   result=audit(cine.load(a.roms/(game+'.zip'),game),game,a.output);result['initial_progress']=initial.get(game);results.append(result);(a.output/'report.json').write_text(json.dumps(dict(results=results,all_passed=True),indent=2)+'\n');print(game,result['initial_bounds'],flush=True)
 if __name__=='__main__':main()

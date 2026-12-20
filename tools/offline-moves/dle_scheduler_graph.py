@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Compose DLE21's authored scheduler with complete per-exit room potentials.
+"""Compose DLE 2.x's authored scheduler with complete per-exit room potentials.
 
 Histories retain only consumed variant bits, never room permutations. Nature
 branches must have identical values; otherwise refresh-phase modeling remains
@@ -62,10 +62,10 @@ def verify(certificate):
 
 def compose(rom,native,cover_deaths=False):
     if native['rom_sha256']!=hashlib.sha256(rom).hexdigest():raise ValueError('DLE selector ROM differs')
-    model=cine_room_optimality.Model(rom,'dle21')
+    model=cine_room_optimality.Model(rom,native['game'])
     graph,values,removed=rom_controls.simplify_controls(model,model.graph())
     roots={s:i for i,s in enumerate(graph['states'])}
-    desc=verify_dl1_scheduler.descriptors(rom,'dle21')
+    desc=verify_dl1_scheduler.descriptors(rom,native['game'])
     playable={0}|{s for d in desc.values() for s in d['scenes']}
     effects,_=verify_dl1_scheduler.room_effects(model,graph,playable)
     all_effects=set().union(*(effects[roots[s,0]] for s in playable))
@@ -76,7 +76,7 @@ def compose(rom,native,cover_deaths=False):
             (effect==('win',) and graph['states'][u][0]!=128) or
             (graph['states'][u][0]==128 and list(model.return_labels)[graph['states'][u][1]]==effect)]
         conditional[effect]=rom_proof.solve(restricted)
-    for raw in rom[0x22f4:rom.index(255,0x22f4)]:
+    for raw in verify_dl1_scheduler.mirror_ids(rom,model.spec):
         a=raw&127;b=a+1
         if any(values[k][roots[a,0]]!=values[k][roots[b,0]] for k in FIELDS):
             raise ValueError('DLE mirror changes a lexicographic room value')
@@ -178,7 +178,7 @@ def main():
     a=p.parse_args();started=time.monotonic();native=json.loads(a.selector.read_text())
     for n,h in native['sources'].items():
         if hashlib.sha256(Path(__file__).with_name(n).read_bytes()).hexdigest()!=h:raise ValueError('Selector source changed: '+n)
-    result=compose(rom_tables.load(a.rom,'dle21'),native,cover_deaths=a.cover_deaths)
+    result=compose(rom_tables.load(a.rom,native['game']),native,cover_deaths=a.cover_deaths)
     verify(result)
     result.update(rom_sha256=native['rom_sha256'],selector_sha256=hashlib.sha256(a.selector.read_bytes()).hexdigest(),
                   seconds=time.monotonic()-started,peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

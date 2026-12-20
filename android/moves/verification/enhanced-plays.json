@@ -1,0 +1,163 @@
+{
+  "scope": "One life, original Z80 and laserdisc model. No video. Each input stream independently replayed. Delay keys are one-based press attempts, values are 8 ms polls after ready. Empty means normal Watch cadence. Inputs count ROM acceptances.",
+  "policy_sha256": {
+    "dle11": "9f8e7ad65d8640925d865bda95547b1e09c872b96b54f8cae3ca7860b373e531",
+    "dle20": "2ea07bed378e81a93a89a4ccf3317a42a6563e6e2d7f893af402c8a5c4f82524"
+  },
+  "plays": [
+    {
+      "game": "dle11",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "delay_polls": {},
+      "inputs": 198,
+      "score": 328648,
+      "losses": 0,
+      "independent_replay": "035ae852f1e3fc2717dfcd571360a8b0"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 0,
+      "objective": "shortest",
+      "delay_polls": {},
+      "inputs": 189,
+      "score": 311982,
+      "losses": 0,
+      "independent_replay": "00003df898019b9867ac86f1dad9715f"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "delay_polls": {},
+      "inputs": 194,
+      "score": 319089,
+      "losses": 0,
+      "independent_replay": "0ff88246ff19c65109d5bdb4ea4f6f36"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 1,
+      "objective": "shortest",
+      "delay_polls": {},
+      "inputs": 193,
+      "score": 318594,
+      "losses": 0,
+      "independent_replay": "793d6873fbb0490e3b51aeceddcbdd69"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "delay_polls": {},
+      "inputs": 199,
+      "score": 321013,
+      "losses": 0,
+      "independent_replay": "6f8d22e44d53c05bd275547c256b5584"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "objective": "shortest",
+      "delay_polls": {},
+      "inputs": 198,
+      "score": 320518,
+      "losses": 0,
+      "independent_replay": "476c72215da8a446a6e6bf473d1ad66d"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "delay_polls": {},
+      "inputs": 200,
+      "score": 323427,
+      "losses": 0,
+      "independent_replay": "f4b3eb5ba7c86ad0ee5321e22f71e9a7"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "objective": "shortest",
+      "delay_polls": {},
+      "inputs": 197,
+      "score": 318579,
+      "losses": 0,
+      "independent_replay": "4a1c47f45d51c498fae545ea34cd453f"
+    },
+    {
+      "game": "dle20",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "delay_polls": {},
+      "inputs": 155,
+      "score": 333333,
+      "losses": 0,
+      "independent_replay": "0c8b6a9c19d4403542ece706f7a91506"
+    },
+    {
+      "game": "dle20",
+      "difficulty": 0,
+      "objective": "shortest",
+      "delay_polls": {},
+      "inputs": 147,
+      "score": 314457,
+      "losses": 0,
+      "independent_replay": "e10db94506906aff981fca00516ecde8"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "delay_polls": {
+        "5": 12,
+        "15": 4
+      },
+      "inputs": 200,
+      "score": 322802,
+      "losses": 0,
+      "independent_replay": "879b252ae4057ebd495a66c2bf5629f6"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "objective": "shortest",
+      "delay_polls": {
+        "5": 9,
+        "15": 6
+      },
+      "inputs": 196,
+      "score": 319768,
+      "losses": 0,
+      "independent_replay": "e4e03aa6ec2ad089b0cb604533d78526"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "delay_polls": {
+        "4": 4,
+        "5": 28,
+        "48": 28
+      },
+      "inputs": 200,
+      "score": 330436,
+      "losses": 0,
+      "independent_replay": "0fe45102183e4927c46decda609091a0"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "objective": "shortest",
+      "delay_polls": {
+        "11": 4,
+        "16": 4,
+        "20": 20
+      },
+      "inputs": 192,
+      "score": 319167,
+      "losses": 0,
+      "independent_replay": "af751561fdb824a35c637ffc17278158"
+    }
+  ]
+}

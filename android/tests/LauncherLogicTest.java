@@ -65,7 +65,7 @@ public final class LauncherLogicTest {
             check(MoveMode.selected(game, MoveMode.FEWEST_MOVES) == MoveMode.MAX_SCORE, "Single-policy selection uses retained Max score: " + game);
             check(MoveMode.selected(game, MoveMode.OFF) == MoveMode.OFF, "Single policy preserves Off: " + game);
         }
-        for (String game : new String[]{"dle21", "ace", "sae"}) {
+        for (String game : new String[]{"dle11", "dle20", "dle21", "ace", "sae"}) {
             check(MoveMode.labels(game).length == 3, "Distinct policies retain both choices: " + game);
             check(MoveMode.selected(game, MoveMode.FEWEST_MOVES) == MoveMode.FEWEST_MOVES, "Preserve distinct Fewest policy: " + game);
         }
@@ -167,8 +167,8 @@ public final class LauncherLogicTest {
                 check(valueAfter(launch, "-lives").equals(Integer.toString(lives)), "Lives for " + game);
             }
         }
-        check(supportedLives == 29, "Lives coverage");
-        check(!RomCatalog.supportsLives("singe") && !RomCatalog.supportsLives("dle11"), "Unsupported lives");
+        check(supportedLives == 30, "Lives coverage");
+        check(!RomCatalog.supportsLives("singe") && !RomCatalog.supportsLives("esh"), "Unsupported lives");
         LaunchConfig noScore = new LaunchConfig("id","test","lair","vldp/demo/frames.txt","","",MoveMode.OFF,false,0);
         check(Arrays.asList(noScore.arguments(root)).contains("-noscoreboard"),"Off suppresses legacy score overlay");
         for (String game : new String[]{"laireuro", "lair_ita"}) {
@@ -280,6 +280,15 @@ public final class LauncherLogicTest {
         }
         List<String> duplicate = Arrays.asList("-bank", "0", "11111111", "-bank", "0", "10101010");
         check((lastBank(GameDifficulty.arguments("lair", 2, 0, duplicate), 0) & ~4) == (0x55 & ~4), "Last bank setting not preserved");
+        for (String game : Arrays.asList("dle11", "dle20")) {
+            check(RomCatalog.supportsLives(game) && MovePolicyCatalog.hasFewest(game), "Enhanced settings " + game);
+        }
+        check(GameDifficulty.choices("dle11").length == 4 && GameDifficulty.importedSelection("dle11", Arrays.asList()) == 0, "Enhanced starts on Easy");
+        for (int level = 0; level < 4; level++) {
+            List<String> options = GameDifficulty.arguments("dle11", level, 0, inherited);
+            check(((lastBank(options, 1) & 128) != 0) == (level == 0), "Enhanced Easy gate");
+            check(GameDifficulty.importedSelection("dle11", options) == level, "Enhanced difficulty round trip");
+        }
         check(GameDifficulty.choices("dle21").length == 1, "DLE21 must not expose difficulty");
         check(GameDifficulty.choices("lair2").length == 5, "DL2 must show actual levels, with no default choice");
         check(GameDifficulty.choices("lair2", Arrays.asList("-version", "5")).length == 1, "Unverified DL2 revision enabled");

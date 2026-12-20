@@ -12,7 +12,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parent
 import rom_tables
-CHIPS = {game: [(f'{layout["prefix"]}_u{i+1}.bin', crc)
+CHIPS = {game: [(layout.get('chip_pattern', layout['prefix']+'_u{}.bin').format(i+1), crc)
                 for i, crc in enumerate(layout['crc'])]
          for game, layout in rom_tables.LAYOUTS.items() if layout['hardware']=='cine'}
 

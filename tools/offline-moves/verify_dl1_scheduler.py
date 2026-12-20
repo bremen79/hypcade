@@ -15,19 +15,15 @@ import resource
 import time
 
 import cine_room_optimality
+import dl1_selector
 import rom_kernel
 import rom_proof
 import rom_tables
 
 
 def descriptors(rom, game):
-    if game == 'dle21':
-        base, count = 0x2203, 23
-    else:
-        at = rom.find(bytes.fromhex('3a54a0cb27cb27'))
-        if at < 3 or rom[at - 3] != 0x21:
-            raise ValueError('Unknown descriptor reference')
-        base, count = rom_tables.word(rom, at - 2), 13
+    base = dl1_selector.descriptor_base(rom)
+    count = 23 if rom_tables.LAYOUTS[game]['family'] == 'dle21' else 13
     result = {}
     for ep in range(1, count + 1):
         at = base + 4 * ep
@@ -49,20 +45,50 @@ def room_effects(model, graph, playable_scenes):
             for label, targets in graph['actions'][u]:
                 for v in targets:
                     effects[u].update(effects[v])
-    # Every off-policy state with a surviving exit must have the same exit
-    # effect, except the authored DLE hub. This proves suffix additivity at
-    # the semantic room boundary, not just along selected winning routes.
+    # Check the surviving exit at every room boundary, including detours.
     mixed = []
     for state, exits in zip(graph['states'], effects):
         if state[0] not in playable_scenes:
             continue
         if len(exits) > 1:
-            if model.game != 'dle21' or state[0] not in (20, 21, 71, 72):
+            # DLE 1.1's bridge retry can dispatch to the alternate episode.
+            # The fresh bridge has a single exit, so this never enters the
+            # one-life calculation.
+            if model.game == 'dle11' and state[0] == 0 and state[1] != 0 and exits == {('explicit',2),('explicit',14)}:
+                mixed.append(state)
+                continue
+            if model.spec['family'] != 'dle21' or state[0] not in (20, 21, 71, 72):
                 raise ValueError('Unexpected action-dependent scheduler effect: %r' % (state,))
             if exits != {('explicit', 12), ('explicit', 16), ('explicit', 20)}:
                 raise ValueError('Unknown DLE hub destinations')
             mixed.append(state)
     return effects, mixed
+
+
+def enhanced_selector(kernel, desc):
+    """DLE 1.1 starts at a direct bridge, then exhausts groups 2 through 13."""
+    cases = 0
+    for bank_a, bank_b, hard, offset in ((0x36, 0xd8, 16, 0), (0x36, 0x48, 0, 42),
+                                         (0x32, 0x48, 0, 0), (0x32, 0x48, 16, 42)):
+        for episode, group in desc.items():
+            for mask in range(1 if episode == 1 else 7):
+                seen = set()
+                for phase in range(128):
+                    ram = bytearray(1024)
+                    ram[0x10:0x13] = bytes((bank_a, bank_b, episode | 128))
+                    ram[0x35] = hard
+                    ram[0x60 + episode] = mask
+                    out, _ = kernel.call(ram, 0x1cc3, refresh=phase)
+                    choice = group['scenes'].index((out[14] & 127) - offset)
+                    seen.add(choice)
+                    expected = 0 if episode == 1 else mask | (1 << choice)
+                    if out[15] or out[0x60 + episode] != expected or mask & (1 << choice):
+                        raise ValueError('Unexpected DLE 1.1 history or entry step')
+                    cases += 1
+                allowed = {i for i in range(len(group['scenes'])) if not mask & (1 << i)}
+                if seen != ({max(allowed)} if episode == 13 else allowed):
+                    raise ValueError('Unexpected DLE 1.1 room selection')
+    return dict(cases=cases)
 
 
 def selector_kernel(rom, game, kernel):
@@ -169,6 +195,11 @@ def reward_audit(kernel, game, rom):
                 invariant='Fixed per-record award, no timing multiplier and no SAE A00A.1 suppression')
 
 
+def mirror_ids(rom, spec):
+    start = spec['score'] - 14
+    return rom[start:rom.index(255, start)]
+
+
 def dle_reduction(rom, desc, model, graph, values):
     idx = {s: u for u, s in enumerate(graph['states'])}
     def value(scene):
@@ -177,7 +208,7 @@ def dle_reduction(rom, desc, model, graph, values):
     # Loader 09CB independently picks adjacent mirror IDs at the start of
     # these scenes. Verify equal root values; retain actual IDs after detours.
     mirrors = []
-    for raw in rom[0x22f4:rom.index(255, 0x22f4)]:
+    for raw in mirror_ids(rom, model.spec):
         scene = raw & 127
         if value(scene) != value(scene + 1):
             raise ValueError('DLE mirror changes the objective')
@@ -209,11 +240,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--roms', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--game', choices=cine_room_optimality.GAMES, action='append')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     started = time.monotonic()
-    for game in cine_room_optimality.GAMES:
+    for game in args.game or cine_room_optimality.GAMES:
         rom = rom_tables.load(args.roms / (game + '.zip'), game)
         kernel = rom_kernel.Kernel(rom, args.output / 'build')
         model = cine_room_optimality.Model(rom, game)
@@ -221,8 +253,8 @@ def main():
         values = rom_proof.solve(graph)
         desc = descriptors(rom, game)
         playable = {0} | {s for d in desc.values() for s in d['scenes']}
-        if game == 'dle21':
-            for raw in rom[0x22f4:rom.index(255, 0x22f4)]:
+        if model.spec['family'] == 'dle21':
+            for raw in mirror_ids(rom, model.spec):
                 playable.update((raw & 127, (raw & 127) + 1))
         else:
             offset = model.spec['harder_offset']
@@ -232,14 +264,14 @@ def main():
         effects, mixed = room_effects(model, graph, playable)
         row = dict(game=game, rom_sha256=hashlib.sha256(rom).hexdigest(), descriptors=desc,
                    room_states=len(graph['states']), hub_states=len(mixed),
-                   playable_scenes=sorted(playable), per_record_single_exit_checked=True)
+                   playable_scenes=sorted(playable), per_record_single_exit_checked=not mixed)
         row['rewards'] = reward_audit(kernel, game, rom)
-        if game == 'dle21':
+        if model.spec['family'] == 'dle21':
             row['reduction'] = dle_reduction(rom, desc, model, graph, values)
         else:
-            if any(desc[ep]['flags'] != (10 if ep == 13 else 2) or desc[ep]['mask'] != 7 for ep in desc):
+            if any(desc[ep]['flags'] != (10 if ep == 13 else 2) or desc[ep]['mask'] != 7 for ep in desc if game != 'dle11' or ep != 1):
                 raise ValueError('US three-lap scheduler changed')
-            row['selector'] = selector_kernel(rom, game, kernel)
+            row['selector'] = enhanced_selector(kernel, desc) if game == 'dle11' else selector_kernel(rom, game, kernel)
             row['progress'] = progress_audit(kernel, game, rom)
             row['three_lap_gate'] = desc[13]['scenes']
         rows.append(row)

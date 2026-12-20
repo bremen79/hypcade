@@ -82,8 +82,8 @@ def render(folder=MOVES):
         'The objectives concern surviving one-life play: a non-zero possibility of attaining the objective, '
         'without probabilities or deliberate deaths. Optimal continuation after arbitrary mistakes or deaths '
         'is outside this proof scope. See [validation](../VALIDATION.md) for execution evidence and limitations.', '']
-    families=[("Dragon’s Lair Enhanced 2.1",lambda g:g=='dle21'),
-        ("US Dragon’s Lair",lambda g:PROFILES[g]['decoder']=='cine' and PROFILES[g]['engine']=='dl1' and g!='dle21'),
+    families=[("Dragon’s Lair Enhanced",lambda g:g.startswith("dle")),
+        ("US Dragon’s Lair",lambda g:PROFILES[g]['decoder']=='cine' and PROFILES[g]['engine']=='dl1' and not g.startswith("dle")),
         ("Space Ace",lambda g:PROFILES[g]['engine']=='ace'),
         ("Space Ace Enhancement 1.0",lambda g:PROFILES[g]['engine']=='sae'),
         ("European and Italian Dragon’s Lair",lambda g:PROFILES[g]['decoder']=='euro_dl'),
@@ -106,7 +106,7 @@ def render(folder=MOVES):
                     else:groups.append(([level],cells))
                 for levels,cells in groups:
                     level=str(levels[0]) if len(levels)==1 else str(levels[0])+'–'+str(levels[-1])
-                    label='Fixed' if game=='dle21' else (skill.title()+' · ' if PROFILES[game]['engine'] in ('ace','sae') else '')+level
+                    label='Fixed' if PROFILES[game].get("family")=="dle21" else (skill.title()+' · ' if PROFILES[game]['engine'] in ('ace','sae') else '')+level
                     rows.append(['<code>'+game+'</code>',label,*cells])
         lines += ['## '+title,'',table(headers,rows),'']
         if title=='European and Italian Dragon’s Lair':

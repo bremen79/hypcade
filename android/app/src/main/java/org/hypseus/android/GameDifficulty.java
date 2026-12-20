@@ -32,6 +32,9 @@ final class GameDifficulty {
         // US Dragon's Lair: MAME cinematronics/dlair.cpp, DSW1/DSW2.
         String[] lairLabels = {"Easy", "Hard", "Increase after 5 scenes", "Increase after 9 scenes"};
         int[][] lairValues = {{4, 0x10}, {4, 0}, {0, 0}, {0, 0x10}};
+        // Enhanced 1.1 needs B8 high to keep its enhanced rooms on Easy.
+        register("dle11", new Dip(lairLabels, 0x22, 0xd8, 4, 0x90,
+                new int[][]{{4, 0x90}, {4, 0}, {0, 0}, {0, 0x10}}));
         register("lair lair_e lair_f", new Dip(
                 lairLabels, 0x22, 0xd8, 4, 0x90, lairValues));
         register("lair_a lair_b lair_c lair_d", new Dip(

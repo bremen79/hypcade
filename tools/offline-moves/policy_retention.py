@@ -39,7 +39,7 @@ def decide(game, table, proofs):
         # randomized support. Retain both if no queue-equivalence contract exists.
         return dict(objectives=OBJECTIVES[:], initial_input_gaps=gaps,
                     contract='Contextual objectives retained independently')
-    if game == 'dle21':
+    if game in ('dle20','dle21'):
         initial = json.loads((ROOT/'proof-inputs/dle-scheduler.json').read_text())['initial']
         gap = initial['fewest_at_score']-initial['fewest']
         return dict(objectives=OBJECTIVES[:], initial_input_gaps=[gap],

@@ -73,6 +73,12 @@ def basic_expected(table):
     records=inventory_records(proof['inventory'])
     states={tuple(s) for s in graph['states']}
     seeds={s for s in records if s[1] in (0,1)}
+    spec=rom_tables.LAYOUTS[proof['inventory']['game']]
+    for scene in spec.get('no_restart', ()):
+        first=records[scene,0]
+        if first['inputs'] or first['death'] or not first['trailer'][1]&128:
+            raise ValueError('Playable restart excluded')
+        seeds.remove((scene,1))
     if not seeds<=states:raise ValueError('ROM entry/retry seed omitted')
     goals=set(graph['goals'])
     for u,state in enumerate(graph['states']):

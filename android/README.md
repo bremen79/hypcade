@@ -270,10 +270,10 @@ Difficulty uses the existing game settings, with concrete values saved per game:
 
 | Dragon’s Lair ROM | Difficulty choices |
 | --- | --- |
-| US A–F | Easy, Hard, or increase after 5/9 scenes |
+| US A–F and Enhanced 1.1 | Easy, Hard, or increase after 5/9 scenes |
 | European and Italian | Levels 0–3; factory settings are 3 and 0 respectively |
 | DL2 US 3.19 | Levels 0–4 |
-| DLE21 | None; its author removed difficulty options |
+| Enhanced 2.0 and 2.1 | Fixed difficulty |
 
 European and Italian settings use upstream `-bank` support and preserve unrelated
 coinage/lives switches. The ROM retains its own progression during play.

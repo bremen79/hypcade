@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Native DLE21 selector/version invariant under its supported factory banks.
+"""Native DLE 2.x selector/version invariant under its supported factory banks.
 
 The progress counter still sets a harder flag, but bank A011.7 bypasses the
 harder table offset. Do not sum obsolete harder roots into the authored queue.
@@ -22,13 +22,15 @@ import verify_dl1_scheduler
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--rom',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--game', choices=('dle20','dle21'), default='dle21')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True);started=time.monotonic()
-    rom=rom_tables.load(a.rom,'dle21');kernel=rom_kernel.Kernel(rom,a.output/'build')
+    rom=rom_tables.load(a.rom,a.game);kernel=rom_kernel.Kernel(rom,a.output/'build')
     # Start before the direct-root branch. The shared mask-dispatch entry
     # 1D50 is valid for US descriptors but incorrectly consumes a history bit
     # for DLE's flags-08 direct-room descriptors when entered unconditionally.
-    entry=0x1cc3;descriptors=verify_dl1_scheduler.descriptors(rom,'dle21')
-    if rom[entry:entry+9]!=bytes.fromhex('3a10a0cb5fc0c3b109'):
+    entry=0x1cc3;descriptors=verify_dl1_scheduler.descriptors(rom,a.game)
+    target = '7f0a' if a.game == 'dle20' else 'b109'
+    if rom[entry:entry+9]!=bytes.fromhex('3a10a0cb5fc0c3' + target):
         raise ValueError('Unknown complete DLE selector entry')
     cases=0;rows=[];transitions=[]
     for ep,desc in descriptors.items():
@@ -65,7 +67,7 @@ def main():
                         if context!=set(normal):raise ValueError('DLE context changes selector support')
             transitions.append(dict(episode=ep,history=history,targets=sorted(support)))
         rows.append(dict(episode=ep,physical_roots=sorted(selected)))
-    report=dict(game='dle21',entry_pc=entry,native_cases=cases,episodes=rows,transitions=transitions,
+    report=dict(game=a.game,entry_pc=entry,native_cases=cases,episodes=rows,transitions=transitions,
         bank_values=dict(a010=50,a011=216),
         players=[0x30,0x38],entry_steps=[0,1],direct_descriptor_history_unchanged=True,
         equal_seed_correspondence_assumed=False,

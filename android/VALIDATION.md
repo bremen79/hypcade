@@ -19,7 +19,7 @@ still need an on-device run.
 
 ## ROM policies and optimality
 
-The source bundle in `moves/strategies/` contains policies for twenty calculated
+The source bundle in `moves/strategies/` contains policies for 22 calculated
 DL1/Space Ace ROM profiles, complete decoded inventories and independent graph
 certificates. All revisions use one registry and source layout; explicit APK
 publication is selected in `moves/strategies/delivery.json`. It does not contain game ROM payloads. The generator is
@@ -36,7 +36,7 @@ or button presses, with diagonals required for Space Ace ’91:
 Neither objective optimizes an expectation or deliberately spends lives.
 Post-calculation [policy retention](../tools/offline-moves/COST-FUTURE.md#policy-retention)
 selects which complete rankings enter the APK. The
-[retention audit](moves/verification/policy-retention.json) records each decision,
+[retention audit](moves/verification/policy-retention.json) records the decisions for its original profiles,
 86 recomputed initial objectives and semantic equality of 22 calculated-policy
 and proof files, apart from retention metadata. This preserves the applicability
 of the mathematical attaining witnesses; it does not substitute for current
@@ -49,6 +49,13 @@ their original-CPU replay checks. Space Ace move counts use
 accepted commands, which can differ from attempted input pulses. European and
 Italian policies are optimal conditional on the ROM-created room queue.
 
+[Enhanced 1.1 and 2.0](moves/verification/enhanced-plays.json) completed ten
+one-life host plays at normal Watch timing and four with delayed inputs.
+Independent replays confirmed both objectives for every setting. The two
+increasing difficulties in 1.1 needed timing variations to attain the targets.
+Native selector checks covered 43,520 cases for 1.1 and 159,744 for 2.0.
+The 2.0 scheduler matches the 412-state graph for 2.1.
+
 The [ROM rule certificates](moves/verification/rom-policy-certificates.json)
 cover F2, N1, X, Space Ace A/A2, European Space Ace, European DL D2 and
 both Space Ace ’91 revisions. Their [physical results](moves/verification/rom-policy-plays.json)
@@ -60,17 +67,17 @@ acyclic. These checks are host-only. They establish model attainment rather than
 installed-APK timing for the new adapters.
 
 The [common-registry check](moves/verification/registry-verification.json)
-records ROM reconstruction and independent certificates for all calculated
+records ROM reconstruction and independent certificates for 20 calculated
 profiles, unchanged complete policy semantics, the host unit suite and
 representative original-machine plays/replays through the shared bundle.
-The [current APK report](moves/verification/release-apks.json) records the
+The [APK report](moves/verification/release-apks.json) records the
 complete publication selection and ARM package checks. Installed-APK display
 coverage is recorded below; the full policy-play matrices were not rerun for
 these display changes.
 
 The [readable ROM policy results](moves/README.md) summarize the
 [one-life min/max dataset](moves/verification/one-life-ranges.json), covering
-218 ROM/skill/operator/objective combinations. Some US non-primary endpoints
+228 ROM/skill/operator/objective combinations. Some US non-primary endpoints
 remain unestablished; certified endpoints are identified in the data rather
 than treating every support limit as attained. The
 [E/F range refinement](moves/verification/late-attained-ranges.json) combines
@@ -172,7 +179,7 @@ and texture recreation. These checks do not verify every video transfer on Andro
 
 ## Lives
 
-Video-less tests covered 29 ROMs with all three [Lives settings](README.md#video-sound-and-moves).
+Video-less tests covered 31 ROMs with all three [Lives settings](README.md#video-sound-and-moves).
 After a missed move, 3 dropped to 2 and 5 dropped to 4. Unlimited retained
 3 through retries. All nine DL2 revisions restored 5 after a paid continue
 with 5 selected. These checks used host emulation.
@@ -307,7 +314,7 @@ European DL1 and Italian DL1 runs show both participants and decreasing lives.
 Five representative launcher profiles verify default-Off settings, Center
 choices and persistence across Activity/process restarts.
 
-DLE 1.1's ROM was unavailable. These short checks do not establish complete-game
+These Android checks excluded Enhanced 1.1 and 2.0. They do not establish complete-game
 play, every operator/skill combination or ARM-device runtime behavior.
 European Philips-player ROMs retain a nonfatal unrecognized `0C58`
 startup command in their logs. Exact APK hashes, scope and results are in
@@ -347,7 +354,7 @@ event. The audio callback polls every 16 ms; actual output latency remains
 device-dependent. DL2 displays native ROM text and bypasses both prompt gates
 when moves are enabled, without a duplicate calculated prompt.
 
-The [move-text regression](moves/verification/ace91-text.json) exercises all
+The [move-text regression](moves/verification/ace91-text.json) exercises
 20 calculated profiles and six live-ROM DL2 overlays through the production
 capability predicates and renderer on GLES2 and software, using ready-input
 fixtures. Every overlay displays cardinal/action labels with guidance On;

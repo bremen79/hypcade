@@ -63,7 +63,7 @@ class RomFamilyTest(unittest.TestCase):
   from rom_registry import PROFILES
   import euro_tables
   self.assertEqual(set(PROFILES),set(rom_tables.LAYOUTS)|set(euro_tables.LAYOUTS)|set(ace91_rules.SPECS))
-  self.assertEqual(len(PROFILES),20)
+  self.assertEqual(len(PROFILES),22)
   self.assertEqual(cine.layout('lair_n1')['count'],80)
   self.assertEqual(cine.layout('lair')['count'],94)
   self.assertTrue(rom_tables.space_ace('ace_a2'))

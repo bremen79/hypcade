@@ -22,7 +22,8 @@ Dragon’s Lair II, which has its own prompts.
 | Serial no. 1, early revision | `lair_n1`, `lair_x` | Levels 0–1 · 319,918<br>Levels 2–3 · 319,918–320,289 | — |
 | European, European D2 | `laireuro`, `lair_d2` | 202,599 | — |
 | Italian | `lair_ita` | 68,599–79,400 | — |
-| Enhanced 2.1 | `dle21` | 333,333 | 314,457 |
+| Enhanced 1.1 | `dle11` | Level 0 · 328,648<br>Level 1 · 319,089<br>Level 2 · 321,013–322,802<br>Level 3 · 323,427–330,436 | Level 0 · 311,982<br>Level 1 · 318,594<br>Level 2 · 319,768–320,518<br>Level 3 · 318,579–319,167 |
+| Enhanced 2.0, 2.1 | `dle20`, `dle21` | 333,333 | 314,457 |
 
 ## Space Ace
 

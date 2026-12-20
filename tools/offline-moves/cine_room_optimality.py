@@ -8,6 +8,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import dl1_selector
 import rom_proof
 import rom_tables
 
@@ -81,6 +82,13 @@ class Model:
         # restart uses step 1. Close both through EVERY decoded control and
         # timeout instead of seeding arbitrary cross-table aliases.
         seeds = [(n['scene'], n['step']) for n in self.inventory['nodes'] if n['step'] in (0, 1)]
+        # DLE 1.1 removed group 4's scene 38. Its entry immediately returns
+        # to dispatch and cannot die. The obsolete restart data is not a root.
+        for scene in self.spec.get('no_restart', ()):
+            record = self.record(scene, 0)
+            if record['inputs'] or record['death'] or not record['trailer'][1] & 128:
+                raise ValueError('Expected direct return without a playable restart')
+            seeds.remove((scene, 1))
         return rom_proof.closure(self, seeds)
 
 
@@ -97,16 +105,17 @@ def certify(rom, game):
     proof = dict(game=game, rom_sha256=hashlib.sha256(rom).hexdigest(), graph=graph,
         potential=values, roots=roots, return_labels=[list(k) for k in model.return_labels],
         whole_game_proven=False, continuation_scope='Complete surviving continuations to each room-dispatch boundary; no planned deaths')
-    if game == 'dle21':
+    if model.spec['family'] == 'dle21':
         # Authored chapters loop their three choice groups until each variant
         # has occurred. The two zero-input intermissions return twice, then
         # advance. The three final chapter choices have the same nine-room
         # multiset, with the dragon fixed last in each arrangement.
+        descriptors = dl1_selector.descriptor_base(rom)
         chapters = []
         for start in (12, 16, 20):
             chapter = []
             for episode in range(start, start + 3):
-                at = 0x2203 + 4 * episode
+                at = descriptors + 4 * episode
                 pointer = rom_tables.word(rom, at)
                 if rom[at + 2:at + 4] != bytes((10, 7)):
                     raise ValueError('Final chapter no longer uses fixed three-variant order')
@@ -122,12 +131,12 @@ def certify(rom, game):
             minimum_commands=sum(roots[s]['minimum_commands'] for s in compulsory),
             maximum_score=sum(roots[s]['maximum_score'] for s in compulsory))
         proof['scheduler_reduction'] = 'Two complete three-variant chapters followed by any permutation of the same final nine rooms; intermissions have zero objective value'
+    elif game == 'dle11':
+        from audit_dl1_rules import policy_ranges
+        proof['allocation_ranges'] = policy_ranges(rom, game, {'certificate': dict(graph=graph, values=values)})
+        proof['scheduler_reduction'] = 'Direct bridge followed by three laps over groups 2 to 13'
     elif not model.spec['optional_rooms']:
-        signature = bytes.fromhex('3a 54 a0 cb 27 cb 27')
-        at = rom.find(signature)
-        if at < 3 or rom[at - 3] != 0x21:
-            raise ValueError('Missing logical descriptor table reference')
-        descriptors = rom_tables.word(rom, at - 2)
+        descriptors = dl1_selector.descriptor_base(rom)
         groups = []
         for episode in range(1, 14):
             at = descriptors + 4 * episode

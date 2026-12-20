@@ -2846,6 +2846,296 @@
       "attainment_report": "rom-policy-plays.json"
     },
     {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 328648,
+          "max": 328648
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 198,
+          "max": 198
+        },
+        "score": {
+          "min": 328648,
+          "max": 328648
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 189,
+          "max": 189
+        },
+        "score": {
+          "min": 311982,
+          "max": 311982
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 189,
+          "max": 189
+        },
+        "score": {
+          "min": 311982,
+          "max": 311982
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 194,
+          "max": 194
+        },
+        "score": {
+          "min": 319089,
+          "max": 319089
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 194,
+          "max": 194
+        },
+        "score": {
+          "min": 319089,
+          "max": 319089
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 1,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 193,
+          "max": 193
+        },
+        "score": {
+          "min": 318594,
+          "max": 318594
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 193,
+          "max": 193
+        },
+        "score": {
+          "min": 318594,
+          "max": 318594
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 200
+        },
+        "score": {
+          "min": 320642,
+          "max": 322802
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": null,
+          "max": 200
+        },
+        "score": {
+          "min": null,
+          "max": 322802
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 2,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 196,
+          "max": 198
+        },
+        "score": {
+          "min": 319768,
+          "max": 321928
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 196,
+          "max": 198
+        },
+        "score": {
+          "min": 319768,
+          "max": null
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 198,
+          "max": 200
+        },
+        "score": {
+          "min": 320642,
+          "max": 330436
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": null,
+          "max": 200
+        },
+        "score": {
+          "min": null,
+          "max": 330436
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle11",
+      "skill": "ace",
+      "difficulty": 3,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 192,
+          "max": 198
+        },
+        "score": {
+          "min": 317829,
+          "max": 324592
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 192,
+          "max": null
+        },
+        "score": {
+          "min": null,
+          "max": null
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle20",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "highest-score",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 155,
+          "max": 155
+        },
+        "score": {
+          "min": 333333,
+          "max": 333333
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 155,
+          "max": 155
+        },
+        "score": {
+          "min": 333333,
+          "max": 333333
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
+      "game": "dle20",
+      "skill": "ace",
+      "difficulty": 0,
+      "objective": "shortest",
+      "no_diagonals": true,
+      "ranges": {
+        "moves": {
+          "min": 147,
+          "max": 147
+        },
+        "score": {
+          "min": 314457,
+          "max": 314457
+        }
+      },
+      "attained_endpoints": {
+        "moves": {
+          "min": 147,
+          "max": 147
+        },
+        "score": {
+          "min": 314457,
+          "max": 314457
+        }
+      },
+      "range_scope": "ROM policy support; primary endpoint physically attained",
+      "attainment_report": "enhanced-plays.json"
+    },
+    {
       "game": "dle21",
       "skill": "ace",
       "difficulty": 0,

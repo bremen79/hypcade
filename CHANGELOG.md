@@ -3,24 +3,21 @@
 A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
-## TBD
-
-- Show FPS and CRT scanlines are now in Options. Smooth scaling and V-sync are always on.
-- Fast startup is automatic where supported. Dragon’s Lair II keeps its opening image on screen during startup tests.
-- Choose 3, 5 or unlimited lives for Dragon’s Lair, Dragon’s Lair II and Space Ace.
-- Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
 
 ## v0.3
 
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
-- Bundle one copy of each identical WAV.
+- Size optimizations for the APK.
 - Speed up the first launch of games with many video clips.
 - Expand all the move strategies.
-- Fix Watch Mode.
-- Minor changes to UI.
+- Improved UI and enabled some options by default.
 - Add optional score/lives layouts and a separate Space Ace skill panel.
 - Fix two-player score/lives displays and restore native score, status and high-score text.
 - Save game settings in one shared JSON file and let other launchers start games by ID.
+- Fast startup is automatic where supported. Dragon’s Lair II keeps its opening image on screen during startup tests.
+- Choose 3, 5 or unlimited lives for Dragon’s Lair, Dragon’s Lair II and Space Ace.
+- Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
+
 
 ## v0.2.1
 

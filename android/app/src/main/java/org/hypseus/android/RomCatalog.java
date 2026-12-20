@@ -65,8 +65,8 @@ final class RomCatalog {
         add("lair_d2", "Dragon’s Lair European D2", LIVES_AND_SCORE);
         add("lair_ita", "Dragon’s Lair Italian", LIVES_AND_SCORE);
         add("dle21", "Dragon’s Lair Enhanced 2.1", CLASSIC_SCOREBOARD | LIVES);
-        add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | UNLISTED);
-        add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD);
+        add("dle20", "Dragon’s Lair Enhanced 2.0", CLASSIC_SCOREBOARD | LIVES | UNLISTED);
+        add("dle11", "Dragon’s Lair Enhanced 1.1", CLASSIC_SCOREBOARD | LIVES);
 
         add("lair2", "Dragon’s Lair II US 3.19", LIVES_AND_SCORE);
         add("lair2_318", "Dragon’s Lair II US 3.18", LIVES_AND_SCORE);

@@ -57,7 +57,7 @@ def initial_bounds(bundle):
                     moves,score=(total[0],-total[1]) if objective=='shortest' else (total[1],-total[0])
                     rows.append(dict(game=game,skill='ace',difficulty=difficulty,objective=objective,
                         moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))
-        elif game=='dle21':
+        elif spec.get('family')=='dle21':
             dle=json.loads((INPUTS/'dle-scheduler.json').read_text());dle_scheduler_graph.verify(dle)
             for objective in ('shortest','highest-score'):
                 m,s=('fewest','score_at_fewest') if objective=='shortest' else ('fewest_at_score','highest_score')
