@@ -767,13 +767,14 @@ void lair::repaint()
 
                 shutdown_video();
 
-                if (!init_video()) {
+                const bool ready = init_video();
+                g_ldp->unlock_overlay(1000);
+                if (!ready) {
                     LOGW <<
                         "Fatal Error trying to re-allocate overlay surface!";
                     set_quitflag();
+                    return;
                 }
-
-                g_ldp->unlock_overlay(1000); // unblock game video overlay
             } else {
                 LOGW << fmt("%s : Timed out trying to get a lock on the yuv "
                            "overlay", m_shortgamename);

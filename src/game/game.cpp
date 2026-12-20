@@ -341,7 +341,7 @@ bool game::init_video()
                      SDL_PIXELFORMAT_INDEX8 : SDL_PIXELFORMAT_RGBA32;
 
     video::reset_yuv_overlay();
-    video::init_display();
+    if (!video::init_display()) return false;
 
     if (get_game_type() != GAME_SINGE)
         video::set_game_window(m_shortgamename);
@@ -440,6 +440,8 @@ void Scale(SDL_Surface *src, SDL_Surface *dst, long *matrix)
 // will call repaint()
 void game::blit()
 {
+    if (get_quitflag()) return;
+
     // if something has actually changed in the game's video, blit() will
     // probably get called regularly on each screen refresh,
     // and we don't want to call the potentially expensive repaint()
@@ -454,6 +456,8 @@ void game::blit()
             m_active_video_overlay = 0;
         }
         repaint(); // call game-specific function to get palette refreshed
+        // A resize during repaint can tear down the display and fail to rebuild it.
+        if (get_quitflag()) return;
         m_video_overlay_needs_update =
             false; // game will need to set this value to true next time it
                    // becomes needful for us to redraw the screen

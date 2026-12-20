@@ -2545,7 +2545,7 @@ void vid_update_overlay_surface(SDL_Surface *overlay)
     // avoid converting/uploading that surface after each text command.
     if (android_video::has_rom_text()) return;
 #endif
-    if (VIDEO_HAS(BLOCK_DRIVER_OVERLAY))
+    if (!overlay || !g_overlay_surface || !g_overlay_texture || VIDEO_HAS(BLOCK_DRIVER_OVERLAY))
         return;
 
     SDL_Rect src = (SDL_Rect){0, 0, overlay->w, overlay->h};
@@ -2858,6 +2858,7 @@ void vid_blit()
     std::unique_lock<std::recursive_mutex> lock(android_video::mutex());
     android_video::release_retired_textures();
 #endif
+    if (!g_renderer || !g_overlay_surface || !g_overlay_texture) return;
     // *IF* we get to SDL_VIDEO_BLIT from game::blit(), then the access to the
     // overlay and scoreboard textures is done from the "hypseus" thread, that blocks
     // until all blitting operations are completed and only then loops again, so NO
