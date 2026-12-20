@@ -33,6 +33,7 @@ int main(int argc,char**argv){
  // Persistent operator settings, loaded by the original ROM's EEPROM code.
  for(unsigned i=0;i<50;i++)board.EEPROM_9536[i]=readword(0xf0000+EEPROM_BASE+2*i);
  board.EEPROM_9536[16]=level;
+ g_dl2_ver=ACE91_VERSION;g_dl2_euro=ACE91_VERSION==1;player.fields_clock=true;
  i86_init();i86_reset();i86_set_irq_callback(irq_callback);i86_set_pc(0xffff0);ldp1000::reset();
  struct Event{uint64_t cycles;unsigned action,down;};std::vector<Event> events;std::ofstream trace;unsigned expected_score=0,expected_accepted=0;uint64_t expected_hash=0;
  if(replay){std::ifstream in(argv[3]);std::string line;bool footer=false;while(std::getline(in,line)){std::istringstream row(line);char tag;row>>tag;if(tag=='I'){Event e{};row>>e.cycles>>e.action>>e.down;if(!row||e.action>13||e.down>1||(!events.empty()&&e.cycles<events.back().cycles))return 2;events.push_back(e);}else if(tag=='E'){row>>expected_score>>expected_accepted>>expected_hash;footer=bool(row);}else return 2;}if(!footer)return 2;}else{trace.open(argv[3]);if(!trace)return 2;}
@@ -48,10 +49,10 @@ int main(int argc,char**argv){
   if(started&&!ended&&ram[active_player+5]<initial_lives){fprintf(stderr,"DEATH scene=%u step=%u score=%u\n",loaded_scene,loaded_step,readword(active_player+6));return 3;}
   if(ms%30000==0)fprintf(stderr,"ms=%u pc=%x scene=%u step=%u score=%u accepted=%u frame=%d\n",ms,I.pc,loaded_scene,loaded_step,readword(active_player+6),accepted,player.frame);
   if(replay){while(replay_at<events.size()&&machine_cycles>=events[replay_at].cycles){const auto&e=events[replay_at++];if(machine_cycles!=e.cycles)return 4;send(e.action,e.down);}}
-  else{
-   send(SWITCH_COIN1,ms>=20000&&ms<20100);send(SWITCH_START1,ms>=25000&&ms<25200);
+  else if(ms%17==0){
+   send(SWITCH_COIN1,ms>=20000&&ms<20136);send(SWITCH_START1,ms>=25000&&ms<25200);
    if(release&&ms>=release){mask(0);release=0;}
-   if(started&&player.status==LDP_PLAYING&&!loading&&accepted_epoch!=epoch&&!release&&ms%17==0){
+   if(started&&player.status==LDP_PLAYING&&!loading&&accepted_epoch!=epoch&&!release){
     const Rule *rule=lookup(mode==1&&readword(active_player+6)<1000);
     if(rule&&rule->control){unsigned slot=rule->window/3,window=rule->window%3,p=data_base+DESCRIPTORS+11*slot;
      unsigned first=ram[p+7];for(unsigned prior=0;prior<window;prior++){

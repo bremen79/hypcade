@@ -47,20 +47,10 @@ def acceptance_pc(rom,game=None):
     return pc
 
 
-def build(folder, pcs, *, include=None, catalog=None, delays=None):
+def build(folder, pcs, *, include=None, catalog=None, playback=False):
     folder.mkdir(parents=True, exist_ok=True)
     moves.verify_vendor()
     source = (ROOT/'watch_moves.c').read_text()
-    if delays:
-        # Attainment witnesses may wait inside a ready window. Only defer
-        # the original suggestion, never inject a control or change the ROM.
-        if any(not 1 <= press <= 1000 or not 0 <= ticks <= 255 for press,ticks in delays.items()):
-            raise ValueError('Invalid press number or delay')
-        entries = ','.join(f'[{press}]={ticks}' for press,ticks in delays.items())
-        source = replace_once(source, 'if(!held && pending) {',
-            'static unsigned char delay[1001]={' + entries + '};\n'
-            '            if(!held && pending && moves_count<1000 && delay[moves_count+1]) --delay[moves_count+1];\n'
-            '            else if(!held && pending) {')
     source = replace_once(source, 'static unsigned watch_accepted,',
                           'static unsigned watch_accept_pc=0x1850;\nstatic unsigned watch_accepted,')
     source = replace_once(source, 'if(address==0x1850)++watch_accepted;',
@@ -83,6 +73,11 @@ def build(folder, pcs, *, include=None, catalog=None, delays=None):
     binary = (folder/'counted-watch').resolve()
     vendor = ROOT/'vendor/src'
     flags=[]
+    sources = [vendor/p for p in moves.SOURCES]
+    if playback:
+        flags.append('-DHYPCADE_PLAYBACK_CLOCK')
+        sources[sources.index(vendor/'ldp/ldp.c')] = ROOT/'hypcade_clock.c'
+
     if include is not None:
         flags.append('-DHYPCADE_MOVES_INCLUDE="'+str(Path(include).resolve())+'"')
     if catalog is not None:
@@ -90,7 +85,7 @@ def build(folder, pcs, *, include=None, catalog=None, delays=None):
     subprocess.run([os.environ.get('CC', 'cc'), '-O3', '-std=c11',
         '-D_POSIX_C_SOURCE=200809L', '-Wall', '-Wextra', '-Werror',
         *flags, '-I'+str(ROOT), '-I'+str(vendor), str(generated),
-        *(str(vendor/p) for p in moves.SOURCES), '-lz', '-lm', '-o', str(binary)], check=True)
+        *map(str, sources), '-lz', '-lm', '-o', str(binary)], check=True)
     return binary, hashlib.sha256(generated.read_bytes()).hexdigest()
 
 
@@ -101,6 +96,8 @@ def main():
     parser.add_argument('--difficulty', type=int, choices=range(4), required=True)
     parser.add_argument('--mode', type=int, choices=(1, 2), required=True,
                         help='1 = Max score; 2 = Fewest inputs')
+    parser.add_argument('--calculated', action='store_true',
+                        help='Use both calculated policies before APK retention')
     parser.add_argument('--input-phase', type=int, choices=range(17), default=0)
     parser.add_argument('--start-delay', type=float, default=0)
     parser.add_argument('--delay-polls', type=int, nargs=2, action='append', metavar=('PRESS','TICKS'),
@@ -113,17 +110,20 @@ def main():
     rom = rom_tables.load(args.rom, args.game)
     pc = acceptance_pc(rom,args.game)
     delays = dict(args.delay_polls or [])
-    binary, generated_hash = build(args.output/'build', {args.game: pc}, delays=delays)
+    include = REPO/('android/moves/strategies/rom_moves.inc' if args.calculated
+                    else 'android/app/jni/arcade_moves.inc')
+    binary, generated_hash = build(args.output/'build', {args.game: pc}, include=include)
     run_args = SimpleNamespace(rom=args.rom, roms=None, output=args.output,
                                android=None, miss_at=0)
     case = (args.game, 'ace', args.difficulty, args.input_phase, 0, args.start_delay, args.mode, 0)
-    result = verify_watch_moves.check_case(binary, subprocess.run, run_args, case)
+    result = verify_watch_moves.check_case(binary, subprocess.run, run_args, case, delays=delays)
     replay = result.get('independent_replay') or {}
+    if args.calculated and result['result'].get('effective_mode') != args.mode:
+        raise ValueError('Calculated policy unavailable')
     if not result['verified'] or not replay.get('verified') or (
             result['result']['accepted_commands'] != replay.get('accepted_commands')):
         raise ValueError('Counted Watch/independent replay failed')
-    paths = [Path(__file__), ROOT/'watch_moves.c', ROOT/'verify_watch_moves.py',
-             REPO/'android/app/jni/arcade_moves.inc']
+    paths = [Path(__file__), ROOT/'watch_moves.c', ROOT/'verify_watch_moves.py', include]
     sources = score_routes.source_identity() | {
         str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     report = dict(result=result, delay_polls=delays, acceptance_pc=pc, rom_sha256=hashlib.sha256(rom).hexdigest(),

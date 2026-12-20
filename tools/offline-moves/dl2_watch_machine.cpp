@@ -77,16 +77,50 @@ class Player { public:
  int status=LDP_PLAYING,frame=0,target=0;
  double fraction=0; uint64_t last=0,seek_at=UINT64_MAX;
  unsigned seek_ms=0;
+#ifdef DL2_SCORE_TEST
+ // Fixed latency witnesses use the 1x, 29.97 fps branch of ldp::pre_think.
+ const char *seeks=getenv("DL2_SEEKS_MS");
+ bool fields_clock=seeks || getenv("DL2_INPUT_TIMING");
+#else
+ bool fields_clock=false;
+#endif
+ unsigned ms=0,blanks=0,fields=0;
+ bool waiting=false;
+ void update_fields() {
+  ++ms;
+  if(!blanks || ms>=(blanks+1ULL)*1000000/59940) {
+   ++blanks;
+   fields=waiting?0:fields+1;
+   waiting=false;
+  }
+  if(status==LDP_PLAYING && fields>1) {++frame;fields=0;}
+ }
  void update() {
   if(status==LDP_SEARCHING && machine_cycles>=seek_at) {status=LDP_PAUSED;frame=target;fraction=0;seek_at=UINT64_MAX;}
+  if(fields_clock) {update_fields();return;}
   if(status==LDP_PLAYING) {fraction+=(machine_cycles-last)*29.97/10000000.;unsigned d=(unsigned)fraction;frame+=d;fraction-=d;}
   last=machine_cycles;
  }
  int get_current_frame() {return frame;}
  int get_status() {return status;}
- void pre_play() {last=machine_cycles;status=LDP_PLAYING;}
+ void pre_play() {
+  if(fields_clock && status!=LDP_PLAYING)waiting=true;
+  last=machine_cycles;status=LDP_PLAYING;
+ }
  void pre_pause() {status=LDP_PAUSED;}
- bool pre_search(const char *s,bool) {target=atoi(s);status=LDP_SEARCHING;seek_at=machine_cycles+seek_ms*10000ULL;return true;}
+ bool pre_search(const char *s,bool) {
+  target=atoi(s);status=LDP_SEARCHING;
+#ifdef DL2_SCORE_TEST
+  if(seeks) {
+   char *end;
+   seek_ms=strtoul(seeks,&end,10);
+   if(end==seeks || (*end && *end!=','))return false;
+   seeks=end+(*end==',');
+   fprintf(stderr,"SEEK %d %u\n",target,seek_ms);
+  }
+#endif
+  seek_at=machine_cycles+seek_ms*10000ULL;return true;
+ }
  unsigned get_discvideo_width() {return 640;}
  void disable_audio1() {} void disable_audio2() {} void enable_audio1() {} void enable_audio2() {}
 };

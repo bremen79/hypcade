@@ -74,15 +74,31 @@ static uint8_t mem_read(void*ctx,uint16_t at){return ((EuroMachine*)ctx)->cpu_me
 static void mem_write(void*ctx,uint16_t at,uint8_t v){((EuroMachine*)ctx)->cpu_mem_write(at,v);}
 static uint8_t port_read(void*ctx,uint16_t p){return ((EuroMachine*)ctx)->port_read(p);}
 static void port_write(void*ctx,uint16_t p,uint8_t v){((EuroMachine*)ctx)->port_write(p,v);}
+// The coin queue holds each edge for 125 ms. Eight 17 ms ticks allow
+// the physical coin switch to lead the recorded board events by 136 ms.
+// Player controls reach the board on the same SDL tick as direction presses.
+#ifdef HYPCADE_PLAYBACK_CLOCK
+constexpr bool playback_clock=true;
+#else
+constexpr bool playback_clock=false;
+#endif
+static bool input_tick(unsigned ms, unsigned phase) {
+    return !playback_clock || ms % 17 == phase;
+}
 struct Input {uint64_t cycle;unsigned action,down;};
 int main(int argc,char**argv) {
     // program.bin policy trace delay-ms queue-phase missed-move replay bankA bankB per-player-difficulty
-    if(argc!=11)return 2;
+    // Optional opening schedule in milliseconds: Start followed by coin times.
+    if(argc<11 || argc==12)return 2;
     unsigned delay=unsigned(strtoul(argv[4],nullptr,10));
     unsigned phase=unsigned(strtoul(argv[5],nullptr,10));
     unsigned miss=unsigned(strtoul(argv[6],nullptr,10));
     bool replay=atoi(argv[7])!=0;
     if(phase>16 || delay>30000)return 2;
+    const unsigned start_ms=argc>11 ? unsigned(strtoul(argv[11],nullptr,10)) : 65000+delay;
+    vector<unsigned> coins;
+    for(int i=12;i<argc;i++)coins.push_back(unsigned(strtoul(argv[i],nullptr,10)));
+    size_t coin_at=0;
     for(unsigned bank=0;bank<2;bank++) {
         unsigned value=unsigned(strtoul(argv[8+bank],nullptr,10));
         if(value>255)return 2;
@@ -140,15 +156,23 @@ int main(int argc,char**argv) {
                 if(in.down&&in.action<5)++moves;
             }
         } else {
-            bool newcoin=ms>=60000+delay&&ms<64000+delay&&(ms-delay)%1000<100;
-            bool newstart=ms>=65000+delay&&ms<70000+delay&&(ms-delay)%1000<200;
-            if(coin!=newcoin){send(SWITCH_COIN1,newcoin);coin=newcoin;}
-            if(start!=newstart){send(SWITCH_START1,newstart);start=newstart;}
+            bool newcoin=ms>=60000+delay&&ms<64000+delay&&(ms-delay)%1000<(playback_clock?136u:100u);
+            bool newstart=ms>=start_ms&&ms<70000+delay&&(ms-delay)%1000<200;
+            if(!coins.empty()) {
+                // Eight and twelve 17 ms delivery ticks respectively.
+                while(coin_at<coins.size() && ms>=coins[coin_at]+136)++coin_at;
+                newcoin=coin_at<coins.size() && ms>=coins[coin_at];
+                newstart=ms>=start_ms && ms<start_ms+204;
+            }
+            if(input_tick(ms,phase)) {
+                if(coin!=newcoin){send(SWITCH_COIN1,newcoin);coin=newcoin;}
+                if(start!=newstart){send(SWITCH_START1,newstart);start=newstart;}
+                if(held&&now_cycles>=release&&(ms>=poll || playback_clock)){send(__builtin_ctz(held),false);held=0;}
+            }
             // Model 8 ms Java polling and 17 ms SDL delivery, using only the
             // shared packaged selector published at the driver's 50 Hz tick.
             if(ms>=poll) {
                 poll=ms+8;
-                if(held&&now_cycles>=release){send(__builtin_ctz(held),false);held=0;}
                 if(!held&&pending.ready) {
                     if(selected.ready&&selected.window==pending.window) {
                         ++offered;
@@ -164,7 +188,7 @@ int main(int argc,char**argv) {
             }
         }
         unsigned record=word(0xa17a),life=machine.m_cpumem[0xa149],flags=machine.m_cpumem[0xa111];
-        if(ms>65000+delay&&life>0&&life<=9&&!initial_lives)initial_lives=life;
+        if(ms>start_ms&&life>0&&life<=9&&!initial_lives)initial_lives=life;
         if(initial_lives && record>=6 && !queue_reported) {
             queue_reported=true;
             unsigned count=per_player_difficulty ? 17 : 36;

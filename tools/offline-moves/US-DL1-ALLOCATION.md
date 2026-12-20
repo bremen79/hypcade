@@ -110,7 +110,21 @@ reported as an impossible ROM branch or as proof that an inferior policy is
 optimal. None of those tools supplies a runtime fallback.
 
 Calculated-policy min/max results, before APK retention, are in
-`android/moves/verification/one-life-ranges.json`. US intervals are support
-enclosures apart from their attained primary endpoints; do not assume every
-other interval endpoint is jointly attainable. Arbitrary post-death continuation
+`android/moves/verification/one-life-ranges.json`. The
+[range replays](../../android/moves/verification/dl1-range-replays.json)
+establish additional endpoints individually. A score and a move count may
+require different room orders. Arbitrary post-death continuation
 optimality remains outside the requested one-life scope.
+
+## Shared replays
+
+In A–D the rankings differ only at step 10 of room 72. No other room enters
+it mid-scene. A Fewest inputs replay that skips room 72 therefore follows
+Max score as well, with identical timing and room selection.
+
+The [allocation test](test_dl1_allocation.py) uses the ROM's three-lap
+allocation to check this without searching for a second play. It minimizes
+input count, then maximizes twice the score plus one if room 72 occurs.
+The room can appear at most once. An optimum equal to twice the recorded
+score at the recorded input count proves every such play skipped room 72.
+This covers levels 0 and 1 on A–D and level 3 on B–D.

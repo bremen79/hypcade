@@ -29,6 +29,19 @@ INPUTS=ROOT/'proof-inputs'
 FIELDS=('fewest','score_at_fewest','highest_score','fewest_at_score')
 
 
+def us_total(case, costs, normal, offset):
+    """Compose room costs for a three-lap US revision with optional rooms."""
+    groups = [case['descriptors'][str(i)]['scenes'] for i in range(1, 13)]
+    tables = {t['hard']: {(r['used'], r['mask']): [(tuple(v), seed) for v, seed in r['support']]
+                           for r in t['rows']}
+              for t in case['selector_tables'] if t['raw_hard'] == (normal == 0)}
+    first = [tables[g >= normal] for g in range(12)]
+    plan = dl1_allocation.allocate_three(groups, first, tables[True], costs, normal, offset)
+    dl1_allocation.verify_three(plan, first, tables[True], costs, groups, normal, offset)
+    final = case['descriptors']['13']['scenes'][::-1]
+    return dl1_allocation.add(plan['value'], *(costs[s+offset] for s in final))
+
+
 def initial_bounds(bundle):
     """Compose each engine's certificate through the same ROM registry."""
     bundle=Path(bundle);rows=[];manifest=json.loads((bundle/'manifest.json').read_text())
@@ -39,21 +52,10 @@ def initial_bounds(bundle):
             case=support[game]
             proof=table['certificate'];graph=proof['graph'];values=proof['values']
             model=SimpleNamespace(spec=proof['inventory']['layout'])
-            groups=[case['descriptors'][str(i)]['scenes'] for i in range(1,13)]
-            tables={(t['raw_hard'],t['hard']):{(r['used'],r['mask']):
-                [(tuple(v),seed) for v,seed in r['support']] for r in t['rows']}
-                for t in case['selector_tables']}
-            late=not PROFILES[game]['optional_rooms'];offset=PROFILES[game]['harder_offset']
             for objective in ('shortest','highest-score'):
                 costs=dl1_allocation.costs(model,graph,values,objective)
                 for difficulty,normal in enumerate(PROFILES[game]['normal_groups']):
-                    raw=normal==0;first=[tables[raw,g>=normal] for g in range(12)]
-                    later=tables[raw,True]
-                    plan=dl1_allocation.allocate_three(groups,first,later,costs,normal,
-                        offset=offset,boundaries=(0,) if late else range(32))
-                    dl1_allocation.verify_three(plan,first,later,costs,groups,normal,offset)
-                    final=case['descriptors']['13']['scenes'][::-1]
-                    total=dl1_allocation.add(plan['value'],*(costs[s+offset] for s in final))
+                    total = us_total(case,costs,normal,spec['harder_offset'])
                     moves,score=(total[0],-total[1]) if objective=='shortest' else (total[1],-total[0])
                     rows.append(dict(game=game,skill='ace',difficulty=difficulty,objective=objective,
                         moves=moves,score=score,primary_bound=moves if objective=='shortest' else score))

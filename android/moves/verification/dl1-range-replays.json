@@ -1,0 +1,2224 @@
+{
+  "scope": "One-life host plays with both calculated policies available. Every schedule was played from boot and independently replayed from switch events, matching victory, final state, score and accepted commands. Mode 1 = Max score, 2 = Fewest inputs. start_delay in seconds, input_phase in ms, delay_polls keyed by one-based press attempt in 8 ms ticks.",
+  "policy_sha256": "738dfd9fce7343cb00f7bfbe1e7c1e8607e080e5b24d74d068d36dc534283401",
+  "plays": [
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "3": 7,
+        "4": 15,
+        "14": 4
+      },
+      "inputs": 198,
+      "score": 321928,
+      "final_hash": "beafbf71caa8d4fa7afd49b6d9d2f02d"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "15": 14
+      },
+      "inputs": 198,
+      "score": 320642,
+      "final_hash": "ed10c30d8748fbfa04da195035e9b1c5"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 12
+      },
+      "inputs": 198,
+      "score": 320518,
+      "final_hash": "56edd83d07810391f8ff689e0ea5f246"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 14,
+        "48": 7
+      },
+      "inputs": 194,
+      "score": 324592,
+      "final_hash": "8d8f4d196d01c8d31801ab59e8ce3e14"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 7,
+        "18": 7
+      },
+      "inputs": 198,
+      "score": 320642,
+      "final_hash": "d6b0b3be771dba0aba67e1cbebabcc4d"
+    },
+    {
+      "game": "dle11",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "11": 14,
+        "25": 4,
+        "31": 4
+      },
+      "inputs": 195,
+      "score": 317829,
+      "final_hash": "c9944712a2d651e14a2c4ac5ced94df2"
+    },
+    {
+      "game": "lair",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "8": 4
+      },
+      "inputs": 198,
+      "score": 326248,
+      "final_hash": "dcba790ea10ba52e8816a455eab7fbd1"
+    },
+    {
+      "game": "lair",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "38": 7
+      },
+      "inputs": 199,
+      "score": 326619,
+      "final_hash": "79a1473b9587a29c44d154677db201e7"
+    },
+    {
+      "game": "lair",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "16": 9,
+        "20": 14,
+        "33": 14
+      },
+      "inputs": 192,
+      "score": 325869,
+      "final_hash": "b9cbdd9d7ccf6a8b23da8aa6b4bbdcc8"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "47": 11,
+        "100": 14,
+        "111": 8,
+        "114": 7,
+        "120": 14,
+        "142": 4,
+        "152": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "169": 7
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "d71f7662f5dd10bb2e1ba345e1d5df34"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "28": 4,
+        "62": 11,
+        "66": 14,
+        "82": 7,
+        "83": 14,
+        "109": 11,
+        "113": 7,
+        "121": 7,
+        "146": 4,
+        "164": 7,
+        "174": 11
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "542f7548a1b03900de68e53c6142b95f"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "40": 15,
+        "96": 14,
+        "97": 7,
+        "107": 14,
+        "121": 14,
+        "151": 11,
+        "159": 7,
+        "163": 1
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "65da333fefa0b695829911aaefa0427e"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "130": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "168": 16,
+        "169": 14
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "2069a265a50064cd6fe514130b123d9e"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "24": 7,
+        "44": 7,
+        "75": 7,
+        "78": 7,
+        "94": 11,
+        "106": 4,
+        "120": 14,
+        "130": 7,
+        "147": 12,
+        "153": 7,
+        "165": 7,
+        "175": 7
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "07d000a4481e8d44a9e8ba6dbec712d3"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "125": 14,
+        "141": 1,
+        "147": 7,
+        "156": 4,
+        "164": 9,
+        "168": 15,
+        "174": 7
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "4542ca43fe53e78546bf623cc8e9397e"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "95": 7,
+        "137": 7,
+        "141": 7,
+        "147": 7,
+        "153": 14,
+        "171": 4,
+        "174": 14,
+        "175": 12
+      },
+      "inputs": 189,
+      "score": 274243,
+      "final_hash": "b67fb01c2b2149399d4d8d4ab444a1da"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "8": 7,
+        "68": 14,
+        "154": 14,
+        "177": 7
+      },
+      "inputs": 205,
+      "score": 364661,
+      "final_hash": "a31a926966925e99e591f031ff0561ba"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "93": 7,
+        "106": 14,
+        "163": 4,
+        "170": 7,
+        "174": 1,
+        "180": 4
+      },
+      "inputs": 188,
+      "score": 273748,
+      "final_hash": "1a245b2176b60da95efe8a7e1f0ec046"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "133": 7,
+        "137": 14,
+        "156": 14,
+        "168": 4,
+        "172": 14,
+        "175": 15,
+        "179": 7
+      },
+      "inputs": 188,
+      "score": 273864,
+      "final_hash": "c141c0dd29c9ee59056a7253d675fb22"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 4,
+      "delay_polls": {
+        "138": 4,
+        "166": 1
+      },
+      "inputs": 200,
+      "score": 364661,
+      "final_hash": "0f13325c47654a5f27ead59d86c33720"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "91": 8,
+        "118": 14,
+        "131": 7,
+        "155": 7,
+        "160": 7,
+        "172": 4,
+        "178": 7
+      },
+      "inputs": 187,
+      "score": 273369,
+      "final_hash": "10114a7bf991ee0aa71329ada59bd5c1"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "47": 11,
+        "100": 14,
+        "111": 8,
+        "114": 7,
+        "120": 14,
+        "142": 4,
+        "152": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "169": 7
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "1156767098ce5fb9e43622b836d5c86a"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "28": 4,
+        "62": 11,
+        "66": 14,
+        "82": 7,
+        "83": 14,
+        "109": 11,
+        "113": 7,
+        "121": 7,
+        "146": 4,
+        "164": 7,
+        "174": 11
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "58c92fec53e13a64c1da4bda45d7d5e3"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "40": 15,
+        "96": 14,
+        "97": 7,
+        "107": 14,
+        "121": 14,
+        "151": 11,
+        "159": 7,
+        "163": 1
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "ed7534e6888e3ada588c2529065cb2f9"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "130": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "168": 16,
+        "169": 14
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "b2ad5dd9846af9ff18f2df566afc5720"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "24": 7,
+        "44": 7,
+        "75": 7,
+        "78": 7,
+        "94": 11,
+        "106": 4,
+        "120": 14,
+        "130": 7,
+        "147": 12,
+        "153": 7,
+        "165": 7,
+        "175": 7
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "3a553b270ffc99ec798a57ebdf53a16f"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "125": 14,
+        "141": 1,
+        "147": 7,
+        "156": 4,
+        "164": 9,
+        "168": 15,
+        "174": 7
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "69787add52ee8acd27799343f572f7b6"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "29": 7,
+        "60": 7,
+        "113": 7,
+        "124": 7,
+        "159": 14,
+        "162": 4,
+        "166": 8,
+        "170": 14,
+        "176": 14
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "4067b5bb7a453d098dafec7423e3322a"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "8": 7,
+        "33": 14,
+        "34": 7,
+        "105": 7,
+        "139": 7,
+        "142": 14,
+        "159": 1,
+        "168": 11
+      },
+      "inputs": 208,
+      "score": 365156,
+      "final_hash": "02a25f8b0b3563939795322ea73119e0"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "29": 7,
+        "60": 7,
+        "113": 7,
+        "124": 7,
+        "159": 14,
+        "162": 4,
+        "166": 8,
+        "170": 14,
+        "176": 14
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "4067b5bb7a453d098dafec7423e3322a"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "113": 7,
+        "122": 7,
+        "151": 7,
+        "155": 7,
+        "156": 14,
+        "162": 14,
+        "163": 7,
+        "167": 14,
+        "173": 14
+      },
+      "inputs": 182,
+      "score": 268403,
+      "final_hash": "29c12bb7a2be469a8c6a06854639573d"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 8,
+      "delay_polls": {
+        "2": 7,
+        "42": 14,
+        "113": 14,
+        "138": 14,
+        "153": 7,
+        "167": 7,
+        "180": 11,
+        "190": 7,
+        "198": 7
+      },
+      "inputs": 205,
+      "score": 364661,
+      "final_hash": "e390be66e95b0340a5aa39eab2f5d71f"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "113": 7,
+        "122": 7,
+        "151": 7,
+        "155": 7,
+        "156": 14,
+        "162": 14,
+        "163": 7,
+        "167": 14,
+        "173": 14
+      },
+      "inputs": 182,
+      "score": 268403,
+      "final_hash": "29c12bb7a2be469a8c6a06854639573d"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "47": 11,
+        "100": 14,
+        "111": 8,
+        "114": 7,
+        "120": 14,
+        "142": 4,
+        "152": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "169": 7
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "1c01a9e2ebf6fdcc50b28a15c2f88aa7"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "28": 4,
+        "62": 11,
+        "66": 14,
+        "82": 7,
+        "83": 14,
+        "109": 11,
+        "113": 7,
+        "121": 7,
+        "146": 4,
+        "164": 7,
+        "174": 11
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "9f7e9aadc6cd90dd82c449cc7e1c44a2"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "40": 15,
+        "96": 14,
+        "97": 7,
+        "107": 14,
+        "121": 14,
+        "151": 11,
+        "159": 7,
+        "163": 1
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "2f4922eba115cde7f5a1428541e8d98c"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "130": 7,
+        "157": 11,
+        "161": 4,
+        "164": 7,
+        "165": 7,
+        "168": 16,
+        "169": 14
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "4b7522278303d056e47c7c464c7a0d31"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "24": 7,
+        "44": 7,
+        "75": 7,
+        "78": 7,
+        "94": 11,
+        "106": 4,
+        "120": 14,
+        "130": 7,
+        "147": 12,
+        "153": 7,
+        "165": 7,
+        "175": 7
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "e487f7a0b251d621824d9e2f66dc516a"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "60": 14,
+        "78": 7,
+        "81": 7,
+        "107": 4,
+        "110": 7,
+        "125": 14,
+        "141": 1,
+        "147": 7,
+        "156": 4,
+        "164": 9,
+        "168": 15,
+        "174": 7
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "9b5710d49315d4308e4e05a767353aa3"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "29": 7,
+        "60": 7,
+        "113": 7,
+        "124": 7,
+        "159": 14,
+        "162": 4,
+        "166": 8,
+        "170": 14,
+        "176": 14
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "fe28f140c2b6672c12b0a171d90a8107"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "8": 7,
+        "33": 14,
+        "34": 7,
+        "105": 7,
+        "139": 7,
+        "142": 14,
+        "159": 1,
+        "168": 11
+      },
+      "inputs": 208,
+      "score": 365156,
+      "final_hash": "2868241d6fc8a476dedc1e060c8c30ed"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "29": 7,
+        "60": 7,
+        "113": 7,
+        "124": 7,
+        "159": 14,
+        "162": 4,
+        "166": 8,
+        "170": 14,
+        "176": 14
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "fe28f140c2b6672c12b0a171d90a8107"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "113": 7,
+        "122": 7,
+        "151": 7,
+        "155": 7,
+        "156": 14,
+        "162": 14,
+        "163": 7,
+        "167": 14,
+        "173": 14
+      },
+      "inputs": 182,
+      "score": 268403,
+      "final_hash": "91f9451173b012a35eba8c818a7967dc"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 8,
+      "delay_polls": {
+        "2": 7,
+        "42": 14,
+        "113": 14,
+        "138": 14,
+        "153": 7,
+        "167": 7,
+        "180": 11,
+        "190": 7,
+        "198": 7
+      },
+      "inputs": 205,
+      "score": 364661,
+      "final_hash": "2704b3001cfc1f31af52e92a5bdf0b56"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "113": 7,
+        "122": 7,
+        "151": 7,
+        "155": 7,
+        "156": 14,
+        "162": 14,
+        "163": 7,
+        "167": 14,
+        "173": 14
+      },
+      "inputs": 182,
+      "score": 268403,
+      "final_hash": "91f9451173b012a35eba8c818a7967dc"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 7,
+        "72": 7,
+        "89": 7,
+        "102": 7,
+        "128": 7,
+        "134": 14,
+        "157": 1,
+        "165": 1
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "7b4d4a59396145ccccd64a395c0c38e3"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.034,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 14,
+        "25": 7,
+        "55": 15,
+        "81": 7,
+        "82": 7,
+        "91": 7,
+        "103": 7,
+        "162": 7,
+        "174": 5
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "dba5be3e22a1890d043b508d69b5d892"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 7,
+        "72": 7,
+        "89": 7,
+        "102": 7,
+        "127": 7,
+        "133": 11,
+        "156": 11,
+        "164": 12,
+        "168": 4,
+        "174": 14
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "b02a3b266bacd678dec982211fc47be3"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "42": 14,
+        "61": 7,
+        "63": 4,
+        "107": 8,
+        "126": 8,
+        "130": 7,
+        "136": 14,
+        "142": 7,
+        "148": 7,
+        "165": 8,
+        "168": 7,
+        "169": 11
+      },
+      "inputs": 184,
+      "score": 254712,
+      "final_hash": "0180c1d20ba5872e43468dd6197ae871"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "28": 14,
+        "66": 7,
+        "69": 7,
+        "105": 4,
+        "142": 4,
+        "148": 7,
+        "178": 14
+      },
+      "inputs": 214,
+      "score": 376516,
+      "final_hash": "5a286c232ae27af7a0c58dabcf6f6ae0"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "42": 14,
+        "61": 7,
+        "63": 4,
+        "107": 8,
+        "125": 7,
+        "129": 7,
+        "141": 1,
+        "151": 14,
+        "156": 1,
+        "160": 11,
+        "164": 7,
+        "168": 7,
+        "174": 7
+      },
+      "inputs": 183,
+      "score": 254217,
+      "final_hash": "ced2c5586600c7b7d1e810a21dafb9f0"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "54": 7,
+        "62": 1,
+        "115": 14,
+        "132": 7,
+        "145": 11,
+        "150": 7,
+        "154": 7,
+        "162": 14,
+        "176": 12
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "66021340f3b6f135a63cd67b80ff894a"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 11,
+      "delay_polls": {
+        "37": 14,
+        "72": 4,
+        "86": 7,
+        "151": 7,
+        "163": 14,
+        "172": 14
+      },
+      "inputs": 208,
+      "score": 365156,
+      "final_hash": "1075872ab2b3eba69ae795c067371bd9"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "54": 7,
+        "62": 1,
+        "115": 14,
+        "132": 7,
+        "145": 11,
+        "150": 7,
+        "154": 7,
+        "162": 14,
+        "176": 12
+      },
+      "inputs": 184,
+      "score": 268782,
+      "final_hash": "66021340f3b6f135a63cd67b80ff894a"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "7": 14,
+        "14": 14,
+        "16": 11,
+        "54": 7,
+        "99": 7,
+        "160": 12,
+        "164": 11,
+        "170": 7
+      },
+      "inputs": 179,
+      "score": 268403,
+      "final_hash": "ef94daa680d1b62269f7f886482e0aa5"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 8,
+      "delay_polls": {
+        "7": 7,
+        "8": 7,
+        "112": 7,
+        "140": 7,
+        "148": 7,
+        "162": 4,
+        "167": 4,
+        "172": 14
+      },
+      "inputs": 201,
+      "score": 364661,
+      "final_hash": "19a700018f20d89e2c22868808351105"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "7": 14,
+        "14": 14,
+        "16": 11,
+        "54": 7,
+        "99": 7,
+        "160": 12,
+        "164": 11,
+        "170": 7
+      },
+      "inputs": 179,
+      "score": 268403,
+      "final_hash": "ef94daa680d1b62269f7f886482e0aa5"
+    },
+    {
+      "game": "lair_e",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 8,
+      "delay_polls": {
+        "8": 7,
+        "31": 14
+      },
+      "inputs": 192,
+      "score": 325869,
+      "final_hash": "442630b727400853eef309ff5dbd3ffc"
+    },
+    {
+      "game": "lair_f",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "16": 9,
+        "20": 14,
+        "33": 14
+      },
+      "inputs": 192,
+      "score": 325869,
+      "final_hash": "c365139247d1b2dec09bc02856410c31"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "139": 14,
+        "143": 7,
+        "162": 14,
+        "163": 4,
+        "178": 7
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "25787a6069af1b682e033036c0461a0f"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "142": 7,
+        "161": 7,
+        "162": 7,
+        "177": 7
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "6be0490b48991e9a4a347294829a4021"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "961a1619dff609d69907a4e630448c7d"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "936963fe000d50879be662afb85704f0"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "106": 14,
+        "148": 7,
+        "152": 7,
+        "170": 14,
+        "198": 14
+      },
+      "inputs": 209,
+      "score": 357799,
+      "final_hash": "e4bd9d5a3b93ed0485e1bc1926fe28c7"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "112": 7,
+        "129": 14,
+        "139": 4,
+        "161": 7,
+        "174": 7
+      },
+      "inputs": 186,
+      "score": 284027,
+      "final_hash": "2f5cae35252ffd36e4dc2817bede7661"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "106": 14,
+        "135": 14,
+        "164": 7,
+        "175": 14,
+        "197": 14
+      },
+      "inputs": 208,
+      "score": 357304,
+      "final_hash": "426adc8bf94b56d4063562fa6f27ce87"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0.034,
+      "input_phase": 4,
+      "delay_polls": {
+        "4": 7,
+        "10": 7,
+        "32": 7,
+        "64": 7,
+        "175": 7,
+        "176": 7
+      },
+      "inputs": 209,
+      "score": 357799,
+      "final_hash": "0e7a1338dbceb5722b2c1dae771f05c9"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "12": 12,
+        "15": 11,
+        "24": 7,
+        "139": 7,
+        "148": 15,
+        "158": 7,
+        "162": 14,
+        "165": 14,
+        "166": 16
+      },
+      "inputs": 180,
+      "score": 284756,
+      "final_hash": "120c830eff462420a4751cc0ed4867ab"
+    },
+    {
+      "game": "lair_a",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 4,
+      "delay_polls": {
+        "30": 7,
+        "32": 7,
+        "88": 14,
+        "137": 21,
+        "166": 7,
+        "189": 7,
+        "197": 21
+      },
+      "inputs": 208,
+      "score": 357304,
+      "final_hash": "18fc64c0d8fc3b1e14d3c1a0994de849"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "139": 14,
+        "143": 7,
+        "162": 14,
+        "163": 4,
+        "178": 7
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "57495ea2e6aafe4e394cce6b3518e4f1"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "142": 7,
+        "161": 7,
+        "162": 7,
+        "177": 7
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "8f0d4e827c53a127ca3a56e7bd13a9e4"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "7d9924c0ba33c1493c584d33b776e2c6"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "10e72ba2df22b6d6cf0b5bddb2ca1875"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "43": 7,
+        "44": 7,
+        "134": 7,
+        "173": 4,
+        "178": 7
+      },
+      "inputs": 212,
+      "score": 353594,
+      "final_hash": "9299ff1b677e2e23d29aa93dc5376910"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "24": 4,
+        "50": 7,
+        "143": 7,
+        "147": 7,
+        "152": 7,
+        "161": 4,
+        "165": 14
+      },
+      "inputs": 180,
+      "score": 276592,
+      "final_hash": "0abe907f49cfe5d9f9275ed5e9a934d2"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "43": 7,
+        "44": 7,
+        "134": 7,
+        "173": 14,
+        "201": 14
+      },
+      "inputs": 211,
+      "score": 359157,
+      "final_hash": "f059cc25179106df7dc67323e6388028"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0.034,
+      "input_phase": 4,
+      "delay_polls": {
+        "4": 7,
+        "10": 7,
+        "26": 7,
+        "29": 14,
+        "145": 12,
+        "151": 7,
+        "154": 7,
+        "158": 1
+      },
+      "inputs": 209,
+      "score": 349491,
+      "final_hash": "756c6312c29df7697077d9615c432206"
+    },
+    {
+      "game": "lair_b",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "4": 7,
+        "26": 7,
+        "125": 14,
+        "155": 4,
+        "173": 7,
+        "178": 7,
+        "196": 14
+      },
+      "inputs": 208,
+      "score": 348996,
+      "final_hash": "eecfdac0ed0d7ae6271329dd7f2c51a5"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "139": 14,
+        "143": 7,
+        "162": 14,
+        "163": 4,
+        "178": 7
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "42920b0c85a8d57f3bf348dcc4fa8358"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 4,
+        "37": 4,
+        "77": 11,
+        "103": 7,
+        "104": 4,
+        "123": 7,
+        "142": 7,
+        "161": 7,
+        "162": 7,
+        "177": 7
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "7ae52b6882f95e7a9211c989b7993651"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "b2dcddd506c9159898a8a8ad553b7c3f"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "45": 14,
+        "88": 14,
+        "94": 4,
+        "104": 7,
+        "142": 8,
+        "173": 14
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "d50c4e808095f66b3684e5f98c4362a0"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "43": 7,
+        "44": 7,
+        "134": 7,
+        "173": 4,
+        "178": 7
+      },
+      "inputs": 212,
+      "score": 353594,
+      "final_hash": "0b872542a605f516cc432d34d08e3a8d"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 7,
+        "24": 4,
+        "50": 7,
+        "143": 7,
+        "147": 7,
+        "152": 7,
+        "161": 4,
+        "165": 14
+      },
+      "inputs": 180,
+      "score": 276592,
+      "final_hash": "7ae11ff13e12c67c95f58720c718f89f"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "43": 7,
+        "44": 7,
+        "134": 7,
+        "173": 14,
+        "201": 14
+      },
+      "inputs": 211,
+      "score": 359157,
+      "final_hash": "a14c7c5a394e0ede99497c25fe8ac4f1"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0.034,
+      "input_phase": 4,
+      "delay_polls": {
+        "4": 7,
+        "10": 7,
+        "26": 7,
+        "29": 14,
+        "145": 12,
+        "151": 7,
+        "154": 7,
+        "158": 1
+      },
+      "inputs": 209,
+      "score": 349491,
+      "final_hash": "8448cc04b971df7809ad48185950cdaf"
+    },
+    {
+      "game": "lair_c",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "4": 7,
+        "26": 7,
+        "125": 14,
+        "155": 4,
+        "173": 7,
+        "178": 7,
+        "196": 14
+      },
+      "inputs": 208,
+      "score": 348996,
+      "final_hash": "a49d078788b65ef31ea59517780ba298"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 0,
+      "mode": 1,
+      "start_delay": 0.034,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 14,
+        "16": 4,
+        "65": 7,
+        "95": 7,
+        "115": 2,
+        "152": 7,
+        "156": 7,
+        "168": 14
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "9a22234b992eabbb17bacb27d70b1c80"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 0,
+      "mode": 2,
+      "start_delay": 0.034,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 14,
+        "16": 4,
+        "84": 7,
+        "85": 7,
+        "106": 12,
+        "139": 11,
+        "143": 2,
+        "149": 7,
+        "155": 4,
+        "178": 4
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "240cfc501e36c1e848bd0dd32626bcd3"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 1,
+      "mode": 1,
+      "start_delay": 0.017,
+      "input_phase": 8,
+      "delay_polls": {
+        "16": 7,
+        "63": 4,
+        "67": 16,
+        "76": 7,
+        "102": 4,
+        "114": 7,
+        "124": 7,
+        "139": 14,
+        "140": 7,
+        "163": 14,
+        "179": 7
+      },
+      "inputs": 219,
+      "score": 371877,
+      "final_hash": "63f277ebc094b71675a1f981acb975e1"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 1,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "4": 7,
+        "16": 1,
+        "35": 4,
+        "76": 4,
+        "86": 11,
+        "107": 7,
+        "117": 7,
+        "140": 14,
+        "163": 7,
+        "164": 7
+      },
+      "inputs": 218,
+      "score": 371382,
+      "final_hash": "3842639c1e20e3cb73cbc9ff976671c8"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 11,
+        "36": 7,
+        "99": 7,
+        "158": 11,
+        "172": 7,
+        "198": 14
+      },
+      "inputs": 212,
+      "score": 359652,
+      "final_hash": "983cfb9d4f29fcc52df95220b3715c26"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "24": 4,
+        "25": 15,
+        "139": 11,
+        "144": 4,
+        "148": 7,
+        "162": 4,
+        "166": 14,
+        "172": 7
+      },
+      "inputs": 180,
+      "score": 276592,
+      "final_hash": "725925648c1c9cb9be66eb7e1ad02bae"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 2,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "10": 11,
+        "36": 7,
+        "99": 7,
+        "179": 4,
+        "200": 4
+      },
+      "inputs": 211,
+      "score": 361407,
+      "final_hash": "1d4e3c9879722d0c07034783599881eb"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 3,
+      "mode": 1,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "164": 14,
+        "172": 14,
+        "173": 7,
+        "195": 4
+      },
+      "inputs": 209,
+      "score": 355549,
+      "final_hash": "6ae260b21c1fde42bebeee1d8a10d905"
+    },
+    {
+      "game": "lair_d",
+      "difficulty": 3,
+      "mode": 2,
+      "start_delay": 0,
+      "input_phase": 0,
+      "delay_polls": {
+        "151": 4,
+        "198": 7
+      },
+      "inputs": 208,
+      "score": 355054,
+      "final_hash": "028771de0dade7c5cee4d297da6f3dda"
+    }
+  ],
+  "italian": {
+    "scope": "Opening times in ms, Start then coin pulses. Each schedule regenerated the same twelve rooms on all four levels. The two calculated rankings agree up to and including the first wait for every record. Each level completed on the original CPU and reproduced the result with the switch trace alone.",
+    "rom_sha256": "5963d613229f84f82bb188622a9ed4c8166d0122d1af2e0a39293c7c5789e42f",
+    "schedules": [
+      {
+        "metric": "score",
+        "endpoint": "min",
+        "opening_ms": [
+          75283,
+          60051,
+          60799,
+          61343,
+          61683,
+          61955,
+          62295,
+          63111,
+          63655,
+          63927,
+          64267,
+          64607,
+          64879,
+          65355,
+          65763,
+          66103,
+          66443,
+          66987,
+          67259,
+          67531,
+          67871,
+          68211,
+          68619,
+          69163,
+          69979,
+          70523,
+          71475,
+          71815,
+          72359,
+          72699,
+          73039,
+          73379,
+          74467,
+          75147
+        ],
+        "checks": [
+          {
+            "level": 0,
+            "finish_ms": 368310,
+            "switch_trace_sha256": "ffa76129e664417c784c5657f980d3d2694a147253d12538c0bce78ca0f58661"
+          },
+          {
+            "level": 1,
+            "finish_ms": 368310,
+            "switch_trace_sha256": "07400d98bd206617a463947491a7f8f6ef51cb893b908eece208a2dee9313aa6"
+          },
+          {
+            "level": 2,
+            "finish_ms": 368310,
+            "switch_trace_sha256": "04e911d6355eb554dd899cf61c0f9d2c5970a9a003c645b6e0ce0392f499ac3a"
+          },
+          {
+            "level": 3,
+            "finish_ms": 368311,
+            "switch_trace_sha256": "91c7f55a33cde9a6f057498dafa13bbede546b00a91c3029d6c1ad6fadb64e76"
+          }
+        ],
+        "queue": [
+          239,
+          151,
+          197,
+          621,
+          9,
+          102,
+          584,
+          273,
+          170,
+          30,
+          118,
+          258
+        ],
+        "score": 53549,
+        "inputs": 61
+      },
+      {
+        "metric": "score",
+        "endpoint": "max",
+        "opening_ms": [
+          91790,
+          60289,
+          61105,
+          61717,
+          61989,
+          62397,
+          62669,
+          63145,
+          63553,
+          63825,
+          64097,
+          64505,
+          64845,
+          65117,
+          65457,
+          65797,
+          66069,
+          66341,
+          66749,
+          67089,
+          67701,
+          68109,
+          68449,
+          68789,
+          69537,
+          69945,
+          70285,
+          70693,
+          71101,
+          71373,
+          72053,
+          72529,
+          72801,
+          73345,
+          73617,
+          73889,
+          74365,
+          75045,
+          75317,
+          75589,
+          75861,
+          76337,
+          76677,
+          77153,
+          77561,
+          77901,
+          78241,
+          78649,
+          78921,
+          79193,
+          79601,
+          80145,
+          80485,
+          80825,
+          81097,
+          81573,
+          82049,
+          82389,
+          82661,
+          82933,
+          83477,
+          84021,
+          84497,
+          84837,
+          85789,
+          86061,
+          86809,
+          87081,
+          87353,
+          87625,
+          88101,
+          89461,
+          90005,
+          90481,
+          91025,
+          91637
+        ],
+        "checks": [
+          {
+            "level": 0,
+            "finish_ms": 432360,
+            "switch_trace_sha256": "02e92de9b89f2a7b07e832b4b005d89edfc8523bd4a0991352d9b5bf46d831cc"
+          },
+          {
+            "level": 1,
+            "finish_ms": 432360,
+            "switch_trace_sha256": "7636ce700bd54116c26eeb4bb0d8dd4e606ee5b25d8efbd1359ced3caa328737"
+          },
+          {
+            "level": 2,
+            "finish_ms": 432360,
+            "switch_trace_sha256": "9b380501497b89289553a2845080aac11750b5da0c35c4ff72584b023058f420"
+          },
+          {
+            "level": 3,
+            "finish_ms": 432370,
+            "switch_trace_sha256": "933808c0afda334d3d10b1c4cafd3ccfe6af350cc4125813a37a00507587f625"
+          }
+        ],
+        "queue": [
+          86,
+          346,
+          595,
+          365,
+          317,
+          42,
+          289,
+          508,
+          419,
+          484,
+          383,
+          184
+        ],
+        "score": 97650,
+        "inputs": 84
+      },
+      {
+        "metric": "moves",
+        "endpoint": "min",
+        "opening_ms": [
+          62023,
+          60102,
+          60782,
+          61190,
+          61666,
+          61938
+        ],
+        "checks": [
+          {
+            "level": 0,
+            "finish_ms": 351579,
+            "switch_trace_sha256": "4d4a694879bd8ee728d420b7edab25b14b27c4093b270c908c8049518f5ccd85"
+          },
+          {
+            "level": 1,
+            "finish_ms": 351579,
+            "switch_trace_sha256": "88917ae54961be13648d4885cc230aae93c2cf07e62e7d1c4f294bfc21712173"
+          },
+          {
+            "level": 2,
+            "finish_ms": 351580,
+            "switch_trace_sha256": "f6d23b63286ee1d5668d2eae8845967daf056f518c7bdeab71f7e049436f36d0"
+          },
+          {
+            "level": 3,
+            "finish_ms": 351579,
+            "switch_trace_sha256": "d60c079b41591a2a0030e463b854835c4fa3c70cd68a71e2d5cda7673151a15b"
+          }
+        ],
+        "queue": [
+          634,
+          86,
+          177,
+          470,
+          508,
+          102,
+          118,
+          346,
+          438,
+          30,
+          584,
+          457
+        ],
+        "score": 62850,
+        "inputs": 53
+      },
+      {
+        "metric": "moves",
+        "endpoint": "max",
+        "opening_ms": [
+          63723,
+          60102,
+          60646,
+          60918,
+          61190,
+          63230,
+          63638
+        ],
+        "checks": [
+          {
+            "level": 0,
+            "finish_ms": 424950,
+            "switch_trace_sha256": "baa0d5a215ea0cc188192a77af0be097732d73a8844fb4ce6ef17ba20a218175"
+          },
+          {
+            "level": 1,
+            "finish_ms": 424951,
+            "switch_trace_sha256": "c39c953a156f96e4be86981e2e42b430c263ccfa6c46c4b3c0527618085a52d1"
+          },
+          {
+            "level": 2,
+            "finish_ms": 424951,
+            "switch_trace_sha256": "4bf11e07f5ab2e4e078bbdada332b868564826bfb32096b490c0041b494ec911"
+          },
+          {
+            "level": 3,
+            "finish_ms": 424951,
+            "switch_trace_sha256": "eb1d241704ce0aa491eda783ea24220ca9eb94272e860010407350f27976a910"
+          }
+        ],
+        "queue": [
+          132,
+          215,
+          317,
+          419,
+          9,
+          595,
+          365,
+          58,
+          258,
+          86,
+          520,
+          184
+        ],
+        "score": 86599,
+        "inputs": 91
+      }
+    ]
+  }
+}

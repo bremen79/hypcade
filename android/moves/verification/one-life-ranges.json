@@ -2979,16 +2979,17 @@
       },
       "attained_endpoints": {
         "moves": {
-          "min": null,
+          "min": 198,
           "max": 200
         },
         "score": {
-          "min": null,
+          "min": 320642,
           "max": 322802
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "enhanced-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "enhanced-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "dle11",
@@ -3013,11 +3014,12 @@
         },
         "score": {
           "min": 319768,
-          "max": null
+          "max": 321928
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "enhanced-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "enhanced-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "dle11",
@@ -3037,16 +3039,17 @@
       },
       "attained_endpoints": {
         "moves": {
-          "min": null,
+          "min": 198,
           "max": 200
         },
         "score": {
-          "min": null,
+          "min": 320642,
           "max": 330436
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "enhanced-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "enhanced-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "dle11",
@@ -3067,15 +3070,16 @@
       "attained_endpoints": {
         "moves": {
           "min": 192,
-          "max": null
+          "max": 198
         },
         "score": {
-          "min": null,
-          "max": null
+          "min": 317829,
+          "max": 324592
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "enhanced-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "enhanced-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "dle20",
@@ -3303,16 +3307,17 @@
       },
       "attained_endpoints": {
         "moves": {
-          "min": null,
+          "min": 198,
           "max": 199
         },
         "score": {
-          "min": null,
+          "min": 326248,
           "max": 326619
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "rom-policy-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "rom-policy-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair",
@@ -3361,16 +3366,17 @@
       },
       "attained_endpoints": {
         "moves": {
-          "min": null,
-          "max": null
+          "min": 192,
+          "max": 199
         },
         "score": {
-          "min": null,
+          "min": 325869,
           "max": 326619
         }
       },
-      "range_scope": "ROM policy support; primary endpoint physically attained",
-      "attainment_report": "rom-policy-plays.json"
+      "range_scope": "All endpoints attained",
+      "attainment_report": "rom-policy-plays.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair",
@@ -3416,7 +3422,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_a",
@@ -3433,7 +3452,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_a",
@@ -3450,7 +3481,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_a",
@@ -3467,7 +3511,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_a",
@@ -3484,7 +3540,19 @@
           "max": 209
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 186,
+          "max": 209
+        },
+        "score": {
+          "min": 274243,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_a",
@@ -3501,7 +3569,19 @@
           "max": 208
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 185,
+          "max": 208
+        },
+        "score": {
+          "min": 273748,
+          "max": 364661
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_a",
@@ -3518,7 +3598,19 @@
           "max": 209
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 180,
+          "max": 209
+        },
+        "score": {
+          "min": 273864,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_a",
@@ -3535,7 +3627,19 @@
           "max": 208
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 179,
+          "max": 208
+        },
+        "score": {
+          "min": 273369,
+          "max": 364661
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_b",
@@ -3552,7 +3656,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_b",
@@ -3569,7 +3686,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_b",
@@ -3586,7 +3715,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_b",
@@ -3603,7 +3745,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_b",
@@ -3620,7 +3774,19 @@
           "max": 212
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 180,
+          "max": 212
+        },
+        "score": {
+          "min": 268782,
+          "max": 365651
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_b",
@@ -3637,7 +3803,19 @@
           "max": 211
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 179,
+          "max": 211
+        },
+        "score": {
+          "min": 268782,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_b",
@@ -3654,7 +3832,20 @@
           "max": 209
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 209
+        },
+        "score": {
+          "min": 268403,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_b",
@@ -3671,7 +3862,19 @@
           "max": 208
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 208
+        },
+        "score": {
+          "min": 268403,
+          "max": 364661
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_c",
@@ -3688,7 +3891,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_c",
@@ -3705,7 +3921,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_c",
@@ -3722,7 +3950,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_c",
@@ -3739,7 +3980,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_c",
@@ -3756,7 +4009,19 @@
           "max": 212
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 180,
+          "max": 212
+        },
+        "score": {
+          "min": 268782,
+          "max": 365651
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_c",
@@ -3773,7 +4038,19 @@
           "max": 211
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 179,
+          "max": 211
+        },
+        "score": {
+          "min": 268782,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_c",
@@ -3790,7 +4067,20 @@
           "max": 209
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 209
+        },
+        "score": {
+          "min": 268403,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_c",
@@ -3807,7 +4097,19 @@
           "max": 208
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 208
+        },
+        "score": {
+          "min": 268403,
+          "max": 364661
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d",
@@ -3824,7 +4126,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_d",
@@ -3841,7 +4156,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d",
@@ -3858,7 +4185,20 @@
           "max": 219
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 219
+        },
+        "score": {
+          "min": 254712,
+          "max": 377011
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_d",
@@ -3875,7 +4215,19 @@
           "max": 218
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 173,
+          "max": 218
+        },
+        "score": {
+          "min": 254217,
+          "max": 376516
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d",
@@ -3892,7 +4244,19 @@
           "max": 212
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 180,
+          "max": 212
+        },
+        "score": {
+          "min": 268782,
+          "max": 365651
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d",
@@ -3909,7 +4273,19 @@
           "max": 211
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 179,
+          "max": 211
+        },
+        "score": {
+          "min": 268782,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d",
@@ -3926,7 +4302,20 @@
           "max": 209
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 209
+        },
+        "score": {
+          "min": 268403,
+          "max": 365156
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json",
+      "minimum_inputs_replay": "shortest"
     },
     {
       "game": "lair_d",
@@ -3943,7 +4332,19 @@
           "max": 208
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable"
+      "range_scope": "All endpoints attained",
+      "attained_endpoints": {
+        "moves": {
+          "min": 177,
+          "max": 208
+        },
+        "score": {
+          "min": 268403,
+          "max": 364661
+        }
+      },
+      "attainment_report": "classic-attainment.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_d2",
@@ -4360,10 +4761,10 @@
           "max": 199
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable",
+      "range_scope": "All endpoints attained",
       "attained_endpoints": {
         "moves": {
-          "min": null,
+          "min": 192,
           "max": 199
         },
         "score": {
@@ -4371,7 +4772,8 @@
           "max": 326619
         }
       },
-      "attainment_report": "counted-attained-ranges.json"
+      "attainment_report": "counted-attained-ranges.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_e",
@@ -4584,10 +4986,10 @@
           "max": 199
         }
       },
-      "range_scope": "Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable",
+      "range_scope": "All endpoints attained",
       "attained_endpoints": {
         "moves": {
-          "min": null,
+          "min": 192,
           "max": 199
         },
         "score": {
@@ -4595,7 +4997,8 @@
           "max": 326619
         }
       },
-      "attainment_report": "counted-attained-ranges.json"
+      "attainment_report": "counted-attained-ranges.json",
+      "additional_replays": "dl1-range-replays.json"
     },
     {
       "game": "lair_f",
@@ -4632,15 +5035,16 @@
       "objective": "highest-score",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4649,15 +5053,16 @@
       "objective": "shortest",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4666,15 +5071,16 @@
       "objective": "highest-score",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4683,15 +5089,16 @@
       "objective": "shortest",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4700,15 +5107,16 @@
       "objective": "highest-score",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4717,15 +5125,16 @@
       "objective": "shortest",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4734,15 +5143,16 @@
       "objective": "highest-score",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_ita",
@@ -4751,15 +5161,16 @@
       "objective": "shortest",
       "ranges": {
         "moves": {
-          "min": 76,
-          "max": 76
+          "min": 53,
+          "max": 91
         },
         "score": {
-          "min": 88250,
-          "max": 88250
+          "min": 53549,
+          "max": 97650
         }
       },
-      "range_scope": "Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue"
+      "range_scope": "All endpoints attained on ROM-generated queues",
+      "attainment_report": "dl1-range-replays.json"
     },
     {
       "game": "lair_n1",
@@ -5565,16 +5976,5 @@
       },
       "range_scope": "ROM decision-DAG policy support; primary endpoint physically attained"
     }
-  ],
-  "italian_pool_enclosures": {
-    "moves": {
-      "min": 53,
-      "max": 91
-    },
-    "score": {
-      "min": 53549,
-      "max": 97650
-    },
-    "joint_rng_attainment_proven": false
-  }
+  ]
 }

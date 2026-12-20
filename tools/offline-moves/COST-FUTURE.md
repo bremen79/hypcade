@@ -75,7 +75,8 @@ CPU/player and independently replays physical inputs in a fresh machine.
 
 A bound becomes a proven optimum when an original-ROM execution attains it.
 European/Italian room policies are optimal conditional on the constructed
-queue. Italian pool enclosures do not establish joint RNG attainment. Separate
+queue. The [Italian replays](../../android/moves/verification/dl1-range-replays.json)
+verify that the ROM can generate queues attaining each pool bound. Separate
 metric extrema need not occur in the same run. Current proof and runtime scope
 are maintained in [VALIDATION.md](../../android/VALIDATION.md).
 

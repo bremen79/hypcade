@@ -111,10 +111,10 @@ dle11,ace,0,highest-score,198,198,328648,328648,ROM policy support; primary endp
 dle11,ace,0,shortest,189,189,311982,311982,ROM policy support; primary endpoint physically attained
 dle11,ace,1,highest-score,194,194,319089,319089,ROM policy support; primary endpoint physically attained
 dle11,ace,1,shortest,193,193,318594,318594,ROM policy support; primary endpoint physically attained
-dle11,ace,2,highest-score,198,200,320642,322802,ROM policy support; primary endpoint physically attained
-dle11,ace,2,shortest,196,198,319768,321928,ROM policy support; primary endpoint physically attained
-dle11,ace,3,highest-score,198,200,320642,330436,ROM policy support; primary endpoint physically attained
-dle11,ace,3,shortest,192,198,317829,324592,ROM policy support; primary endpoint physically attained
+dle11,ace,2,highest-score,198,200,320642,322802,All endpoints attained
+dle11,ace,2,shortest,196,198,319768,321928,All endpoints attained
+dle11,ace,3,highest-score,198,200,320642,330436,All endpoints attained
+dle11,ace,3,shortest,192,198,317829,324592,All endpoints attained
 dle20,ace,0,highest-score,155,155,333333,333333,ROM policy support; primary endpoint physically attained
 dle20,ace,0,shortest,147,147,314457,314457,ROM policy support; primary endpoint physically attained
 dle21,ace,0,highest-score,155,155,333333,333333,ROM decision-DAG policy support; primary endpoint physically attained
@@ -123,42 +123,42 @@ lair,ace,0,highest-score,198,198,326248,326248,ROM policy support; primary endpo
 lair,ace,0,shortest,197,197,325753,325753,ROM policy support; primary endpoint physically attained
 lair,ace,1,highest-score,198,198,326248,326248,ROM policy support; primary endpoint physically attained
 lair,ace,1,shortest,197,197,325753,325753,ROM policy support; primary endpoint physically attained
-lair,ace,2,highest-score,198,199,326248,326619,ROM policy support; primary endpoint physically attained
+lair,ace,2,highest-score,198,199,326248,326619,All endpoints attained
 lair,ace,2,shortest,197,198,325753,326124,ROM policy support; primary endpoint physically attained
-lair,ace,3,highest-score,192,199,325869,326619,ROM policy support; primary endpoint physically attained
+lair,ace,3,highest-score,192,199,325869,326619,All endpoints attained
 lair,ace,3,shortest,191,198,325374,326124,ROM policy support; primary endpoint physically attained
-lair_a,ace,0,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,0,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,1,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,1,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,2,highest-score,186,209,274243,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,2,shortest,185,208,273748,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,3,highest-score,180,209,273864,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_a,ace,3,shortest,179,208,273369,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,0,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,0,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,1,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,1,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,2,highest-score,180,212,268782,365651,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,2,shortest,179,211,268782,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,3,highest-score,177,209,268403,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_b,ace,3,shortest,177,208,268403,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,0,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,0,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,1,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,1,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,2,highest-score,180,212,268782,365651,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,2,shortest,179,211,268782,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,3,highest-score,177,209,268403,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_c,ace,3,shortest,177,208,268403,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,0,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,0,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,1,highest-score,173,219,254712,377011,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,1,shortest,173,218,254217,376516,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,2,highest-score,180,212,268782,365651,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,2,shortest,179,211,268782,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,3,highest-score,177,209,268403,365156,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_d,ace,3,shortest,177,208,268403,364661,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
+lair_a,ace,0,highest-score,173,219,254712,377011,All endpoints attained
+lair_a,ace,0,shortest,173,218,254217,376516,All endpoints attained
+lair_a,ace,1,highest-score,173,219,254712,377011,All endpoints attained
+lair_a,ace,1,shortest,173,218,254217,376516,All endpoints attained
+lair_a,ace,2,highest-score,186,209,274243,365156,All endpoints attained
+lair_a,ace,2,shortest,185,208,273748,364661,All endpoints attained
+lair_a,ace,3,highest-score,180,209,273864,365156,All endpoints attained
+lair_a,ace,3,shortest,179,208,273369,364661,All endpoints attained
+lair_b,ace,0,highest-score,173,219,254712,377011,All endpoints attained
+lair_b,ace,0,shortest,173,218,254217,376516,All endpoints attained
+lair_b,ace,1,highest-score,173,219,254712,377011,All endpoints attained
+lair_b,ace,1,shortest,173,218,254217,376516,All endpoints attained
+lair_b,ace,2,highest-score,180,212,268782,365651,All endpoints attained
+lair_b,ace,2,shortest,179,211,268782,365156,All endpoints attained
+lair_b,ace,3,highest-score,177,209,268403,365156,All endpoints attained
+lair_b,ace,3,shortest,177,208,268403,364661,All endpoints attained
+lair_c,ace,0,highest-score,173,219,254712,377011,All endpoints attained
+lair_c,ace,0,shortest,173,218,254217,376516,All endpoints attained
+lair_c,ace,1,highest-score,173,219,254712,377011,All endpoints attained
+lair_c,ace,1,shortest,173,218,254217,376516,All endpoints attained
+lair_c,ace,2,highest-score,180,212,268782,365651,All endpoints attained
+lair_c,ace,2,shortest,179,211,268782,365156,All endpoints attained
+lair_c,ace,3,highest-score,177,209,268403,365156,All endpoints attained
+lair_c,ace,3,shortest,177,208,268403,364661,All endpoints attained
+lair_d,ace,0,highest-score,173,219,254712,377011,All endpoints attained
+lair_d,ace,0,shortest,173,218,254217,376516,All endpoints attained
+lair_d,ace,1,highest-score,173,219,254712,377011,All endpoints attained
+lair_d,ace,1,shortest,173,218,254217,376516,All endpoints attained
+lair_d,ace,2,highest-score,180,212,268782,365651,All endpoints attained
+lair_d,ace,2,shortest,179,211,268782,365156,All endpoints attained
+lair_d,ace,3,highest-score,177,209,268403,365156,All endpoints attained
+lair_d,ace,3,shortest,177,208,268403,364661,All endpoints attained
 lair_d2,ace,0,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
 lair_d2,ace,0,shortest,207,207,202599,202599,ROM policy support; primary endpoint physically attained
 lair_d2,ace,1,highest-score,207,207,202599,202599,ROM policy support; primary endpoint physically attained
@@ -173,7 +173,7 @@ lair_e,ace,1,highest-score,198,198,326248,326248,Support enclosure for this poli
 lair_e,ace,1,shortest,197,197,325753,325753,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_e,ace,2,highest-score,198,199,326248,326619,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_e,ace,2,shortest,197,198,325753,326124,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_e,ace,3,highest-score,192,199,325869,326619,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
+lair_e,ace,3,highest-score,192,199,325869,326619,All endpoints attained
 lair_e,ace,3,shortest,191,198,325374,326124,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_f,ace,0,highest-score,198,198,326248,326248,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_f,ace,0,shortest,197,197,325753,325753,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
@@ -181,16 +181,16 @@ lair_f,ace,1,highest-score,198,198,326248,326248,Support enclosure for this poli
 lair_f,ace,1,shortest,197,197,325753,325753,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_f,ace,2,highest-score,198,199,326248,326619,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
 lair_f,ace,2,shortest,197,198,325753,326124,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_f,ace,3,highest-score,192,199,325869,326619,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
+lair_f,ace,3,highest-score,192,199,325869,326619,All endpoints attained
 lair_f,ace,3,shortest,191,198,325374,326124,Support enclosure for this policy; optimal primary endpoint physically attained; other endpoints are not all proved attainable
-lair_ita,ace,0,highest-score,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,0,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,1,highest-score,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,1,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,2,highest-score,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,2,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,3,highest-score,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
-lair_ita,ace,3,shortest,76,76,88250,88250,Pool/selected-queue qualifications apply; the 76-input/88250-point result is conditional on the recorded initial queue
+lair_ita,ace,0,highest-score,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,0,shortest,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,1,highest-score,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,1,shortest,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,2,highest-score,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,2,shortest,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,3,highest-score,53,91,53549,97650,All endpoints attained on ROM-generated queues
+lair_ita,ace,3,shortest,53,91,53549,97650,All endpoints attained on ROM-generated queues
 lair_n1,ace,0,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained
 lair_n1,ace,0,shortest,192,192,319918,319918,ROM policy support; primary endpoint physically attained
 lair_n1,ace,1,highest-score,192,192,319918,319918,ROM policy support; primary endpoint physically attained

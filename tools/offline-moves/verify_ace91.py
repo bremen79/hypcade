@@ -16,14 +16,8 @@ def build(out,game,policy,production=False):
  out.mkdir(parents=True,exist_ok=True);base.prepare(out)
  driver=out/'dl2_driver.inc';driver.write_text(driver.read_text().replace('#if 1','#if 0'))
  prefix=(ROOT/'dl2_watch_machine.cpp').read_text().split('struct QueuedInput {')[0]
- prefix=prefix.replace('static const int g_dl2_ver=6','static const int g_dl2_ver=0').replace('const char *m_shortgamename="lair2"','const char *m_shortgamename="ace91"')
- if game=='ace91_euro':
-  prefix=prefix.replace('static const bool g_dl2_euro=false','static const bool g_dl2_euro=true')
-  stub='namespace vp932 {void write(uint8_t) {} bool data_available() {return false;} uint8_t read() {return 0;} }'
-  prefix=prefix.replace(stub,'namespace vp932 {void process_command();void restoreAudio();void write(uint8_t);bool data_available();uint8_t read();}')
-  player=(base.REPO/'src/ldp-in/vp932.cpp').read_text();(out/'ace91_player.inc').write_text('// Extracted unchanged from src/ldp-in/vp932.cpp; preserve its original source and notices.\n'+player[player.index('namespace vp932\n{'):])
-  prefix=prefix.replace('pre_search(char *s,bool)','pre_search(const char *s,bool)')
-  prefix+='\n#include <queue>\nusing std::queue;\n#define MAX_COMMAND_SIZE 31\nstruct NullLog{template<class T>NullLog&operator<<(const T&){return *this;}};static NullLog null_log;\n#undef LOGE\n#undef LOGD\n#define LOGE null_log\n#define LOGD null_log\n#include "ace91_player.inc"\n'
+ prefix=prefix.replace('const char *m_shortgamename="lair2"',f'const char *m_shortgamename="{game}"')
+ prefix+=f'\nstatic constexpr int ACE91_VERSION={int(game=="ace91_euro")};\n'
  prefix=prefix.replace('#include "../../src/cpu/x86/i86.cpp"','#include "../../src/cpu/mamewrap.h"\n#undef cpu_readop\nstatic unsigned char observe_opcode(unsigned);\n#define cpu_readop(A) observe_opcode(A)\n#include "../../src/cpu/x86/i86.cpp"')
  (out/'ace91_machine.inc').write_text(prefix)
  spec=rules.SPECS[game];names=dict(ROM_CRC='crc',LOADER='loader',LOADER_RETURN=None,STEP='step',ACCEPT_STORE=None,DESCRIPTORS='descriptors',BASE_FRAME='base',CURRENT_FRAME='frame',DIFFICULTY='difficulty')
@@ -54,7 +48,18 @@ def build(out,game,policy,production=False):
 
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--roms',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--game',choices=rules.SPECS,default='ace91');p.add_argument('--level',type=int,choices=(1,2,3),action='append');p.add_argument('--mode',type=int,choices=(1,2),action='append');p.add_argument('--production-guidance',action='store_true',help='Use the APK selector and read-only runtime observations');a=p.parse_args();a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
- game=a.game;rom=rules.load(a.roms/(game+'.zip'),game);raw=a.output/'program.bin';raw.write_bytes(rom);report_path=a.output/'report.json';saved=json.loads(report_path.read_text()) if report_path.exists() else {};results=saved.get('results',[]);completed={(r['level'],r['mode']) for r in results if r['verified']}
+ game=a.game
+ rom=rules.load(a.roms/(game+'.zip'),game)
+ raw=a.output/'program.bin'
+ raw.write_bytes(rom)
+ report_path=a.output/'report.json'
+ saved=json.loads(report_path.read_text()) if report_path.exists() else {}
+ identity=dict(game=game,clock='vblank',production_guidance=a.production_guidance,
+               rom_sha256=hashlib.sha256(rom).hexdigest(),
+               source_sha256=hashlib.sha256((ROOT/'ace91_routes.cpp').read_bytes()).hexdigest())
+ results=[r for r in saved.get('results',[]) if r['verified']] if all(
+     saved.get(k)==v for k,v in identity.items()) else []
+ completed={(r['level'],r['mode']) for r in results}
  for level in a.level or [1,2,3]:
   profile=json.loads((a.candidate/(game+'.json')).read_text());policy=json.loads((a.candidate/'proofs'/profile['proofs'][str(level)]).read_text());binary=build(a.output/('build-'+str(level)),game,policy,a.production_guidance)
   for mode in a.mode or [2,1]:
@@ -65,6 +70,11 @@ def main():
     proof=json.loads(r.stdout) if r.stdout.strip() else {};proof['returncode']=r.returncode;proofs.append(proof);print(game,level,mode,replay,proof,flush=True)
     if r.returncode:break
    target=policy['initial']['fewest' if mode==2 else 'highest_score'];ok=len(proofs)==2 and all(x.get('verified') and x.get('accepted_commands' if mode==2 else 'score')==target for x in proofs)
-   results.append(dict(level=level,mode=mode,verified=ok,proofs=proofs));(a.output/'report.json').write_text(json.dumps(dict(game=game,production_guidance=a.production_guidance,results=results,all_passed=all(x['verified'] for x in results),expected_setting_policies=6,complete_setting_policies=len({(x['level'],x['mode']) for x in results if x['verified']}),rom_sha256=hashlib.sha256(rom).hexdigest(),source_sha256=hashlib.sha256((ROOT/'ace91_routes.cpp').read_bytes()).hexdigest(),scope='Original i86/driver/player from reset; EEPROM operator settings; physical input acceptance, original success branch, no lost lives and independent exact input replay'),indent=2)+'\n')
+   results.append(dict(level=level,mode=mode,verified=ok,proofs=proofs))
+   if ok:completed.add((level,mode))
+   report=dict(**identity,results=results,all_passed=ok,expected_setting_policies=6,
+               complete_setting_policies=len(completed),
+               scope='Original i86/driver/player from reset, EEPROM operator settings, physical input acceptance, original success branch, no lost lives and independent exact input replay')
+   report_path.write_text(json.dumps(report,indent=2)+'\n')
    if not ok:raise SystemExit(1)
 if __name__=='__main__':main()

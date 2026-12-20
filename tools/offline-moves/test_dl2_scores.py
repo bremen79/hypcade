@@ -1,13 +1,64 @@
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Synthetic DL2 scoring and witness checks, no ROMs required."""
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import dl2_scores as scores
 import dl2_polling as polling
 
 
 class ScoresTest(unittest.TestCase):
+    def test_input_ranges_cover_all_settings_and_finish_on_one_life(self):
+        folder = scores.watch.REPO / 'android/moves/verification/dl2'
+        data = json.loads((folder/'input-ranges.json').read_text())
+        pins = {r['game']: r['rom_sha256'] for r in json.loads((folder/'one-life-scores.json').read_text())}
+        profiles = scores.profiles()
+        self.assertCountEqual([p['game'] for p in data], profiles.keys())
+        for profile in data:
+            game = profile['game']
+            self.assertEqual(profile['rom_sha256'], pins[game])
+            self.assertEqual([r['level'] for r in profile['runs']], list(scores.watch.operator_levels(game)))
+            for row in profile['runs']:
+                for timing in ('early', 'late'):
+                    run = row[timing]
+                    self.assertEqual((run['moves'], run['losses']), (313, 0))
+                    self.assertEqual(run['score'], run['raw'] // 10)
+                    self.assertEqual(run['final_record'], profiles[game][1][7] - 2)
+
+    @patch.object(scores.subprocess, 'run')
+    def test_input_timing_isolated_from_seek_experiments(self, run):
+        # Stop before starting the emulator and inspect its complete launch conditions.
+        run.side_effect = InterruptedError
+        with TemporaryDirectory() as folder, \
+             patch.dict(scores.os.environ, DL2_SEEKS_MS='500', DL2_HINTS_OFF='1'):
+            for timing in ('early', 'late'):
+                with self.assertRaises(InterruptedError):
+                    scores.replay(Path(folder), 'lair2', b'', [], 'java', ('lib', 'classes'),
+                                  4, 0, 0, 34, True, timing=timing)
+                cmd = run.call_args.args[0]
+                env = run.call_args.kwargs['env']
+                self.assertEqual(cmd[-4:-1], ['0', '0', '0'])
+                self.assertNotIn('DL2_SEEKS_MS', env)
+                self.assertNotIn('DL2_HINTS_OFF', env)
+                self.assertEqual(env['DL2_INPUT_TIMING'], timing)
+                self.assertEqual(env['DL2_CYCLES'], '0')
+
+    def test_vblank_replays_exceed_fixed_seek_limits(self):
+        path = scores.watch.REPO / 'android/moves/verification/dl2/one-life-scores.json'
+        rows = json.loads(path.read_text())
+        for game in scores.VBLANK_SEEKS:
+            runs = [r for r in rows if r['game'] == game and r['level'] == 4]
+            witness, = [r for r in runs if r.get('clock') == 'vblank']
+            self.assertEqual((witness['moves'], witness['losses'], witness['cycles']), (313, 0, 0))
+            self.assertEqual(witness['score'], witness['raw'] // 10)
+            self.assertGreater(witness['score'], max(r['polling_upper_raw'] // 10 for r in runs
+                                                     if 'polling_upper_raw' in r))
+            self.assertFalse(witness['maximum_proven'])
+
     def test_tick_rounding(self):
         for phase in range(0, 1000, 5):
             for offset in (-4, -3, 4):

@@ -13,8 +13,8 @@ import cine_rules as cine
 import euro_moves
 
 
-def build(out,candidate,production=False):
-    out.mkdir(parents=True,exist_ok=True);base=out/'base';euro_moves.build(base)
+def build(out,candidate,production=False,*,playback=False):
+    out.mkdir(parents=True,exist_ok=True);base=out/'base';euro_moves.build(base,playback=playback)
     prefix=(cine.ROOT/'euro_routes.cpp').read_text().split('struct Input {')[0]
     (out/'euro_machine.inc').write_text(prefix)
     binary=out/'eu-ace-routes';vendor=cine.ROOT/'vendor/src'
@@ -29,16 +29,17 @@ def build(out,candidate,production=False):
 """+native[end:]
         source=out/'production-european-ace.cpp';source.write_text(native)
         extra=['-DHYPSEUS_GUIDANCE_HOST_TEST',str(euro_moves.REPO/'android/app/jni/arcade_guidance.cpp')]
-    subprocess.run([os.environ.get('CXX','g++'),'-O2','-std=c++17','-I'+str(out),'-I'+str(base),'-I'+str(vendor),'-I'+str(euro_moves.REPO/'android/app/jni'),'-DHYPCADE_MOVES_INCLUDE="'+str((candidate/'rom_moves.inc').resolve())+'"',*extra,str(source),str(base/'z80.o'),str(base/'ldp.o'),'-o',str(binary)],check=True)
+    subprocess.run([os.environ.get('CXX','g++'),'-O2','-std=c++17',*(['-DHYPCADE_PLAYBACK_CLOCK'] if playback else []),'-I'+str(out),'-I'+str(base),'-I'+str(vendor),'-I'+str(euro_moves.REPO/'android/app/jni'),'-DHYPCADE_MOVES_INCLUDE="'+str((candidate/'rom_moves.inc').resolve())+'"',*extra,str(source),str(base/'z80.o'),str(base/'ldp.o'),'-o',str(binary)],check=True)
     return binary
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--roms',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--playback-clock',action='store_true');p.add_argument('--roms',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
     p.add_argument('--skill',choices=['cadet','captain','ace'],action='append');p.add_argument('--level',choices=range(4),type=int,action='append');p.add_argument('--mode',choices=[1,2],type=int,action='append');p.add_argument('--production-guidance',action='store_true',help='Use the APK selector and runtime observations');a=p.parse_args();a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
-    rom=cine.load(a.roms/'aceeuro.zip','aceeuro');program=a.output/'program.bin';program.write_bytes(rom);binary=build(a.output/'build',a.candidate,a.production_guidance)
+    rom=cine.load(a.roms/'aceeuro.zip','aceeuro');program=a.output/'program.bin';program.write_bytes(rom);binary=build(a.output/'build',a.candidate,a.production_guidance,playback=a.playback_clock)
     report_path=a.output/'report.json';report=json.loads(report_path.read_text()) if report_path.exists() else dict(results=[],all_passed=False)
     sources={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [Path(__file__),cine.ROOT/'european_ace_routes.cpp',a.candidate/'rom_moves.inc']}
+    if a.playback_clock:sources['clock']=hashlib.sha256((cine.ROOT/'hypcade_clock.c').read_bytes()).hexdigest()
     if report.get('sources') and report['sources']!=sources:raise ValueError('Sources changed; use a new output directory')
     report['sources']=sources;report['production_guidance']=a.production_guidance
     complete={(r['skill'],r['level'],r['mode']) for r in report['results'] if r['verified']}

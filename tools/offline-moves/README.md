@@ -43,17 +43,76 @@ them. The source bundle contains complete calculated policies for every profile;
 which profiles enter the APK. This selection does not change calculation or
 verification. See [COST-FUTURE.md](COST-FUTURE.md) for publication details.
 
-## Enhanced one-life replays
+## Player timing and score replays
+
+The [playback records](../../android/moves/verification/playback.json) cover the
+score endpoints for the strategies retained in the APK. Each row describes one
+winning play. The [validation notes](../../android/VALIDATION.md#rom-policies-and-optimality)
+explain what can be inferred from the timing model.
+
+Use a separate output directory per command. The Cine verifier accepts
+`--game`, `--skill`, `--difficulty` and `--mode` to replay a subset.
+
+```sh
+tools=tools/offline-moves
+roms=/path/to/roms
+bundle=android/moves/strategies
+python3 "$tools/verify_cine_policies.py" --playback-clock --roms "$roms" \
+  --candidate "$bundle" --output local-tools/playback/cine
+python3 "$tools/verify_european_ace.py" --production-guidance --playback-clock \
+  --roms "$roms" --candidate "$bundle" --output local-tools/playback/aceeuro
+for game in ace91 ace91_euro; do
+  python3 "$tools/verify_ace91.py" --production-guidance --game "$game" \
+    --roms "$roms" --candidate "$bundle" --output "local-tools/playback/$game"
+done
+for game in laireuro lair_d2; do
+  python3 "$tools/verify_euro_policies.py" --playback-clock --game "$game" \
+    --roms "$roms" --candidate "$bundle" --phase 0 --output "local-tools/playback/$game"
+done
+```
+
+For `lair_ita`, use the same European Dragon’s Lair command with `--phase 7`
+and pass each distinct `opening_ms` sequence after `--opening-ms`. One opening
+checks all four levels. Compare each European and ’91 report with its recorded
+score and accepted input count. The quick coverage check in
+`test_policy_retention.py` requires no ROMs.
+
+## Dragon’s Lair one-life replays
+
+For a quick check of the A–D endpoints, run
+`python3 -m unittest discover -s tools/offline-moves -p test_dl1_allocation.py`.
+This checks the recorded results and [shared replays](US-DL1-ALLOCATION.md#shared-replays)
+without running a game.
+
+To reproduce the Cine range schedules, build once and replay them sequentially.
+Omit the game and difficulty filters to check the full set.
+
+```sh
+python3 tools/offline-moves/verify_cine_policies.py --ranges \
+  --roms /path/to/roms --candidate android/moves/strategies \
+  --game lair_a --difficulty 0 --output local-tools/dl1-ranges
+```
 
 The [Enhanced replay records](../../android/moves/verification/enhanced-plays.json)
+and [range replays](../../android/moves/verification/dl1-range-replays.json)
 give delays in 8 ms polls for each one-based press attempt. Omit delays for
 normal Watch timing. The delays apply only to host verification.
+For range replays, use `--calculated` to include policies omitted from the APK.
+Pass the recorded `--start-delay` in seconds and `--input-phase` in milliseconds.
+Check the score, accepted commands and final state hash against the record.
 
 ```sh
 python3 tools/offline-moves/verify_counted_watch.py --rom /path/to/dle11.zip \
   --game dle11 --difficulty 2 --mode 1 --delay-polls 5 12 --delay-polls 15 4 \
   --output local-tools/dle11-replay
 ```
+
+For Italian Dragon’s Lair, pass the `opening_ms` array from an Italian range
+replay to `verify_euro_policies.py` as `--opening-ms` followed by its values.
+The first time is Start and the rest are coin presses, all measured from boot.
+Use `--roms /path/to/roms --candidate android/moves/strategies --game lair_ita
+--phase 0 --output local-tools/italian-replay` to check all four levels.
+The emulator constructs the queue itself.
 
 ## DL2 runtime moves
 
@@ -94,6 +153,21 @@ Use ZIPs named by ROM ID. Add `--game lair2_318` to select a revision and
 [one-life-scores.json](../../android/moves/verification/dl2/one-life-scores.json).
 The default only computes candidate routes and first-frame ceilings.
 
+Use `--input-ranges` instead of `--verify` to regenerate
+[input-ranges.json](../../android/moves/verification/dl2/input-ranges.json).
+The two plays at each operator level use the same ROM, prompts, startup,
+input phase and 59.94 Hz field clock. A seek completes at the next player
+update, with no added latency. The host does not decode a video file.
+
+The score player checks each direction against the live hint. It polls
+every 17 ms. Early play waits 34 ms after observing an open window
+(119 ms on European 3.19). Late play uses the same minimum delay, then
+waits until at most three frames remain on Sony or five on Philips.
+Treasure presses keep the early timing in both runs. A valid run requires
+313 presses, 11 treasures, the final record and no life lost. The two
+scores are samples. The controller can anticipate the moves and time
+presses more precisely than someone reacting to the screen.
+
 The ROM awards 999 raw units per eligible treasure and
 `close - processed frame + 1` per scored ordinary input. The solver tracks
 the difficulty counter through each stage and merges mirrored stages with
@@ -126,7 +200,7 @@ assumptions come from video-less player traces.
   Showing and clearing hints take an extra tick. The model also allows
   either phase after the first prompt in each segment.
 
-The US witness delays two pickups and repeats six switches between moves.
+With a fixed 17 ms seek, the US witness delays two pickups and repeats six switches between moves.
 These extra taps affect polling and earn no direct points. The report counts
 them separately from the 313 required presses. The European witness uses
 the ordinary presses with prompts disabled.
@@ -135,9 +209,18 @@ the ordinary presses with prompts disabled.
 uses the first frame the controller saw for each move in a particular run.
 `polling_limit_attained` compares the finishing score with the modeled upper
 limit after integer division by ten. This is conditional on the schedules
-above. We have not established that every possible input, seek latency or
-video backend preserves those schedules. `maximum_proven` is reserved for
-the unconditional 16-bit limit.
+above. Both revisions exceed that limit under a different playback clock.
+`maximum_proven` is reserved for the unconditional 16-bit limit.
+
+For US and European 3.19, `--verify` also replays a fixed list of simulated
+seek times from `VBLANK_SEEKS` in [dl2_scores.py](dl2_scores.py). These
+`vblank` runs model the 59.94 Hz field counter in
+[ldp::pre_think](../../src/ldp-out/ldp.cpp) at normal speed. Both use level 4,
+prompts off and 313 presses. The US player retries one disc seek without
+repeating a stage. The chosen latencies reach several seconds. The
+`clock: vblank` entries in the one-life score file preserve these experiments.
+They are excluded from the one-pass ranges because the delay schedule was
+chosen to raise the score.
 
 The score player uses ordinary switches independently of APK Watch Mode.
 It shares the [Android driver’s EEPROM handling](../../android/MODIFICATIONS.md) with the Watch harness.

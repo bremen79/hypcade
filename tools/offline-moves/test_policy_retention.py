@@ -2,6 +2,7 @@
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Retention tolerance, room-history assumptions and actual packaged coverage."""
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,6 +59,26 @@ class RetentionTest(unittest.TestCase):
         self.assertEqual(packed['orders'], {'highest-score': [1, 0]})
         self.assertEqual(len(table['rules']), 3)
         self.assertIn('shortest', table['orders'])
+
+    def test_playback_scores_cover_retained_endpoints_once(self):
+        moves = Path(__file__).resolve().parents[2]/'android/moves'
+        bundle = moves/'strategies'
+        reports = moves/'verification'
+        playback = json.loads((reports/'playback.json').read_text())
+        self.assertEqual(playback['policy_sha256'],
+                         hashlib.sha256((bundle/'arcade_moves.inc').read_bytes()).hexdigest())
+        games = json.loads((bundle/'delivery.json').read_text())['profiles']
+        retained = {g: json.loads((bundle/(g+'.json')).read_text())['retention']['objectives']
+                    for g in games}
+        expected = set()
+        modes = {'highest-score': 1, 'shortest': 2}
+        for c in json.loads((reports/'one-life-ranges.json').read_text())['cases']:
+            if c['objective'] in retained.get(c['game'], ()):
+                for score in c['ranges']['score'].values():
+                    expected.add((c['game'], c['skill'], c['difficulty'], modes[c['objective']], score))
+        actual = [(p['game'], p['skill'], p['difficulty'], p['mode'], p['score'])
+                  for section in ('plays', 'european', 'ace91') for p in playback[section]]
+        self.assertCountEqual(actual, expected)
 
     def test_generated_ui_follows_retention_instead_of_rom_name(self):
         source = r.java_catalog({'new_rom': {'retention': {'objectives': r.OBJECTIVES}},

@@ -118,6 +118,13 @@ def build(folder,jdk,android=False,*,score=False):
     return binary,classes
 
 
+def operator_levels(game):
+    if game in ('lair2_211', 'lair2_300'):
+        return (0,)
+    first = 1 if game in ('lair2_314', 'lair2_315', 'lair2_316_euro') else 0
+    return range(first, 5)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--rom',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
@@ -174,8 +181,7 @@ def main():
     sources+=list((REPO/'android/tests/watch-stubs').rglob('*.java'))
     identity={str(path.relative_to(REPO)):hashlib.sha256(path.read_bytes()).hexdigest()
               for path in sorted(sources) if path.is_file()}
-    default_levels=(0,) if game in ('lair2_211','lair2_300') else range(1,5) if game in ('lair2_314','lair2_315','lair2_316_euro') else range(5)
-    levels=a.level or default_levels;seeks=a.seek_ms or (0,17,55);phases=a.input_phase or (0,8,16)
+    levels=a.level or operator_levels(game);seeks=a.seek_ms or (0,17,55);phases=a.input_phase or (0,8,16)
     if any(seek<0 for seek in seeks):p.error('--seek-ms must be nonnegative')
     planned=len(levels)*len(seeks)*len(phases)
     omit=('none','first','final').index(a.omit_move)

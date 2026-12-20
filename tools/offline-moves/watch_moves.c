@@ -70,7 +70,7 @@ static int watch_physical_replay(const char *path,Machine *m,RouteGraph *g,bool 
     fclose(file);return 3;
 }
 int main(int argc,char **argv) {
-    if(argc<9 || argc>11)return 2;
+    if(argc<9 || (argc>11 && (argc-11)%2))return 2;
     (void)play_tables;
     (void)read_choices;
     (void)read_timing_probes;
@@ -81,7 +81,15 @@ int main(int argc,char **argv) {
     uint64_t detour_target=0;
     if(argc>=10 && !parse_unsigned(argv[9],1000,&detour_target))return 2;
     uint64_t miss_target=0;
-    if(argc==11 && !parse_unsigned(argv[10],1000,&miss_target))return 2;
+    if(argc>=11 && !parse_unsigned(argv[10],1000,&miss_target))return 2;
+    // Optional one-based press / poll-count pairs. Only defer a ready hint.
+    uint8_t delay[1001]={0};
+    for(int i=11;i<argc;i+=2) {
+        uint64_t press,ticks;
+        if(!parse_unsigned(argv[i],1000,&press) || !press ||
+           !parse_unsigned(argv[i+1],255,&ticks))return 2;
+        delay[press]=(uint8_t)ticks;
+    }
     uint64_t phase_value;if(!parse_unsigned(argv[8],16,&phase_value))return 2;
     uint64_t phase_cycles=phase_value*4000;
     g.nodes=calloc(1,sizeof *g.nodes);
@@ -165,7 +173,9 @@ int main(int argc,char **argv) {
                 fprintf(stderr,"intentional miss at move=%u scene=%u step=%u frame=%d\n",moves_count+1,m.board.ram[14]&127,m.board.ram[15]&127,m.ldp.frame);
             }
             if(suppress)pending=0;
-            if(!held && pending) {
+            if(!held && pending && moves_count<1000 && delay[moves_count+1])
+                --delay[moves_count+1];
+            else if(!held && pending) {
                 held=pending;pending=0;if(queued==16){route_monitor=NULL;return 5;}queue[queued].control=held;queue[queued++].down=true;release=m.board.cycles+400000;++moves_count;
                 fprintf(stderr,"watch move=%u scene=%u step=%u frame=%d control=%u\n",moves_count,m.board.ram[14]&127,m.board.ram[15]&127,m.ldp.frame,held);
             }

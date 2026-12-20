@@ -2,10 +2,70 @@
 # Hypcade: Copyright (C) 2026 Francesco Orabona.
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Compare the two-stream reduction with chronological exhaustive DAG solving."""
+from collections import defaultdict
 from functools import lru_cache
+import json
+from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
-from dl1_allocation import allocate, allocate_three, verify_witness, verify_three, add
+from dl1_allocation import allocate, allocate_three, verify_witness, verify_three, add, costs
+from optimality import us_total
+
+
+class RangeTest(unittest.TestCase):
+    def test_early_ranges_from_replays(self):
+        root = Path(__file__).resolve().parent
+        moves = root.parents[1]/'android/moves'
+        reports = moves/'verification'
+        selectors = json.loads((root/'proof-inputs/us-selectors.json').read_text())['cases']
+        primary = json.loads((reports/'classic-attainment.json').read_text())['cases']
+        extra = json.loads((reports/'dl1-range-replays.json').read_text())['plays']
+        cases = json.loads((reports/'one-life-ranges.json').read_text())['cases']
+        observed = defaultdict(list)
+        for p in primary:
+            self.assertTrue(p['verified'] and p['replay']['verified'] and p['rom_end']['verified'])
+            observed[p['game'], p['difficulty'], p['objective']].append((p['moves'], p['score']))
+        for p in extra:
+            objective = {1: 'highest-score', 2: 'shortest'}[p['mode']]
+            observed[p['game'], p['difficulty'], objective].append((p['inputs'], p['score']))
+
+        for game in ('lair_a', 'lair_b', 'lair_c', 'lair_d'):
+            table = json.loads((moves/'strategies'/(game+'.json')).read_text())
+            proof = table['certificate']
+            graph = proof['graph']
+            # Only room 72, step 10 differs. No other room enters it mid-scene.
+            a, b = table['orders'].values()
+            self.assertEqual(len(a), len(b))
+            self.assertEqual({table['rules'][x][0] for x, y in zip(a, b) if x != y}, {72 | (10 << 7)})
+            self.assertFalse(any(graph['states'][j][0] == 72
+                                 for state, actions in zip(graph['states'], graph['actions']) if state[0] != 72
+                                 for _, targets in actions for j in targets))
+            selector = next(s for s in selectors if s['game'] == game)
+            layout = proof['inventory']['layout']
+            offset = layout['harder_offset']
+            self.assertEqual(sum(d['scenes'].count(72-offset) for d in selector['descriptors'].values()), 1)
+            local = costs(SimpleNamespace(spec=layout), graph, proof['values'], 'shortest')
+            # Prefer room 72 on exact ties. It can appear only once, so an even
+            # optimum excludes it from every tie in both moves and score.
+            tagged = {s: (n, 2*neg_score - (s == 72)) for s, (n, neg_score) in local.items()}
+            shared = {}
+            for case in cases:
+                if case['game'] != game:
+                    continue
+                level, objective = case['difficulty'], case['objective']
+                results = observed[game, level, objective]
+                if case.get('minimum_inputs_replay') == 'shortest':
+                    n = layout['normal_groups'][level]
+                    if n not in shared:
+                        shared[n] = us_total(selector, tagged, n, offset)
+                    count, score = observed[game, level, 'shortest'][0]
+                    self.assertEqual(shared[n], (count, -2*score))
+                    results.append((count, score))
+                for i, metric in enumerate(('moves', 'score')):
+                    values = [row[i] for row in results]
+                    self.assertEqual(case['ranges'][metric], dict(min=min(values), max=max(values)),
+                                     (game, level, objective, metric))
 
 
 def transitions():

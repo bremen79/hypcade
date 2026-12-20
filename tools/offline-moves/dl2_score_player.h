@@ -10,8 +10,9 @@ struct ScorePlayer {
     int button=-1;
     // US 3.19 level 4, prompts on. Replay the switch timings that shift
     // serial polling across frame boundaries. Times are on the 17 ms grid.
+    const char *timing=getenv("DL2_INPUT_TIMING");
     bool tuned() const {
-        return g_dl2_ver==6 && level==4 && !getenv("DL2_HINTS_OFF");
+        return !timing && g_dl2_ver==6 && level==4 && !getenv("DL2_HINTS_OFF");
     }
     static unsigned second_press(unsigned move) {
         switch(move) {
@@ -85,6 +86,9 @@ struct ScorePlayer {
         }
         bool bonus=item<count && row(item)[0]==4 && !collected[item] && (!loop || int(repeats)==cycles);
         unsigned frame=word(frame_at),opens=word(opens_at),closes=word(closes_at);
+        // One-pass comparison: delay ordinary presses only. Leave time for
+        // the next Sony or Philips serial reply before the window closes.
+        if(timing && !bonus && !strcmp(timing,"late") && closes-frame>(g_dl2_euro?5U:3U))return;
         if(remaining>0 && !bonus){
             // Spend excess raw points by waiting for later ROM frames. Preserve
             // headroom for player polling jitter, then correct on the last moves.
@@ -110,6 +114,7 @@ struct ScorePlayer {
         unsigned d=bonus?row(item)[1]:r[1];
         held=d==1?0:d==3?3:d==5?1:d==7?2:d==10?4:-1;
         if(held<0){failed=true;return;}
+        if(timing && m.controls!=(1U<<held)){failed=true;return;}
         if(tuned() && second_press(move)){
             button=held;
             again=elapsed_ms+17*second_press(move);

@@ -129,10 +129,40 @@ static void monitor_observe(RouteMonitor *monitor) {
     monitor->score_valid = valid;
 }
 
+#ifdef HYPCADE_PLAYBACK_CLOCK
+// Reproduce the two enhanced fastboot splash seeks in src/game/lair.cpp.
+static Machine *splash_machine;
+static void playback_boot(Machine *m, const char *game) {
+    uint8_t *rom=m->board.rom;
+    bool sae=!strcmp(game,"sae");
+    if (sae || !strcmp(game,"dle21")) {
+        splash_machine=m;
+        rom[0x121b]=0;
+        rom[sae?0x1248:0x123d]=sae?0x9d:0x58;
+    } else if (m->board.game==CINE_SPACE_ACE) {
+        rom[0x121b]=rom[0x123a]=0;
+    } else if (!strcmp(game,"dle11") || !strcmp(game,"lair") || !strcmp(game,"lair_f")) {
+        rom[0x121b]=rom[0x1235]=0;
+    }
+}
+#endif
 /* Observe actual score-display writes, including a life lost and replenished
  * within the same simulation slice. This delegates unchanged to the board. */
 static void monitored_board_write(void *ctx, uint16_t address, uint8_t value) {
     original_board_write(ctx, address, value);
+#ifdef HYPCADE_PLAYBACK_CLOCK
+    if (splash_machine) {
+        CineBoard *b=&splash_machine->board;
+        Ldp *disc=&splash_machine->ldp;
+        bool ace=b->game==CINE_SPACE_ACE;
+        if (disc->frame==(ace?145:173)) {
+            ldp_search(disc,ace?162:355);
+            b->rom[0x121b]=0xf0;
+            b->rom[ace?0x1248:0x123d]=ace?7:0xc5;
+            splash_machine=NULL;
+        }
+    }
+#endif
     if (address >= 0xe000 && (address & 0x38) == 0x38) score_baseline_write(ctx);
     if (!route_monitor || ctx != &route_monitor->machine->board) return;
     if (address >= 0xe000 && (address & 0x38) == 0x38) monitor_observe(route_monitor);
@@ -538,6 +568,9 @@ bool graph_boot(RouteGraph *graph) {
     ldp_init(&machine->ldp, 24000.0 / 1001.0, 0);
     ldv1000_init(&machine->player, &machine->ldp, CINE_CPU_HZ);
     cine_reset(&machine->board, cine_ldv1000_link(&machine->player));
+#ifdef HYPCADE_PLAYBACK_CLOCK
+    playback_boot(machine,spec->game);
+#endif
     original_board_write = machine->board.cpu.bus.write;
     machine->board.cpu.bus.write = monitored_board_write;
     machine->board.dsw1 = spec->dsw1;

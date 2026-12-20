@@ -33,6 +33,21 @@ or button presses, with diagonals required for Space Ace ’91:
   with non-zero possibility.
 - Max score: the policy can attain the highest score with non-zero possibility.
 
+The [player-input replays](moves/verification/playback.json) cover all 180
+retained combinations of ROM, operator level, skill and strategy. The 216 plays
+include both score endpoints when they differ. Each finished without a death
+and a separate run reproduced the score and accepted command count from switch
+events. The check targets scores. Input-count extrema can require other plays.
+
+The video-less tests model Hypcade’s frame clock with no added seek delay
+and deliver gameplay inputs every 17 ms. They allow perfectly timed presses,
+including timed coin and Start sequences to influence Italian room selection.
+The schedules give board-side times. A player can send each coin edge eight
+ticks earlier to account for Hypcade’s 125 ms coin buffer. These results show
+theoretical reachability under the model. They do not measure reaction time,
+device latency or the chance of a particular room order. See the
+[replay instructions](../tools/offline-moves/README.md#player-timing-and-score-replays).
+
 Neither objective optimizes an expectation or deliberately spends lives.
 Post-calculation [policy retention](../tools/offline-moves/COST-FUTURE.md#policy-retention)
 selects which complete rankings enter the APK. The
@@ -77,9 +92,7 @@ these display changes.
 
 The [readable ROM policy results](moves/README.md) summarize the
 [one-life min/max dataset](moves/verification/one-life-ranges.json), covering
-228 ROM/skill/operator/objective combinations. Some US non-primary endpoints
-remain unestablished; certified endpoints are identified in the data rather
-than treating every support limit as attained. The
+228 ROM/skill/operator/objective combinations. The
 [E/F range refinement](moves/verification/late-attained-ranges.json) combines
 ROM inventory/Bellman/scheduler calculations, 48 host Watch plays with
 independent replays, and eight original-ROM winning replays. A verified
@@ -90,10 +103,27 @@ adds six endpoints from 43 independently replayed plays. Its read-only observer
 recognizes the ROM's accepted-outcome instruction after rejected-input checks;
 the independent replay must reproduce the accepted count. Ten common cases
 also retain the complete-state hashes of the uninstrumented checker. These
-refinements add 22 attained endpoints in total. They are host-only and do not
-change the APK policies or their runtime validation. Italian
-pool-wide enclosures do not prove joint RNG attainment. These qualifications
-are part of the reported scope, not guarantees about every random sequence.
+refinements add 22 attained endpoints in total.
+
+The [DL1 range replays](moves/verification/dl1-range-replays.json) test both
+calculated strategies before APK retention. The search discarded room choices
+that could no longer reach the target, then replayed each successful timing
+schedule from boot. A separate run using only the recorded switch events had
+to reproduce victory, score, accepted commands and final state without losing
+a life. For eleven A–D minimum input counts, the
+[shared replay check](../tools/offline-moves/US-DL1-ALLOCATION.md#shared-replays)
+proves that both policies follow the same winning inputs. The
+[offline guide](../tools/offline-moves/README.md#dragons-lair-one-life-replays)
+describes the quick check and the full replays. These host checks do not
+change the APK policies.
+
+For Italian Dragon’s Lair, four opening schedules varied coin and Start times
+to reach the score and input extrema on all four difficulty levels. Each
+independent replay reproduced the ROM-generated queue, final score, accepted
+input count and completion time with all three lives intact. Both strategies
+select the same actions. The only ranking differences occur after a deliberate
+wait, where the selector has already returned. The schedules demonstrate
+attainability and do not predict typical play.
 
 The build gate checks every ranked alternative, all three native includes and the
 independent Bellman certificates. With supplied ROMs it also reconstructs the
@@ -156,8 +186,10 @@ and 11 treasure choices each. Both omitted-input checks detected a death.
 Installed-APK playback remains unverified for this change.
 
 The separate [offline score player](../tools/offline-moves/README.md#dl2-one-life-scores)
-completed all nine revisions without losing a life. See the
-[one-life replays](moves/verification/dl2/one-life-scores.json) for offline scores.
+completed [paired one-pass replays](moves/verification/dl2/input-ranges.json)
+at all 34 ROM and operator settings. The [results](moves/README.md#dragons-lair-ii)
+separate input timing from deliberate stage repeats. The host models normal
+playback without measuring a device’s decoder latency.
 
 ## Startup video
 

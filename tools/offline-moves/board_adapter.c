@@ -79,7 +79,8 @@ bool cine_load_roms(CineBoard *b,const char *path) {
         if(!valid){fprintf(stderr,"Unsupported ROM chip: %s\n",rom->names[i]);return false;}
     }
     b->game=rom->pr7820 ? CINE_PR7820 : rom->ace ? CINE_SPACE_ACE : CINE_DRAGONS_LAIR;
-    b->switches=rom->ace ? &space_ace_switches : &dragons_lair_switches;
+    // SAE uses the Dragon's Lair switch layout. Its B6 selects skill.
+    b->switches=rom->ace && strcmp(rom->game,"sae") ? &space_ace_switches : &dragons_lair_switches;
     b->dsw1=rom->dsw1;b->dsw2=rom->dsw2;
     printf("ROMs: %s (%s)\n",rom->game,rom->pr7820 ? "PR-7820" : "LD-V1000");return true;
 }

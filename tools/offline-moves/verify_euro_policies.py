@@ -22,8 +22,8 @@ import rom_kernel
 from scene_strategies import solve_scenes
 
 
-def build(out,accept_pc):
-    base=out/'base';euro_moves.build(base)
+def build(out,accept_pc,*,playback=False):
+    base=out/'base';euro_moves.build(base,playback=playback)
     source=(cine.ROOT/'euro_routes.cpp').read_text()
     source=source.replace('static uint8_t mem_read(void*ctx,uint16_t at){return',
         'static unsigned accepted_commands;\nstatic uint8_t mem_read(void*ctx,uint16_t at){if(at=='+str(accept_pc)+' && machine.z80.pc==at+1)++accepted_commands;return')
@@ -31,7 +31,7 @@ def build(out,accept_pc):
     assert source.count(old)==1
     source=source.replace('\\"replay\\":%s}\\n','\\"replay\\":%s,\\"accepted_commands\\":%u}\\n').replace(old,'difficulty,replay?"true":"false",accepted_commands);')
     path=out/'euro-policy-routes.cpp';path.write_text(source);vendor=cine.ROOT/'vendor/src';binary=out/'euro-policy-routes'
-    subprocess.run([os.environ.get('CXX','g++'),'-O2','-std=c++17','-I'+str(base),'-I'+str(vendor),'-I'+str(euro_moves.REPO/'android/app/jni'),str(path),str(base/'z80.o'),str(base/'ldp.o'),'-o',str(binary)],check=True)
+    subprocess.run([os.environ.get('CXX','g++'),'-O2','-std=c++17',*(['-DHYPCADE_PLAYBACK_CLOCK'] if playback else []),'-I'+str(base),'-I'+str(vendor),'-I'+str(euro_moves.REPO/'android/app/jni'),str(path),str(base/'z80.o'),str(base/'ldp.o'),'-o',str(binary)],check=True)
     return binary
 
 
@@ -70,15 +70,33 @@ def audit_rules(rom,folder):
 
 
 
+def effective_rules(table, objective):
+    """The live selector stops at the first deliberate wait in each record."""
+    by_record = {}
+    for index in table['orders'][objective]:
+        record, target, control = table['rules'][index]
+        choices = by_record.setdefault(record, [])
+        if not choices or choices[-1][1]:
+            choices.append((target, control))
+    return by_record
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--roms',type=Path,required=True)
+    p.add_argument('--playback-clock',action='store_true');p.add_argument('--roms',type=Path,required=True)
     p.add_argument('--candidate',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--game',choices=euro_tables.LAYOUTS,required=True)
     p.add_argument('--level',type=int,choices=range(4),action='append')
     p.add_argument('--phase',type=int,choices=range(17),action='append')
+    p.add_argument('--opening-ms',type=int,nargs='+',default=[],
+                   help='Start time followed by ascending coin times in milliseconds')
     a=p.parse_args();a.output=a.output.resolve();a.output.mkdir(parents=True,exist_ok=True)
+    if a.opening_ms:
+        start,*coins=a.opening_ms
+        if not coins or not 0 <= coins[0] < start < 3600000 or coins[-1]>=start or any(
+                y-x<136 for x,y in zip(coins,coins[1:])):
+            p.error('Expected Start after one or more nonoverlapping coin pulses')
     game=a.game;spec=euro_tables.LAYOUTS[game]
     rom=euro_tables.load(a.roms/(game+'.zip'),game)
     signature=bytes.fromhex('1a320ba1131a32');pc=rom.find(signature)
@@ -88,13 +106,15 @@ def main():
     graph=model.graph();values=rom_proof.solve(graph)
     if values['fewest']!=values['fewest_at_score']:
         raise ValueError('Euro verification requires equal input potentials for both objectives')
+    if game == 'lair_ita' and effective_rules(table, 'shortest') != effective_rules(table, 'highest-score'):
+        raise ValueError('Italian policies now require separate replays')
     # Every winning path in each room has the same command count. Test the
     # Max score policy once; it attains both objectives for the ROM-created queue.
     policy=a.output/'highest-score.policy';lines=['HYPCADE_EURO_POLICY_V1']
     for rank,i in enumerate(table['orders']['highest-score']):
         record,target,control=table['rules'][i];lines.append(f'{record} {control} {target} {rank}')
     policy.write_text('\n'.join(lines)+'\n');program=a.output/'program.bin';program.write_bytes(rom)
-    binary=build(a.output/'build',pc);results=[]
+    binary=build(a.output/'build',pc,playback=a.playback_clock);results=[]
     levels=a.level or list(range(4));phases=a.phase or [0,8,16]
     for level in levels:
         for phase in phases:
@@ -102,6 +122,7 @@ def main():
             banks=list(spec['banks']);banks[0]=(banks[0]&63)|((3-level)<<6)
             for replay in [0,1]:
                 command=[str(binary),str(program),str(policy),str(trace),'0',str(phase),'0',str(replay),*map(str,banks),str(int(spec['per_player_difficulty']))]
+                command.extend(map(str,a.opening_ms))
                 log=a.output/f'd{level}-q{phase}-r{replay}.log'
                 with log.open('w') as err:r=subprocess.run(command,stdout=subprocess.PIPE,stderr=err,text=True,timeout=90)
                 proof=json.loads(r.stdout);proof['returncode']=r.returncode;proofs.append(proof)
@@ -119,6 +140,8 @@ def main():
             ok=all(x.get('win') and x['returncode']==0 and x.get('score')==totals['maximum_score'] and x.get('accepted_commands')==totals['minimum_commands'] for x in proofs) and all(proofs[0][k]==proofs[1][k] for k in fields)
             results.append(dict(level=level,phase=phase,verified=ok,initial_bounds=totals,proofs=proofs))
             report=dict(game=game,results=results,planned_cases=len(levels)*len(phases),all_passed=len(results)==len(levels)*len(phases) and all(x['verified'] for x in results),scope='Single policy attains both objectives conditional on the original ROM queue; original CPU/CTC/DART/VP932 and independent physical-input replay.',rom_sha256=hashlib.sha256(rom).hexdigest())
+            if a.playback_clock:report['clock']='Hypcade'
+            if a.opening_ms:report['opening_ms']=a.opening_ms
             (a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n');print(game,level,phase,'PASS' if ok else 'FAIL',flush=True)
             if not ok:raise SystemExit(1)
 

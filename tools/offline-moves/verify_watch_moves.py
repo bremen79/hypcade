@@ -33,7 +33,7 @@ def single_policy_games(include):
                           Path(include).read_text()))
 
 
-def check_case(binary, run, args, case):
+def check_case(binary, run, args, case, *, delays=None):
     game,skill,difficulty,phase,start,delay,mode,detour=case
     log=args.output/('%s-%s-d%d-q%d-%02d-%d-detour%d.log'%(game,skill,difficulty,phase,start,mode,detour))
     with log.open('w') as stream:
@@ -45,7 +45,8 @@ def check_case(binary, run, args, case):
         else:
             env=dict(os.environ,HYPCADE_WATCH_RECORD=str(trace.resolve()))
             env.pop('HYPCADE_WATCH_REPLAY',None)
-            process=run(command,stdout=stream,stderr=subprocess.STDOUT,timeout=120,env=env)
+            timing=[str(n) for pair in (delays or {}).items() for n in pair]
+            process=run(command+timing,stdout=stream,stderr=subprocess.STDOUT,timeout=120,env=env)
     rows=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
     proof=next((x for x in rows if x['type']=='watch_replay'),{})
     verified=process.returncode==0 and proof.get('verified',False)

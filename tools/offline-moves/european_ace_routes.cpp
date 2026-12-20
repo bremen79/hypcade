@@ -65,12 +65,13 @@ int main(int argc,char **argv) {
   held[action]=down;if(down)machine.input_enable(action,0);else machine.input_disable(action,0);
  };
  const ArcadeCineProfile *policy=arcade_cine_profile(arcade_cine_profiles,ARCADE_COUNT(arcade_cine_profiles),"aceeuro");if(!policy)return 3;
+ bool menu_release=false;
  uint64_t next_nmi=0,release=0;unsigned next_poll=0,delivery=0,queued=0,queued_epoch=0,control=0,initial_lives=0,moves=0,last_second=0;
  bool previous_ready=false;uint64_t last_window=0;ArcadeMoveSelection selected{},pending{};size_t replay_at=0;
  while(now_cycles<uint64_t(limit)*3579545) {
   unsigned ms=unsigned(now_cycles*1000/3579545),life=machine.m_cpumem[0xa231]&63;
-  bool just_started=false;
-  if(!started && menu_completed && life>0 && life<=5 && machine.m_cpumem[0xa2d4]==skill) {started=true;initial_lives=life;just_started=true;}
+
+  if(!started && menu_completed && life>0 && life<=5 && machine.m_cpumem[0xa2d4]==skill) {started=true;initial_lives=life;menu_release=true;}
   if(ended) {
    std::string hash=state_hash();bool ok=started&&life==initial_lives&&(!replay||(score()==expected_score&&accepted_commands==expected_accepted&&hash==expected_hash&&replay_at==events.size()));
    if(trace)trace<<"E "<<score()<<' '<<accepted_commands<<' '<<hash<<'\n';
@@ -80,16 +81,18 @@ int main(int argc,char **argv) {
   if(replay) {
    while(replay_at<events.size()&&now_cycles>=events[replay_at].cycles){const auto &e=events[replay_at++];if(now_cycles!=e.cycles)return 6;send(e.action,e.down);}
   }else {
-   if(just_started){send(SWITCH_UP,false);send(SWITCH_DOWN,false);send(SWITCH_BUTTON1,false);}
-   send(SWITCH_COIN1,ms>=60000&&ms<64000&&ms%1000<100);
-   send(SWITCH_START1,ms>=65000&&ms<70000&&ms%1000<200);
-   if(!started && in_menu) {
-    unsigned selection=machine.m_cpumem[0xa24b];bool press=ms%400<180;
-    send(SWITCH_UP,selection<skill&&press);send(SWITCH_DOWN,selection>skill&&press);send(SWITCH_BUTTON1,selection==skill&&press);
+   if(input_tick(ms,phase)) {
+    if(menu_release){menu_release=false;send(SWITCH_UP,false);send(SWITCH_DOWN,false);send(SWITCH_BUTTON1,false);}
+    send(SWITCH_COIN1,ms>=60000&&ms<64000&&ms%1000<(playback_clock?136u:100u));
+    send(SWITCH_START1,ms>=65000&&ms<70000&&ms%1000<200);
+    if(!started && in_menu) {
+     unsigned selection=machine.m_cpumem[0xa24b];bool press=ms%400<180;
+     send(SWITCH_UP,selection<skill&&press);send(SWITCH_DOWN,selection>skill&&press);send(SWITCH_BUTTON1,selection==skill&&press);
+    }
+    if(control&&now_cycles>=release&&(playback_clock||ms>=next_poll)){send(__builtin_ctz(control),false);control=0;}
    }
    if(started && ms>=next_poll) {
     next_poll=ms+8;
-    if(control&&now_cycles>=release){send(__builtin_ctz(control),false);control=0;}
     if(!control&&pending.ready){if(selected.ready&&selected.window==pending.window){queued=pending.controls;queued_epoch=record_epoch;delivery=ms+(phase+17-ms%17)%17;}pending={};}
    }
    if(queued&&(queued_epoch!=record_epoch||accepted_epoch==record_epoch||record_loading))queued=0;

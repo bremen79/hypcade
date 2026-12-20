@@ -19,6 +19,16 @@ import verify_dl2_watch as watch
 from dl2_polling import minimum_loss
 
 CAP = 65535 // 10
+# Playback latencies in search order, including startup and the US retry of
+# seek 5547. These are test conditions, never inputs to the APK.
+VBLANK_SEEKS = {
+    'lair2': (17, 17, 17, 17, 17, 402, 17, 677, 17, 897, 17, 1172, 2987, 1227,
+              17, 3482, 1117, 17, 1612, 1777, 17, 2767, 17, 842, 1447, 17, 512,
+              17, 787, 732, 17, 1227, 17, 1337, 512, 512),
+    'lair2_319_euro': (17, 17, 17, 17, 17, 402, 17, 347, 17, 3427, 17, 347, 1062,
+                       17, 2327, 72, 17, 347, 347, 17, 787, 17, 2217, 127, 17, 237,
+                       17, 17, 182, 17, 457, 17, 732, 3317, 127),
+}
 STAGES = ((1,), (2,), (3,), (4, 5), (6, 7), (8, 9), (10, 11), (12, 13), (14, 15), (16,))
 
 
@@ -200,24 +210,58 @@ def verify(result, trace, records, cycles):
     return proof
 
 
-def replay(folder, game, rom, records, java, build, level, cycles, phase, delay, prompts):
+def replay(folder, game, rom, records, java, build, level, cycles, phase, delay, prompts, seeks=(), *, timing=None):
+    if timing is not None and (timing not in ('early', 'late') or seeks or cycles or not prompts):
+        raise ValueError('Input ranges require one pass with hints and no seek schedule')
     binary, classes = build
     raw = folder / (game + '.bin')
     raw.write_bytes(rom)
     cmd = [str(java), '-XX:ActiveProcessorCount=1', '-Xmx48m', '-cp', str(classes),
            'org.hypseus.android.WatchRomRunner', str(binary), str(raw), str(level),
-           '17', str(phase), '0', str(900000 + cycles * 100000)]
+           '0' if timing else '17', str(phase), '0', str(900000 + cycles * 100000)]
     env = dict(os.environ, DL2_CYCLES=str(cycles), DL2_DELAY=str(delay))
-    env.pop('DL2_HINTS_OFF', None)
+    for name in ('DL2_HINTS_OFF', 'DL2_SEEKS_MS', 'DL2_INPUT_TIMING'):
+        env.pop(name, None)
+    if timing:
+        env['DL2_INPUT_TIMING'] = timing
+    if seeks:
+        env['DL2_SEEKS_MS'] = ','.join(map(str, seeks))
     if not prompts:
         env['DL2_HINTS_OFF'] = '1'
-    path = folder / f'{game}-{level}-{"on" if prompts else "off"}.trace'
+    mode = timing or ('vblank' if seeks else 'on' if prompts else 'off')
+    path = folder / f'{game}-{level}-{mode}.trace'
     with path.open('w') as stream:
         process = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=stream, text=True, env=env)
     if process.returncode:
         raise ValueError(f'{game}: replay failed, see {path}')
     result = json.loads(process.stdout.splitlines()[-1])
-    return verify(result, path.read_text(), records, cycles)
+    trace = path.read_text()
+    if tuple(int(line.split()[2]) for line in trace.splitlines() if line.startswith('SEEK ')) != seeks:
+        raise ValueError('Replay did not consume the expected seek schedule')
+    return verify(result, trace, records, cycles)
+
+
+def vblank_replay(folder, game, rom, records, java, build):
+    result = replay(folder, game, rom, records, java, build, 4, 0, 0, 34, False, VBLANK_SEEKS[game])
+    return dict(game=game, level=4, phase=0, delay_ms=34, cycles=0, native_prompts=False,
+                clock='vblank', rom_sha256=hashlib.sha256(rom).hexdigest(), **result)
+
+
+def input_ranges(folder, game, rom, records, java, build):
+    """Play each setting twice with the same disc clock and visible guidance."""
+    delay = 119 if game == 'lair2_319_euro' else 34
+    runs = []
+    for level in watch.operator_levels(game):
+        pair = {}
+        for timing in ('early', 'late'):
+            proof = replay(folder, game, rom, records, java, build, level, 0, 0, delay, True,
+                           timing=timing)
+            if proof['moves'] != 313:
+                raise ValueError('Unexpected extra presses in one-pass route')
+            pair[timing] = proof
+            print(game, level, timing, proof['score'], flush=True)
+        runs.append(dict(level=level, **pair))
+    return dict(game=game, rom_sha256=hashlib.sha256(rom).hexdigest(), delay_ms=delay, runs=runs)
 
 
 def check_bound(row):
@@ -232,11 +276,13 @@ def main():
     parser.add_argument('--roms', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--game', action='append', choices=profiles())
-    parser.add_argument('--verify', action='store_true', help='Run full video-less replays sequentially')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--input-ranges', action='store_true', help='Compare early and late presses on one pass')
+    mode.add_argument('--verify', action='store_true', help='Run full video-less replays sequentially')
     args = parser.parse_args()
     folder = args.output.resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    if args.verify:
+    if args.verify or args.input_ranges:
         if not os.getenv('JAVA_HOME') and not shutil.which('javac'):
             parser.error('Set JAVA_HOME or install JDK 17')
         jdk = (Path(os.environ['JAVA_HOME']) if os.getenv('JAVA_HOME')
@@ -248,9 +294,12 @@ def main():
             continue
         rom = load(args.roms / (game + '.zip'), profile[0])
         records = inventory(rom, profile)
+        if args.input_ranges:
+            report.append(input_ranges(folder, game, rom, records, jdk / 'bin/java', build))
+            continue
         # US/European 3.19 require the life-loss flag before the retry scan.
         repeatable = not retry_requires_death(rom, profile)
-        first = 1 if game in ('lair2_314', 'lair2_315', 'lair2_316_euro') else 0
+        first = watch.operator_levels(game)[0]
         cases = [(first, True)] if repeatable else [(level, on) for level in (0, 4) for on in (True, False)]
         for level, prompts in cases:
             row = plan(records, level == 4, repeatable, game.endswith('_euro'), prompts)
@@ -264,7 +313,12 @@ def main():
                 check_bound(row)
             report.append(row)
             print(game, level, row, flush=True)
+        if args.verify and game in VBLANK_SEEKS:
+            report.append(vblank_replay(folder, game, rom, records, jdk / 'bin/java', build))
+            print(game, 'vblank', report[-1], flush=True)
     filename = 'one-life-scores.json' if args.verify else 'score-plans.json'
+    if args.input_ranges:
+        filename = 'input-ranges.json'
     (folder / filename).write_text(json.dumps(report, indent=2) + '\n')
 
 

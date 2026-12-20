@@ -19,7 +19,7 @@ import verify_counted_watch as counted
 import verify_watch_moves as watch
 
 
-def prepare(roms,candidate,output,games=None):
+def prepare(roms,candidate,output,games=None,*,playback=False):
     machine=output/'machine-roms';machine.mkdir(parents=True,exist_ok=True)
     pcs={};catalog=['// Revision-pinned candidate ROMs; no production catalog changes.',
                     'static const OfflineRom offline_roms[] = {']
@@ -33,14 +33,51 @@ def prepare(roms,candidate,output,games=None):
         catalog.append(' {"%s",%d,{%s},{%s},%s,%s,%d,%d,%d},'%(game,len(names),','.join('"'+n+'"' for n in names),','.join('0x%08xU'%c for c in spec['crc']),'true' if ace else 'false','true' if spec.get('pr7820') else 'false',spec['difficulties'],*dips))
         pcs[game]=counted.acceptance_pc(rom,game)
     catalog.append('};');path=output/'rom-catalog.inc';path.write_text('\n'.join(catalog)+'\n')
-    binary,observer_hash=counted.build(output/'build',pcs,include=candidate/'rom_moves.inc',catalog=path)
+    binary,observer_hash=counted.build(output/'build',pcs,include=candidate/('arcade_moves.inc' if playback else 'rom_moves.inc'),catalog=path,playback=playback)
     return binary,machine,pcs,observer_hash
+
+
+def check_ranges(args):
+    """Replay stored Cine schedules with one build and one temporary trace at a time."""
+    name = 'playback.json' if args.playback_clock else 'dl1-range-replays.json'
+    path = cine.ROOT.parents[1]/'android/moves/verification'/name
+    data = json.loads(path.read_text())
+    include = 'arcade_moves.inc' if args.playback_clock else 'rom_moves.inc'
+    if hashlib.sha256((args.candidate/include).read_bytes()).hexdigest() != data['policy_sha256']:
+        raise ValueError('Calculated policies differ from the recorded schedules')
+    filters = dict(game=args.game, difficulty=args.difficulty, mode=args.mode, input_phase=args.phase)
+    if args.playback_clock:
+        filters['skill'] = args.skill
+    elif args.skill:
+        raise ValueError('The DL1 schedules have no skill selector')
+    plays = [p for p in data['plays'] if all(not allowed or p[key] in allowed
+                                            for key, allowed in filters.items())]
+    if not plays:
+        raise ValueError('No matching Cine replays')
+    games = sorted({p['game'] for p in plays})
+    binary, roms, _, _ = prepare(args.roms, args.candidate, args.output, games, playback=args.playback_clock)
+    run_args = SimpleNamespace(rom=None, roms=roms, output=args.output, android=None, miss_at=0)
+    for index, p in enumerate(plays, 1):
+        case = (p['game'], p.get('skill','ace'), p['difficulty'], p['input_phase'], index, p['start_delay'], p['mode'], 0)
+        row = watch.check_case(binary, subprocess.run, run_args, case, delays=p.get('delay_polls'))
+        result, replay = row['result'], row['independent_replay']
+        if (not row['verified'] or result['losses'] or result['effective_mode'] != p['mode']
+                or result['score'] != p['score'] or result['accepted_commands'] != p['inputs']
+                or replay['accepted_commands'] != p['inputs'] or replay['final_hash'] != p['final_hash']):
+            raise ValueError('Range replay mismatch in ' + row['log'])
+        print(f"{index}/{len(plays)} {row['log']} PASS", flush=True)
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--roms',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    replay=p.add_mutually_exclusive_group()
+    replay.add_argument('--ranges',action='store_true',help='Verify the recorded DL1 Cine range replays')
+    replay.add_argument('--playback-clock',action='store_true',
+                        help='Replay recorded DL1 and Space Ace scores with the APK policies and playback clock')
     p.add_argument('--game',action='append',choices=cine.SPECS);p.add_argument('--difficulty',type=int,action='append',choices=range(4));p.add_argument('--skill',action='append',choices=['cadet','captain','ace']);p.add_argument('--mode',type=int,action='append',choices=[1,2]);p.add_argument('--phase',type=int,action='append',choices=range(17));a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
+    if a.ranges or a.playback_clock:
+        return check_ranges(a)
     games=a.game or [g for g,s in cine.SPECS.items() if s['hardware']=='cine']
     binary,roms,pcs,observer_hash=prepare(a.roms,a.candidate,a.output,games)
     report_path=a.output/'report.json';report=json.loads(report_path.read_text()) if report_path.exists() else dict(results=[],all_passed=False)

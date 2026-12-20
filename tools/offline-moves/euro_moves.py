@@ -27,18 +27,20 @@ METHODS = ('void laireuro::do_irq', 'void laireuro::do_nmi',
     'void ctc_update_period')
 
 
-def identity():
+def identity(*, playback=False):
     paths = ['src/game/laireuro.cpp', 'src/ldp-in/vp932.cpp',
         'android/app/jni/arcade_euro_policy.h', 'android/app/jni/arcade_move_policy.h']
     paths += ['tools/offline-moves/'+name for name in
         ('euro_moves.py', 'euro_tables.py', 'euro_routes.cpp', 'move_arrays.py', 'verify_dl2_watch.py',
          'vendor/src/cpu/z80.c', 'vendor/src/ldp/ldp.c')]
+    if playback:
+        paths.append("tools/offline-moves/hypcade_clock.c")
     return {p: hashlib.sha256((REPO/p).read_bytes()).hexdigest() for p in paths}
 
 
-def build(folder):
+def build(folder, *, playback=False):
     folder.mkdir(parents=True, exist_ok=True)
-    sources = identity(); stamp = folder/'sources.json'; binary = folder/'euro-routes'
+    sources = identity(playback=playback); stamp = folder/'sources.json'; binary = folder/'euro-routes'
     if binary.exists() and stamp.exists() and json.loads(stamp.read_text()) == sources:
         return binary
     moves.verify_vendor()
@@ -52,12 +54,12 @@ def build(folder):
     src = ROOT/'vendor/src'
     for name in ('cpu/z80.c', 'ldp/ldp.c'):
         subprocess.run([os.environ.get('CC', 'cc'), '-O3', '-std=c11', '-I'+str(src),
-            '-c', str(src/name), '-o', str(folder/(Path(name).stem+'.o'))], check=True)
+            '-c', str(ROOT/'hypcade_clock.c' if playback and name=='ldp/ldp.c' else src/name), '-o', str(folder/(Path(name).stem+'.o'))], check=True)
     subprocess.run([os.environ.get('CXX', 'g++'), '-O3', '-std=c++17', '-Wall', '-Wextra',
         '-I'+str(src), '-I'+str(folder), '-I'+str(REPO/'android/app/jni'),
         str(ROOT/'euro_routes.cpp'), str(folder/'z80.o'), str(folder/'ldp.o'),
         '-o', str(binary)], check=True)
-    if sources != identity():
+    if sources != identity(playback=playback):
         raise ValueError('Sources changed during European harness build')
     stamp.write_text(json.dumps(sources, indent=2)+'\n')
     return binary
