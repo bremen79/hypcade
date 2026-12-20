@@ -4,12 +4,6 @@ A short history of Hypcade. The [modification record](android/MODIFICATIONS.md)
 describes the current differences from upstream Hypseus Singe.
 
 
-## TBD
-
-- Use software MPEG-2 decoding on arcade and mobile to avoid driver stalls.
-- Reduce pauses when switching between video clips.
-- Keep incompatible disc conversions and difficulty presets out of ROM overrides.
-
 ## v0.3
 
 - Use OpenSL ES for Android audio and remove unused desktop input and no-video modes from the APK.
@@ -23,7 +17,8 @@ describes the current differences from upstream Hypseus Singe.
 - Fast startup is automatic where supported. Dragon’s Lair II keeps its opening image on screen during startup tests.
 - Choose 3, 5 or unlimited lives for Dragon’s Lair, Dragon’s Lair II and Space Ace.
 - Enable Watch Mode and correct treasure hints for all six earlier Dragon’s Lair II revisions.
-
+- Removed hardware decoding because it was slower, optimized software one
+- Various bug fixes
 
 ## v0.2.1
 
