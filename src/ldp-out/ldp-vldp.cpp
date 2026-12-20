@@ -317,14 +317,12 @@ bool ldp_vldp::open_and_block(const string &strFilename)
     // command is called. Otherwise we'd put it inside wait_for_status ...
     blitting_allowed = true;
 
-    // see if this filename has been precached
-    map<string, unsigned int>::const_iterator mi = m_mPreCachedFiles.find(strFilename);
-
-    // if the file has not been precached and we are able to open it
-    if ((mi == m_mPreCachedFiles.end() &&
-         (g_vldp_info->open((m_mpeg_path + strFilename).c_str())))
-        // OR if the file has been precached and we are able to refer to it
-        || (g_vldp_info->open_precached(mi->second, (m_mpeg_path + strFilename).c_str()))) {
+    const auto cached = m_mPreCachedFiles.find(strFilename);
+    const string path = m_mpeg_path + strFilename;
+    const bool opened = cached == m_mPreCachedFiles.end()
+        ? g_vldp_info->open(path.c_str())
+        : g_vldp_info->open_precached(cached->second, path.c_str());
+    if (opened) {
         bResult = wait_for_status(STAT_STOPPED, strFilename.c_str());
         if (bResult) {
             m_cur_mpeg_filename = strFilename;

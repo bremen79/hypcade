@@ -44,8 +44,10 @@ jobs:
           python3 -m unittest discover -s tools/offline-moves -p 'test_*.py'
           python3 android/tests/test_bundled_moves.py
           python3 android/tests/test_arcade_guidance.py
-      - name: Check video index validation and publication
-        run: python3 android/tests/test_video_indexes.py
+      - name: Check video indexes and laserdisc playback
+        run: |
+          python3 android/tests/test_video_indexes.py
+          python3 android/tests/test_vldp.py
       - name: Check coin feedback and licensed audio asset
         run: python3 android/tests/test_coin_feedback.py
       - name: Check CI dependency retry handling

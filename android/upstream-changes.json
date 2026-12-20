@@ -564,6 +564,7 @@
     "android/tests/test_rom_reader.py",
     "android/tests/test_sdl_asset_paths.py",
     "android/tests/test_video_indexes.py",
+    "android/tests/test_vldp.py",
     "android/tests/test_watch_mode.py",
     "android/tests/test_wav_packaging.py",
     "android/tests/watch-stubs/android/media/AudioManager.java",
