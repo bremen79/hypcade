@@ -384,11 +384,7 @@ bool ldp_vldp::wait_for_status(unsigned int uStatus, const string &strFilename)
 bool ldp_vldp::nonblocking_search(char *frame)
 {
 
-    bool result                = false;
-    string filename            = "";
-    string oggname             = "";
-    Uint32 target_ld_frame     = (Uint32)atoi(frame);
-    Uint64 u64AudioTargetPos   = 0; // position in audio to seek to (in samples)
+    const Uint32 target_ld_frame = (Uint32)atoi(frame);
     unsigned int seek_delay_ms = 0; // how many ms this seek must be delayed (to
                                     // simulate laserdisc lag)
 
@@ -421,72 +417,41 @@ bool ldp_vldp::nonblocking_search(char *frame)
     // make sure our seek delay does not fall below our minimum
     if (seek_delay_ms < m_min_seek_delay) seek_delay_ms = m_min_seek_delay;
 
-    m_target_mpegframe = mpeg_info(filename, target_ld_frame); // try to get a
-                                                               // filename
-
-    // if we can convert target frame into a filename, do it!
-    if (filename != "") {
-        result = true; // now we assume success unless we fail
-
-        const bool switching = filename != m_cur_mpeg_filename;
-        if (switching && !open_and_block(filename)) {
-            LOGW << fmt("LDP-VLDP: Could not open video file %s", filename.c_str());
-            result = false;
-        }
-
-        if (result) {
-            // IMPORTANT : 'uFPKS' _must_ be queried AFTER a new mpeg has been
-            // opened, because sometimes a framefile can include mpegs that have
-            // different framerates from each other.
-            uint32_t uFPKS = g_vldp_info->uFpks;
-
-            m_discvideo_width  = g_vldp_info->w;
-            m_discvideo_height = g_vldp_info->h;
-
-            // IMPORTANT : this must come before the optional FPS adjustment
-            // takes place!!!
-            u64AudioTargetPos = get_audio_sample_position(m_target_mpegframe);
-
-            if (!need_frame_conversion()) {
-                // If the mpeg's FPS and the disc's FPS differ, we need to
-                // adjust the mpeg frame
-                // NOTE: AVOID this if you can because it makes seeking less
-                // accurate
-                if (g_game->get_disc_fpks() != uFPKS) {
-                    LOGI << fmt("NOTE: converting FPKS from %d to %d. This may "
-                                "be less accurate.",
-                                g_game->get_disc_fpks(), uFPKS);
-                    m_target_mpegframe =
-                        (m_target_mpegframe * uFPKS) / g_game->get_disc_fpks();
-                }
-            }
-
-            // Start video decoding while we load the matching audio. Audio
-            // stays paused until both streams are positioned.
-            const bool searching = g_vldp_info->search((Uint32)m_target_mpegframe, seek_delay_ms);
-            if (switching && sound::is_enabled()) {
-                oggize_path(oggname, filename);
-                m_audio_file_opened = open_audio_stream(oggname.c_str());
-            }
-            if (searching) {
-                // if we have an audio file opened, do an audio seek also
-                if (m_audio_file_opened) {
-                    result = seek_audio(u64AudioTargetPos);
-                }
-            } else {
-                LOGW << "Search failed in video file";
-            }
-        }
-    }
-    // else mpeg_info() wasn't able to provide a filename ...
-    else {
-        LOGW << "LDP-VLDP.CPP ERROR: frame could not be converted to file, "
-                "probably due to a framefile error."
-                "Your framefile must begin no later than frame "
-                "This most likely is your problem!";
+    string filename;
+    m_target_mpegframe = mpeg_info(filename, target_ld_frame);
+    if (filename.empty()) {
+        LOGW << fmt("No video file for laserdisc frame %u", target_ld_frame);
+        return false;
     }
 
-    return (result);
+    const bool switching = filename != m_cur_mpeg_filename;
+    if (switching && !open_and_block(filename)) {
+        LOGW << fmt("LDP-VLDP: Could not open video file %s", filename.c_str());
+        return false;
+    }
+
+    // Read the new clip's dimensions and rate only after opening it.
+    m_discvideo_width  = g_vldp_info->w;
+    m_discvideo_height = g_vldp_info->h;
+    const uint32_t rate = g_vldp_info->uFpks;
+    const Uint64 audioTarget = get_audio_sample_position(m_target_mpegframe);
+    if (!need_frame_conversion() && g_game->get_disc_fpks() != rate) {
+        m_target_mpegframe = (Uint64(m_target_mpegframe) * rate) / g_game->get_disc_fpks();
+    }
+
+    // Start video decoding while we load the matching audio. If the player
+    // rejects the seek, a retry must still open the new clip's audio.
+    if (!g_vldp_info->search((Uint32)m_target_mpegframe, seek_delay_ms)) {
+        if (switching) m_cur_mpeg_filename.clear();
+        LOGW << "Search failed in video file";
+        return false;
+    }
+    if (switching && sound::is_enabled()) {
+        string oggname;
+        oggize_path(oggname, filename);
+        m_audio_file_opened = open_audio_stream(oggname.c_str());
+    }
+    return !m_audio_file_opened || seek_audio(audioTarget);
 }
 
 // it should be safe to assume that if this function is getting called, that we
